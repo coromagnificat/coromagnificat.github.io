@@ -1,6 +1,6 @@
 {
   "site_root": "/tmp/_deZ",
-  "generated_at": "2026-11-02T19:18:36",
+  "generated_at": "2026-11-22T19:20:05",
   "files": [
     {
       "filename": "cancionero_lit_rgico_2019.html",
@@ -175,6 +175,36 @@
       "title": "Domingo 1-11-2026, 9:00 a.m.",
       "description": "",
       "category": "cancioneros/misas-dominicales"
+    },
+    {
+      "filename": "Cantos_Misa20261108.html",
+      "title": "Misa dominical 8 de Noviembre de 2026",
+      "description": "",
+      "category": "cancioneros/misas-dominicales"
+    },
+    {
+      "filename": "Cantos_Misa20261108_1.html",
+      "title": "Misa dominical 8 de Noviembre de 2026",
+      "description": "",
+      "category": "cancioneros/misas-dominicales"
+    },
+    {
+      "filename": "Cantos_40horas.html",
+      "title": "40 horas de adoración",
+      "description": "",
+      "category": "cancioneros/celebraciones-especiales"
+    },
+    {
+      "filename": "Cantos_CantosAdoracion.html",
+      "title": "Momentos de adoración",
+      "description": "",
+      "category": "cancioneros/hora-santa"
+    },
+    {
+      "filename": "Cantos_CristoRey.html",
+      "title": "Celebración de Cristo Rey",
+      "description": "",
+      "category": "cancioneros/celebraciones-especiales"
     }
   ]
 }
