@@ -1,117 +1,844 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mi Cancionero</title>
+    <title>Cancionero - Misas de Aguinaldos</title>
     <style>
         :root {
             --bg-color: #ffffff;
+            --surface-soft: #f8fafc;
+            --primary-green: #2c4a34;
+            --accent-red: #b83b3b;
             --pastel-pink: #ffb3ba;
             --pastel-blue: #bae1ff;
             --pastel-green: #baffc9;
-            --pastel-yellow: #ffffba;
-            --text-main: #333333;
-            --text-muted: #666666;
-            --font-size-base: 1.1rem;
+            --pastel-yellow: #fff3b0;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --font-size-base: 1.05rem;
             --font-size-content: 1.2rem;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; line-height: 1.5; }
-        #index-view { padding: 20px; max-width: 900px; margin: 0 auto; }
-        h1 { text-align: center; font-size: 2rem; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid var(--pastel-pink); display: inline-block; position: relative; left: 50%; transform: translateX(-50%); }
-        .song-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 15px; grid-template-columns: 1fr; }
-        @media (min-width: 600px) { .song-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; } }
-        .song-item { background: white; border: 2px solid var(--pastel-blue); border-radius: 12px; padding: 15px 20px; font-size: var(--font-size-base); font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        @media (hover: hover) { .song-item:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.1); } }
-        .song-item:active { transform: scale(0.98); background-color: var(--pastel-blue); }
-        .song-item:nth-child(even) { border-color: var(--pastel-pink); }
-        .song-item:nth-child(even):active { background-color: var(--pastel-pink); }
-        #song-view { display: none; padding: 20px; max-width: 800px; margin: 0 auto; padding-bottom: 90px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+        #index-view {
+            padding: 15px 15px 60px 15px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--accent-red);
+        }
+        .parish-subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin: 0;
+            font-weight: 600;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary-green);
+            margin: 4px 0;
+        }
+        .header-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Buscador */
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 42px 12px 16px;
+            font-size: 1rem;
+            border: 2px solid var(--pastel-blue);
+            border-radius: 12px;
+            outline: none;
+            background: var(--surface-soft);
+            color: var(--text-main);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .search-input:focus {
+            border-color: var(--primary-green);
+            background: #ffffff;
+        }
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e2e8f0;
+            border: none;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        /* Filtro de Esquemas */
+        .scheme-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .scheme-btn {
+            flex: 1;
+            min-width: 95px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .scheme-btn.active {
+            background: #334155;
+            border-color: #334155;
+            color: #ffffff;
+        }
+        .scheme-btn.esq1.active {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: #ffffff;
+        }
+        .scheme-btn.esq2.active {
+            background: #166534;
+            border-color: #166534;
+            color: #ffffff;
+        }
+
+        /* Pestañas de vista: Por momentos vs Índice alfabético */
+        .view-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: 2px solid var(--pastel-blue);
+            background: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+            color: #ffffff;
+        }
+
+        /* Navegación rápida / Índice */
+        .quick-nav {
+            background: var(--surface-soft);
+            border: 2px solid var(--pastel-blue);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 22px;
+        }
+        .quick-nav-title {
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+            color: var(--primary-green);
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            text-align: center;
+        }
+        .nav-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .nav-pill {
+            text-decoration: none;
+            background-color: #ffffff;
+            color: var(--text-main);
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            transition: all 0.15s;
+        }
+        .nav-pill:active, .nav-pill:hover {
+            background-color: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+        .nav-pill.special {
+            background-color: #fff1f2;
+            border-color: var(--pastel-pink);
+            color: var(--accent-red);
+        }
+        .nav-pill.special:active, .nav-pill.special:hover {
+            background-color: var(--accent-red);
+            color: white;
+        }
+        .alpha-pill {
+            min-width: 32px;
+            text-align: center;
+            padding: 5px 8px;
+        }
+
+        /* Secciones */
+        .moment-section {
+            margin-bottom: 26px;
+            scroll-margin-top: 15px;
+        }
+        .moment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-green);
+            color: white;
+            padding: 9px 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+        .moment-header.final-section {
+            background: var(--accent-red);
+        }
+        .moment-header.extra-section {
+            background: #475569;
+        }
+        .moment-header.alpha-section {
+            background: #334155;
+            padding: 6px 14px;
+            font-size: 1rem;
+        }
+
+        .song-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 11px;
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 650px) {
+            .song-list {
+                grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+                gap: 13px;
+            }
+        }
+        .song-item {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-left: 6px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        @media (hover: hover) {
+            .song-item:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+                border-color: var(--primary-green);
+            }
+        }
+        .song-item:active {
+            transform: scale(0.98);
+            background-color: #f0fdf4;
+        }
+        .song-item.final-item {
+            border-left-color: var(--accent-red);
+        }
+        .song-item.extra-item {
+            border-left-color: #64748b;
+        }
+        .song-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .song-item-title {
+            font-size: var(--font-size-base);
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .song-item-note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+        .badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .badge-esq1 {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        .badge-esq2 {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-moment {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .badge-tono {
+            background-color: var(--pastel-yellow);
+            color: #713f12;
+            border: 1px solid #fde047;
+        }
+        .arrow {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Vista de Canto */
+        #song-view {
+            display: none;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+            background: #ffffff;
+            min-height: 100vh;
+        }
         #song-view.active { display: block; }
-        #song-view.maximized { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: white; z-index: 1000; overflow-y: auto; padding: 20px; padding-top: 60px; max-width: none; }
-        #btn-close-max { display: none; position: fixed; top: 15px; right: 15px; background-color: var(--pastel-pink); border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1002; align-items: center; justify-content: center; }
+        #song-view.maximized {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+            padding-top: 65px;
+            max-width: none;
+        }
+        #btn-close-max {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background-color: var(--pastel-pink);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1002;
+            align-items: center;
+            justify-content: center;
+        }
         #song-view.maximized #btn-close-max { display: flex; }
-        .song-header { text-align: center; margin-bottom: 30px; }
-        .song-title { font-size: 1.5rem; margin: 0 0 10px 0; }
-        .song-tono { display: inline-block; background-color: var(--pastel-yellow); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; color: var(--text-muted); }
-        .song-content { font-size: var(--font-size-content); white-space: pre-wrap; line-height: 1.8; margin-bottom: 50px; }
-        .controls { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); border-top: 2px solid var(--pastel-green); z-index: 1001; }
-        button { background-color: white; border: 2px solid var(--pastel-blue); color: var(--text-main); font-weight: bold; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
-        button:active { background-color: var(--pastel-blue); transform: scale(0.95); }
-        .btn-back { padding: 10px 20px; border-radius: 10px; font-size: 1.2rem; border-color: var(--pastel-green); }
-        .btn-back:active { background-color: var(--pastel-green); }
+        .song-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+        .song-moment-tag {
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            color: var(--accent-red);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .song-title {
+            font-size: 1.6rem;
+            margin: 0 0 10px 0;
+            color: var(--primary-green);
+        }
+        .song-meta-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .song-tono {
+            display: inline-block;
+            background-color: var(--pastel-yellow);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #713f12;
+        }
+        .song-content {
+            font-size: var(--font-size-content);
+            white-space: pre-wrap;
+            line-height: 1.8;
+            margin-bottom: 50px;
+        }
+
+        /* Controles inferiores */
+        .controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            border-top: 2px solid var(--primary-green);
+            z-index: 1001;
+        }
+        button {
+            background-color: white;
+            border: 2px solid var(--pastel-blue);
+            color: var(--text-main);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button:active {
+            background-color: var(--pastel-blue);
+            transform: scale(0.95);
+        }
+        .btn-back {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 1rem;
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+            gap: 6px;
+        }
+        .btn-back:active {
+            background-color: var(--primary-green);
+            color: white;
+        }
         .font-controls { display: flex; gap: 10px; }
-        .font-controls button { border-color: var(--pastel-pink); width: 45px; height: 45px; border-radius: 50%; font-size: 1.4rem; }
-        .font-controls button:active { background-color: var(--pastel-pink); }
-        .btn-main { border-color: var(--pastel-blue); padding: 10px 15px; border-radius: 10px; font-size: 1rem; }
+        .font-controls button {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+        .btn-main {
+            border-color: #64748b;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
         #controls-container { display: none; }
     </style>
 </head>
 <body>
     <div id="index-view">
-        <h1>🎄 Cancionero 🎄</h1>
-        <ul class="song-list" id="song-list"></ul>
+        <header>
+            <p class="parish-subtitle">Parroquia Nuestra Señora de Guadalupe</p>
+            <h1>Misas de Aguinaldos</h1>
+            <p class="header-desc">Cancionero completo por momentos de la Misa (Esquemas 1 y 2) e índice alfabético</p>
+        </header>
+
+        <!-- Buscador -->
+        <div class="search-box">
+            <input type="text" id="search-input" class="search-input" placeholder="Buscar por título, frase de la letra o esquema..." oninput="handleSearch()">
+            <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="Limpiar búsqueda">✖</button>
+        </div>
+
+        <!-- Filtro por Esquema -->
+        <div class="scheme-filters" id="scheme-filters">
+            <button type="button" class="scheme-btn active" id="filter-todos" onclick="setSchemeFilter('todos')">Todos los cantos</button>
+            <button type="button" class="scheme-btn esq1" id="filter-esq1" onclick="setSchemeFilter('Esquema 1')">Solo Esquema 1</button>
+            <button type="button" class="scheme-btn esq2" id="filter-esq2" onclick="setSchemeFilter('Esquema 2')">Solo Esquema 2</button>
+        </div>
+
+        <!-- Selector de modo de índice -->
+        <div class="view-tabs" id="view-tabs">
+            <button type="button" class="tab-btn active" id="tab-momentos" onclick="setViewMode('momentos')">Por momentos de la Misa</button>
+            <button type="button" class="tab-btn" id="tab-alfabetico" onclick="setViewMode('alfabetico')">Índice alfabético (A-Z)</button>
+        </div>
+
+        <!-- Índice rápido -->
+        <nav class="quick-nav" id="quick-nav" aria-label="Índice de acceso rápido">
+            <p class="quick-nav-title" id="quick-nav-title">Acceso rápido por momento</p>
+            <div class="nav-pills" id="nav-pills"></div>
+        </nav>
+
+        <!-- Contenedor de canciones -->
+        <div id="sections-container"></div>
     </div>
+
+    <!-- Vista individual de cada canto -->
     <div id="song-view">
         <button id="btn-close-max" onclick="toggleMaximize()">✖</button>
         <div class="song-header">
+            <div class="song-moment-tag" id="view-moment"></div>
             <h2 class="song-title" id="view-title"></h2>
-            <div class="song-tono" id="view-tono"></div>
+            <div class="song-meta-row" id="view-meta"></div>
         </div>
         <div class="song-content" id="view-content"></div>
     </div>
+
+    <!-- Barra de controles -->
     <div id="controls-container" class="controls">
-        <button class="btn-back" onclick="goBack()">⬅</button>
+        <button class="btn-back" onclick="goBack()">⬅ Índice</button>
         <div class="font-controls">
-            <button onclick="changeFontSize(-1)">-</button>
-            <button onclick="changeFontSize(1)">+</button>
+            <button onclick="changeFontSize(-1)" title="Reducir letra">A-</button>
+            <button onclick="changeFontSize(1)" title="Aumentar letra">A+</button>
         </div>
-        <button class="btn-main" id="btn-maximize" onclick="toggleMaximize()">⛶</button>
+        <button class="btn-main" id="btn-maximize" onclick="toggleMaximize()" title="Pantalla completa">⛶</button>
     </div>
+
     <script>
-        const canciones = [{"titulo": "AL LLEGAR AQUÍ (ENTRADA)", "tono": "SOL", "letra": "Lan, lan, lan, lan\nLan, la, la\nLan, la,la\nLan, la, la (2)\n\nAl llegar aquí, al llegar aquí\nMe saco el pañuelo\nPara darle a todos feliz año nuevo\nPara darle a todos feliz año nuevo\n\nPalomita blanca, palomita blanca\nPaticas azules,\nTú eres la que cantas \npor dentro´e las nubes BIS\n\nLan, lan, lan, lan... (2)\nAl llegar aquí,... (2)\n\nLa Virgen María\n(2) La flor\npurpurina Madre\nde Jesús Allá en\npalestina (2)\n\nLan, lan, lan, lan... (2)\nAl llegar aquí,... (2)\n\nEsta era la casa, \nesta era la casa\nQue yo les decía\nQue al llegar a ella \nla puerta se abría \nQue al llegar a ella \nla puerta se abría"}, {"titulo": "LETRA 'SUBLIME IDEAL' (INTERLECCIONAL)", "tono": "RE", "letra": "Sublime Ideal de la inspiración\nllévame al portal de la redención\n\nBendita la hora, en que vió la luz\nNuestro redentor, Divino Jesús\n\nBendito aquel trino que el ave entonó\nAl verbo divino, cuando amaneció\n\nBendita la aurora, de púrpura y grana\nLa luz matutina de hermosa mañana.\n\nEncuentren al Niño, en humildes pajas \ncon mucho cariño le ofrecen sus faias"}, {"titulo": "SEÑOR TEN PIEDAD", "tono": "LA m", "letra": "Ten piedad de mí Señor, ten piedad, ten piedad\nTen piedad de mí Señor, teeen piedad de mí\n\nCristo, Cristo, ten piedad, ten piedad, ten piedad\nCristo, Cristo, ten piedad, teeen piedad de mí\n\nTen piedad de mí Señor, ten piedad, ten piedad\nTen piedad de mí Señor, teeen piedad de mí"}, {"titulo": "SEÑOR TEN PIEDAD", "tono": "", "letra": "Señor Ten piedad Bis\nSeñoor ten piedad (Bis)\n\nCristo, ten piedad, (4 veces)\n\nSeñor Ten piedad Bis\nSeñoor ten piedad (Bis)"}, {"titulo": "PREPAREN LA MESA (OFERTORIO)", "tono": "LA", "letra": "Preparen la mesa, preparen la mesa\nY enciendan la luz\nPara que reciban al niño Jesús\nPara que reciban al niño Jesús\n\nEsta era la casa, esta era la casa\nQue yo les decía\nQue al llegar a ella la puerta se abría\nQue al llegar a ella la puerta se abría\n\nNiño chiquitico, niño chiquitico\nChiquitico y bello\nDame un manojito de rubios cabellos\nDame un manojito de rubios cabellos"}, {"titulo": "SANTO ES EL SEÑOR MI DIOS", "tono": "Mim", "letra": "Santo es el Señor mi Dios\ndigno de alabanza,\na El poder, el honor y la gloria ( 2v )\n\nHosana (Hosana), Hosana (Hosana), \nHosana oh Señor.(2v)\n\nBendito es el que viene en nombre del Señor, \nCon todos los Santos\ncantamos para ti ( 2v )."}, {"titulo": "SANTO ES EL SEÑOR", "tono": "", "letra": "Santo, Santo, Santo,\nSanto es el Señor\nDios del Universo\nSanto es el Señor\nLlenos están cielo y tierra de tu gloria\n\nHosanna en el cielo (4 veces)\n\nBendito es el que viene en nombre\ndel Señor, (4 veces)"}, {"titulo": "CORDERO DE DIOS (2)", "tono": "Lam", "letra": "Cordero de Dios que quitas\nel pecado de los hombres\n\nTen piedad de nosotros\ny concédenos la paz.\n\nRepite (03) veces"}, {"titulo": "NACIO EL REDENTOR (PAZ)", "tono": "C", "letra": "Nació El Redentor, nació, nació, \nen humilde cuna, nació, nació \npara dar al hombre la paz, la paz \nPaz y ventura, ventura y paz\n\nYo quiero cantarte, graciosa María \nCon notas del alma esta melodía\n\nEn el cielo asoma, lumínica y pura\nla estrella saliente, brindando su albura"}, {"titulo": "SI LA VIRGEN FUERA ANDINA", "tono": "SOL", "letra": "Si la virgen fuera Andina y San José de los llanos\nEl niño Jesús sería Un niño Venezolano\n\nTendría los ojos negritos Quién sabe si aguarapaos\nY la cara tostadita Del sol de por estos la'os\n\nSería un niño de alpargatas likiliki plancha'o\nDe un sombrero de cogollo y el calzón arremanga'o\n\nPor cuna tendría un chinchorro Chiquito muy bien tejío\nY la virgen mecería al niño Jesús dormío\n\nEl crecería en la montaña, cabalgaría por el llano\nCantándole a los estrellas con su cuatrico en la mano"}, {"titulo": "A TI TE CANTAMOS", "tono": "Bm", "letra": "A ti te cantamos\npreciosa María \ny de ti esperamos\npaz y alegría\na ti te cantamos,\na ti te cantamos\npreciosa María\n\nTú, la flor mas pura del\nvergel del cielo eres la\nesperanza eres el consuelo\n\nA ti gran señora a ti suspiramos\nmadre del Dios Niño a quien tanto\namamos"}, {"titulo": "GOZOS NOVENA", "tono": "", "letra": "Ven, ven, ven,\nVen a nuestras almas\nJesús ven, ven, ven,\nVen a nuestras almas, Jesús ven,\nven A nuestras aalm\nNo tardes tanto, no ta\nJesús ven, ven\nVen, ven"}, {"titulo": "Las Posadas", "tono": "", "letra": "De larga jornada rendidos llegamos y\nauxilio imploramos para descansar\n\nQuién a nuestra puerta en noche inclemente\nse acerca imprudente para molestar\n\nPobres peregrinos que en extraño suelo\nandan sin consuelo buscando un hogar\n\nAquí no hay refugio, es la hora importuna\ny en parte ninguna se pueden quedar\n\nPues que inhumanos son a nuestros ruegos\na otra parte luego vamos a llamar\n\nNo hay aqui siquiera un lugar vacío\ninmenso gentío lo vino a ocupar\n\nAbrid vuestras puertas a dos desdichados\nQue vienen cansados, reposo a buscar\n\nQuién a tales horas, en la noche helada\nQue le den posada, viene a suplicar\n\nDos pobres esposos son José y María\nque Dios los envía a implorar piedad\n\nEres tu José, tú esposa María entrén\nperegrinos que no los conocía"}, {"titulo": "CORRE CABALLITO", "tono": "SOL m", "letra": "Corre caballito, vamos a Belén\na ver a María y al Niño también. Bis\nAl Niño también dicen los pastores,\nque ha nacido un niño cubierto de flores,\nque ha nacido un niño cubierto de flores\n\nEl ángel Gabriel anunció a María\nque el Niño Divino de ella nacería.\nEl ángel Gabriel anunció a María\nque el Niño Divino de ella nacería.\nDe ella nacería dicen los pastores,\nque ha nacido un niño cubierto de flores,\nque ha nacido un niño cubierto de flores\n\nLos tres Reyes Magos vienen del Oriente\ny le traen al Niño hermosos presentes.\nLos tres Reyes Magos vienen del Oriente\ny le traen al Niño hermosos presentes.\nHermosos presentes dicen los pastores,\nque ha nacido un niño cubierto de flores\nque ha nacido un niño cubierto de flores\n\nSan José y la Virgen, la mula y el buey\nfueron los que vieron al Niño nacer.\nSan José y la Virgen, la mula y el buey\nfueron los que vieron al Niño nacer.\nAl Niño nacer dicen los pastores,\nque ha nacido un niño cubierto de flores\nque ha nacido un niño cubierto de flores\nCorre caballito, vamos a Belén..."}, {"titulo": "VIVA VENEZUELA", "tono": "", "letra": "Viva Venezuela mi patria querida /\nQuién la libertad mi hermano\nFue Simón Bolívar (4 VECES)\n\nGracias a la providencia\nDemos los venezolanos\nQue nos dio a ese ser humano\nPara nuestra independencia BIS\n\nViva Venezuela...\nCuando Bolívar nació\nVenezuela pegó un grito\nDiciendo que había nacido\nUn segundo Jesucristo BIS\n\nViva Venezuela...\nDesde el pueblo'e Cata vengo\nComo buen Venezolano\nY a cantar esta parranda\nCon versos bolivarianos BIS\n\nViva Venezuela...\nJuró Bolívar un día\nEn territorio romano\nQue libertad le daría\nAl pueblo venezolano BIS\n\nViva Venezuela...\nBolívar no está muerto\nSiempre estará en la memoria\nPor eso lo recordamos\nY así lo dice la historia BIS"}, {"titulo": "ALÚMBRAME EL ZAGUÁN", "tono": "RE m", "letra": "Yo traigo una cruz de palma bendita (2v)\nMe la dio Jesús esta mañanita (2v)\n\nAlumbra, alumbrа, luz\nAlúmbrame el zaguán (2v)\nQue eso se acostumbra en la Navidad\nAlumbra, alumbrа, luz\nAlúmbrame el zaguán (2v)\nPorque en la penumbra No\npuedo cantar\n\nYa puse la cruz sobre la bandera (2v)\nAsí está Jesús junto a Venezuela (2v)\n\nY la palma real, que nadie la nombra (2v)\nAllá, en el portal, está dando sombra (2v)\n\nPa que los proteja de malas visitas (2v)\nPongan en la reja la palma bendita (2v)\n\nFíjense en la espada de Simón Bolívar (2v)\nEs como la palma, qué viva, qué viva (2v)"}, {"titulo": "VERSOS AL NIÑO JESÚS", "tono": "", "letra": "Dulce Jesús mío,\nMi niño adorado,\nVen a nuestras almas,\nVen no tardes tanto.\n\nAl portal nos vamos con gran alegría,\na adorar al niño el hijo e María.\n\nAdorar a Dios en primer lugar\ny después al niño que hoy se va a parar.\n\nHínquense padrinos, Hínquense en el suelo,\nque hoy se va adorar al rey de los cielos.\n\nEnciendan las velas, para que haya luz.\nVamos a adorar al niño Jesús.\n\nLevanten padrinos, vamos para afuera,\nvamos a pasear, Dios de cielo y tierra.\n\nMiren al niñito como va paseando,\nSan José y la Virgen lo están aguardando.\n\nQue dicha tan grande, la de los padrinos,\nTienen en sus manos al verbo divino\n\nEn este año nuevo le pido un favor,\nsáquenos con bien, Divino Señor.\n\nAl niño le pido una canastilla,\nun corazón limpio y un alma sencilla.\n\nAl niño le pido, hoy con tanta gracia,\nmuchas bendiciones pa' los de esta casa.\n\nVenga ante mis ojos de ti enamorados,\nbesen ya sus pies, besen ya sus manos.\n\nBesen al niñito, bésenlo ligero,\nque llegó la hora de subirlo al cielo.\n\nQue dicha tan grande la de los padrinos,\nDe pasear al niño tan recién nacido\n\nHan llegado todos de la procesión,\nSan José y la Virgen dan su bendición\n\nParen a ese niño, párenlo ligero,\nque llegó la hora de subirlo al cielo.\n\nMiren al niñito, parado en la cuna,\ntodo iluminado del sol y la luna.\n\nHoy a los padrinos les damos las gracias.\nHan parado al niño, el rey de esta casa.\n\nEsto dijo Cristo al pie de la cruz:\nse acaban los versos, se apaga la luz.\n\nEsto dijo Cristo al pié del Calvario:\nSe acaban los versos, se sigue el rosario."}, {"titulo": "LA VOY A TOCAR A PIE", "tono": "RE m", "letra": "La voy a tocar a pie\nAl son de Armado Molero\nComo el grupo Barrio Obero\nQue la toca como es (¡epa!)\nLa voy a tocar a pie\nComo Rafael Rincón\nFirmo Segundo y Mahón\nY Deyanira Emanuels\nEs que mi gaita cuando suena a pie (es que mi gaita)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera\nY ahora los niños la están cantando y la van llevando por Venezuela\nEs que mi gaita cuando suena a pie (es que mi gaita)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera\nY ahora los niños la están cantando y la van llevando por Venezuela\nAsí, era es mi gaita\nAsí, así, era es mi gaita\nEs que la guitarra le da un Tun-Tun, Tu-Tun-Cun-Tun\nAnabel\nY la guitarra le da un Tun-Tun\nCu-Tu-Cu-Tu-Cu-Tun, Cu-Cu-Tun-Cu-Tun\nCu-Cu-Tu-Cu-Tu-Cu-Tun, Cu-Cu-Tun-Cu-Tun\nCon mucho sabor y mucho bembe (¡epa!)\nCuando una gaita tiene bembe\nQue es con cuatro, furro y tambora\nY la charrasca que es tan sonora\nCon las maracas de VHG, G-G-G, G-G-G\nEs que mi gaita cuando suena a pie...\nAsí, era mi gaita\nAsí es Maracaibo, era mi gaita\nNo te confundas, no te equivoques\nQue es VHG, te llevo en la sangre\nVieja, vieja tiene un Tan-Tan\nTiene un Tri-Qui-Tri-Qui-Tri-Qui-Tran\nTri-Qui-Tri-Qui-Tri-Qui-Tri-Qui-Tran\nPero bien sabroso y tradicional (¡epa!)\nLa Cabra Mocha tiene Tan-Tan\nParaguaipoa tiene Tan-Tan\nLos Patinadores, Tri-Qui-Tri-Qui-Tran\nPero bien sabroso y tradicional\nEs que mi gaita cuando suena a pie\nEs que mi gaita cuando suena a pie (llegó la luz)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena (la luz de los niños)\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera (el amor por nuestros niños)\nY con nosotros se va cantando y agigantando por otras tierras\nAsí, era mi gaita, Bernardo Bracho\nAsí era mi gaita\nEse Tun-Tun-Tun-Cu-Tun-Cun-Tu\nEse Cu-Tun-Cun-Tu-Cu-Tun-Cu-Tun\nMe lo copié de Astolfo Romero y Ricardo Aguirre\nAsí era mi gaita, ¡ay, mamá!"}, {"titulo": "LOS CINCO NEGROS", "tono": "", "letra": "Se formó un gaitón / en el solar de San Pedro\nSe escucha la algarabía de nuestra gaita zuliana\nDesde el reino de los cielos notas cual lluvia nos bañan.\n\nLos versos los hace Chinco, Ray y Ricardo cantando\nReyito tocando el cuatro y Don Pedro está animando.\n\nSe formó un gaitón / en el cielo todo se vuelve alegría\nSan Pedro, San Lucas, San Marcos, San Carlos y San Tobías.\nCogieron los instrumentos para esta gaita poder tocar\nY así acompañar a Pedro y a Chinco, a Ray, a Reyito\ny a Ricardo Aguirre el Monumental\nSe formó un gaitón en el solar de San Pedro\n\nLa parranda está formada, la gente sigue llegando\nPapá Dios está observando, no quiere perderse nada\nY nuestra chinita ufana, contenta dice a San Pedro\nEstos son mis cinco negros que cantan gaita zuliana.\n\nSe formó un gaitón en el cielo todo se vuelve alegría...\n\nEl set ya va a terminar, Don Pedro sigue animando\nY le pregunta a Ricardo que gaita vais a cantar\nPa' que me lo preguntáis, anunciá la soberana\nLes canta el monumetal su imponente grey zuliana.\n\nSe formó un gaitón en el cielo todo se vuelve alegría ...."}, {"titulo": "SIN RENCOR", "tono": "", "letra": "Le doy gracias al Señor por haberte conocido\nPues los años que vivimos fueron de dicha y amor\nPero una sombra cubrió nuestro amor y en un momento\nDe ese bello sentimiento, además de sufrimiento\nEs desilusión, me dejó\n\nAsí siempre ha de pasar, que cada vez que escuchéis\nUna gaita lloraréis, porque en mí te hará pensar\nCon bellas prosas que a ti te harán recordar\nTodas esas lindas cosas que no pudimos lograr\n\nRecuerdas aquellos días que te adoré con locura\nFuiste esperanza, hermosa, mi pasión y mi alegría\nEras la luz que alumbrabas en mi alma y mi entendimiento\nPor eso no me arrepiento de adorarte hasta el tormento\nDe perderme en tu mirada\n\nSin rencor ahora te digo que lo nuestro ha terminado\nEse bello amor sagrado para mí no tendrá olvido\nY eso donde solamente tú y yo somos los testigos\nCuando tu cuerpo y el mío en sutil tierno amorío\nSe unieron ardientemente"}, {"titulo": "SON MIS DESEOS", "tono": "", "letra": "Quiero desearle a mi pueblo\nLo que yo quiero es desearle a mi pueblo\nQue reciba un año feliz\nSin tristeza y con mucha emoción\nSon mis deseos, mis deseos son\nSon, son mis deseos, mis deseos son\n\nQue la felicidad sea nuestro himno\nY cantemos con todo el corazón (Bis)\nY que brille la estrella bella (Bis)\nCon la luz de la ilusión (Bis)\nQuiero desearle a mi pueblo...\n\nQue todo se convierta en alegría\nQue los sueños se hagan realidad (Bis)\nY que brille la estrella bella (Bis)\nCon luz de felicidad (Bis)\nQuiero desearle a mi pueblo...\n\nQue brinde todo el mundo en esta noche\nQue se quiebren las copas de cristal (Bis)\nY que brille la estrella bella (Bis)\nCon su luz plenilunar (Bis)\nQuiero desearle a mi pueblo..."}, {"titulo": "EN MI CONUQUITO", "tono": "", "letra": "En mi conuquito, las flores de los campos\nAdornan tu belleza y brilla tu esplendor (Bis)\n\nNiñito llanero, indio soberano\nDámele cariño, dámele ternura al venezolano (Bis)\n\nEn mi conuquito...\n\nLindo pajarito que vive en el llano\nDesde tu piquito, dale un pedacito al venezolano (Bis)\n\nEn mi conuquito...\n\nAlpargatas de oro, cogollito blanco\nNo lo desampares, vuelve tu mirada al venezolano (Bis)\n\nEn mi conuquito...\n\nTrompo serenito que baila en la mano\nBríndale la calma que tanto le falta al venezolano (Bis)\n\nEn mi conuquito..."}, {"titulo": "LA GREY ZULIANA", "tono": "En todo tiempo cuando a la calle sales mi reina", "letra": "Tu pueblo amado se ha confundido en un solo amor Amor\ninmenso, glorioso, excelso, sublime y tierno Amor celeste,\ndivino y santo hacia tu bondad\n\nMadre mía si el gobierno no ayuda al pueblo zuliano Tendréis\nque meter la mano y mandarlo pa'l infierno\n\nLa grey zuliana cual rosario popular De\nrodillas va a implorar a su patrona\nY una montaña de oraciones quiere dar\nEsta gaita magistral que el Saladillo le entona\n\nTu pueblo te pide ahora madre mía le ayudeis\nY que fortuna le deis con mucho amor te lo implora\n\nAcabaron con la plata y se echaron a reír Pero les\npuede salir el tiro por la culata\n\nMaracaibo ha dado tanto que debiera de tener Carreteras a\ngranel con morocotas de canto\n\nChinita! Chini ita!"}, {"titulo": "NIÑO LINDO", "tono": "Slm", "letra": "Niño lindo ante ti me rindo,\nniño lindo eres tu mi Dios\n\nEsa tu hermosura, ese tu\ncandor, el alma me roba, el\nalma me roba, me roba el amor\n\nCon tus ojos lindos Jesús\nmírame, y solo con eso y solo\ncon eso,\nme consolaré\n\nLa vida bien mío y el alma también,\nte ofrezco gustoso, te ofrezco gustoso\nrendido a tus pies\n\nAdiós tierno infante adiós niño adiós\nadiós dulce amante, adiós dulce\namante adiós niño adiós"}, {"titulo": "CON MI BURRITO SABANERO", "tono": "", "letra": "Con mi burrito sabanero\nvoy camino de Belén\nSi me ven, si me ven,\nvoy camino de Belén\nEl lucerito mañanero\nilumina mi sendero\nCon mi cuatrico, voy cantando,\nmi burrito va trotando\n\nTuqui Tuqui Tuqui Tuqui,\nTuqui Tuqui Tuqui ta\nApúrate, mi burrito,\nque ya vamos a llegar\nTuqui Tuqui Tuqui\nTuqui, Tuqui Tuqui tu\nApúrate, mi burrito,\nvamos a ver a Jesús"}, {"titulo": "DE CONTENTO, VOY CANTANDO", "tono": "", "letra": "De contento voy cantando al\nDios Niño celebrando\n\nHimno, himno de alabanza; cantad, cantad de alegría En\nhonor al niño que nos da María\n\nCantos, cantos de alegría; todos, todos dirijamos Al\nque está nacido, al que tanto amamos\n\nEres, eres oh Jesús; vida, vida y consuelo Verdad y\ncamino, que nos lleva al cielo"}, {"titulo": "GUANAGUANARE", "tono": "", "letra": "En un copo de nube blanquecina\nEn aquel horizonte mañanero (2v)\nY en un rayo de sol que la ilumina\nSe ve morir un lánguido lucero (2v)\n\nVuela, Guanaguare, picoteando\nSobre las olas de la mar serena (2v)\nY un alcatraz lo va acompañando\nA recibir a la Nochebuena (2v)\n\nTenue es la luz y alegre la alborada\nVa volando un pájaro en la sombra (2v)\nY en el silencio y la quietud del agua\nParece oír tu voz cuando me nombra (2v)\n\nDile que yo lo espero en Nochebuena\nGuanaguare, cántale una canción (2v)\nTráelo pa´ que vea la mar serena\nQue yo lo espero allá en el farallón (2v)"}, {"titulo": "CHINITA DE MARACAIBO", "tono": "", "letra": "Chinita de Maracaibo Chinita\nVirgen Divina (2v) Virgen de\nChiquinquirá\nQue nos alumbra el camino (2v)\n\nEl lago te dio la voz\nRumor de oleaje tranquilo (2v) El\ncatatumbo su luz\nCon resplandores divinos (2v)\n\nEl corazón marabino\nTe lleva siempre muy dentro (2v) Junto\ncon sus alegrías\nY a veces los sufrimientos (2v)"}, {"titulo": "TUCUSITO, TUCUSITO", "tono": "LA", "letra": "Tucusito, tucusito\nllévame a cortar las flores (bis)\npiensa que en las Navidades\nse cortan de las mejores (bis)\nVuela, vuela,\nllévame a cortar las flores (bis)\n\nTe vestiste de amarillo\npa' que no te conociera (bis)\namarillo es lo que luce\nverde nace donde quiera (bis)\n\nNo te remontes tan alto bella\nflor tan presumida (bis)\nEn el aire estás mejor\ny es más suave la caída (bis)"}, {"titulo": "LA CAPILLA ESTÁ ABIERTA", "tono": "", "letra": "La capilla está abierta\nde noche y de día\nrezaremos todos\nel Ave María (2 veces)\n\nEl niño Jesús\nNació caminando ...\ncon su maracaquita,\nPidiendo aguinaldo (2 veces)\n\nLa capilla está abierta..."}, {"titulo": "FUEGO AL CAÑÓN", "tono": "", "letra": "Fuego al cañón,\nFuego al cañón\nPara que respeten\nnuestro parrandón\n\nNiño chiquitico niño parrandero (2)\nVente con nosotros\nhasta el mes de enero\n\nEsta casa es grande\ntiene cuatro esquinas (2)\nY en el medio tiene\nrosa y clavelina\n\nEsta casa es grande tiene\ncuatro aleros Y en el\nmedio cantan los\naguinalderos"}, {"titulo": "ESPLÉNDIDA NOCHE", "tono": "", "letra": "Espléndida noche, radiante de luz,\nes la Noche Buena, pues nació Jesús.\nEspléndida noche, radiante de luz\nes la Noche Buena, pues nació Jesús\nes la Noche Buena, pues nació Jesús.\n\nVenid adoremos, con gran humildad\nal Dios humanado, que todo es bondad\n\nAromas y flores, vamos a ofrendar\nal Niño Divino, que está en el portal\n\nOro, incienso y mirra, cual ricos presentes\nle ofrendan gozosos, los Reyes de Oriente"}, {"titulo": "LOS PECES EN EL RÍO", "tono": "", "letra": "La Virgen se está peinando\nEntre cortina y cortina\nSus cabellos son de oro\nY el peine de plata fina\n\nPero mira cómo beben los peces en el río\nPero mira cómo beben por ver al Dios nacido\nBeben y beben y vuelven a beber\nLos peces en el río por ver a Dios nacer\n\nLa Virgen está lavando Y tendiendo en el romero.\nLos angelitos cantando\nY el romero florecido"}, {"titulo": "¡DIN, DIN, DIN!", "tono": "RE M", "letra": "¡DIN, DIN, DIN! ES HORA DE PARTIR\n¡DIN, DIN, DIN! CAMINO DE BELEN\nLOS ESPOSOS VAN DESDE NAZARETH\n\nLa Virgen María, modesta y sencilla,\nes la maravilla del dichoso Edén\ndel dichoso Edén (2da vez)\n\nSobre un jumentillo se sienta María\ny es experto guía el casto José\n\nVan José y María, van hacia Belén,\ndonde nuestro Bien ha de aparecer.\n\nLargo es el camino, aire sofocante,\nes más importante cumplir el deber.\n\nLlegan extenuados al morir el día\ny en la noche fría no hay donde hospedar.\n\nPosadas repletas de inmenso gentío\n¡ah, Señor, Dios mío! ¿a dónde llegar?"}, {"titulo": "CANTEMOS, CANTEMOS", "tono": "Do", "letra": "Cantemos, cantemos\ngloria al salvador\nFeliz nochebuena,\nfeliz nochebuena\nFeliz nochebuena\nnos da el niño Dios\n\nTú eres la\nesperanza, tú, la\ncaridad Tú eres el\nconsuelo de la\nhumanidad"}, {"titulo": "CAMPANA SOBRE CAMPANA", "tono": "", "letra": "Campana sobre campana Y sobre campana una\nAsómate a la ventana Verás el niño en la cuna\nBelén, campanas de Belén\nQue los ángeles tocan ¿Qué nuevas me traéis?\nRecogido tu rebaño ¿A dónde vas, pastorcito?\nVoy a llevar al portal Requesón, manteca y vino\nBelén, campanas de Belén\nQue los ángeles tocan ¿Qué nuevas me traéis?\nCampana sobre campana Y sobre campana dos\nAsómate a la ventana Porque está naciendo Dios\nBelén, campanas de Belén Que los ángeles tocan\n¿Qué nuevas me traéis?"}, {"titulo": "NOCHE DE PAZ", "tono": "", "letra": "Noche de paz, noche de amor\ntodo duerme en derredor\nentre los astros que esparcen su luz\nbella anunciando al niñito Jesús\nbrilla la estrella de paz\nbrilla la estrella de paz.\n\nNoche de paz, noche de amor\noye humilde el fiel pastor\ncoros celestes que anuncian salud\ngracias y glorias en gran plenitud\npor nuestro buen redentor\npor nuestro buen redentor.\nredentor\n\nNoche de paz, noche de amor\nved que bello resplandor\nluce en el rostro del niño Jes..ús\nen el pesebre del mundo la l u z\nastro de eterno fulgor\nastro de eterno fulgor.\nastro de eterno fulgor"}, {"titulo": "Camino de la ciudad", "tono": "** Do - Si", "letra": "I\nCamino de la ciudad,\nun buen indio una mañana.\nCuando iba al templo a rezar,\nal pasar por Tepeyac,\nse le iluminó la cara\ny ahí se puso a  rezar.\n\nAl ser el de día,  ¡Ave María!\nUna mañana Guadalupana,\ndescendiendo de los cielos,\nse le apareció a Juan  Diego,\nnuestra  Virgen Mexicana.\n\nII\nCuando Juan Diego contó\nlo que le había pasado,\nqué falta de devoción\nque hasta el obispo dudó,\nque un indio desarrapado\nviera a la Madre de  Dios.\n\nIII\nCuando el obispo al pensar\nlo que el indio le contara,\npara ver si era verdad\nla historia del Tepeyac,\nlo mandó a que cortara\nrosas sin haber rosas.\n\nIV\nCuando Juan Diego mostró\naquellas rosas tempranas,\nla tela se transformó,\nla Virgen apareció,\nMaría Guadalupana,\nMéxico le rezó."}, {"titulo": "Himno Guadalupano", "tono": "** Do - Si", "letra": "Desde el cielo, una hermosa mañana\nDesde el cielo, una hermosa mañana\n\nLa Guadalupana, la Guadalupana, \nla Guadalupana bajó al Tepeyac (2v)\n\nSuplicante, juntaba sus manos\nSuplicante, juntaba sus manos\n\nY eran mexicanos, y eran mexicanos \ny eran mexicanos su porte y su faz  (2v)\n\nSu llegada llenó de alegría\nSu llegada llenó de alegría\n\nDe luz y armonía, de luz y armonía, \nde luz y armonía todo el Anáhuac  (2v)"}];
+        const canciones = [{"id": 0, "titulo": "AL LLEGAR AQUÍ (ENTRADA)", "tono": "SOL", "letra": "Lan, lan, lan, lan\nLan, la, la\nLan, la,la\nLan, la, la (2)\n\nAl llegar aquí, al llegar aquí\nMe saco el pañuelo\nPara darle a todos feliz año nuevo\nPara darle a todos feliz año nuevo\n\nPalomita blanca, palomita blanca\nPaticas azules,\nTú eres la que cantas \npor dentro´e las nubes BIS\n\nLan, lan, lan, lan... (2)\nAl llegar aquí,... (2)\n\nLa Virgen María\n(2) La flor\npurpurina Madre\nde Jesús Allá en\npalestina (2)\n\nLan, lan, lan, lan... (2)\nAl llegar aquí,... (2)\n\nEsta era la casa, \nesta era la casa\nQue yo les decía\nQue al llegar a ella \nla puerta se abría \nQue al llegar a ella \nla puerta se abría"}, {"id": 1, "titulo": "LETRA 'SUBLIME IDEAL' (INTERLECCIONAL)", "tono": "RE", "letra": "Sublime Ideal de la inspiración\nllévame al portal de la redención\n\nBendita la hora, en que vió la luz\nNuestro redentor, Divino Jesús\n\nBendito aquel trino que el ave entonó\nAl verbo divino, cuando amaneció\n\nBendita la aurora, de púrpura y grana\nLa luz matutina de hermosa mañana.\n\nEncuentren al Niño, en humildes pajas \ncon mucho cariño le ofrecen sus faias"}, {"id": 2, "titulo": "SEÑOR TEN PIEDAD (Ten piedad de mí)", "tono": "LA m", "letra": "Ten piedad de mí Señor, ten piedad, ten piedad\nTen piedad de mí Señor, teeen piedad de mí\n\nCristo, Cristo, ten piedad, ten piedad, ten piedad\nCristo, Cristo, ten piedad, teeen piedad de mí\n\nTen piedad de mí Señor, ten piedad, ten piedad\nTen piedad de mí Señor, teeen piedad de mí"}, {"id": 3, "titulo": "SEÑOR TEN PIEDAD", "tono": "La-", "letra": "Señor Ten piedad Bis\nSeñoor ten piedad (Bis)\n\nCristo, ten piedad, (4 veces)\n\nSeñor Ten piedad Bis\nSeñoor ten piedad (Bis)"}, {"id": 4, "titulo": "PREPAREN LA MESA (OFERTORIO)", "tono": "LA", "letra": "Preparen la mesa, preparen la mesa\nY enciendan la luz\nPara que reciban al niño Jesús\nPara que reciban al niño Jesús\n\nEsta era la casa, esta era la casa\nQue yo les decía\nQue al llegar a ella la puerta se abría\nQue al llegar a ella la puerta se abría\n\nNiño chiquitico, niño chiquitico\nChiquitico y bello\nDame un manojito de rubios cabellos\nDame un manojito de rubios cabellos"}, {"id": 5, "titulo": "SANTO ES EL SEÑOR MI DIOS", "tono": "Mim", "letra": "Santo es el Señor mi Dios\ndigno de alabanza,\na El poder, el honor y la gloria ( 2v )\n\nHosana (Hosana), Hosana (Hosana), \nHosana oh Señor.(2v)\n\nBendito es el que viene en nombre del Señor, \nCon todos los Santos\ncantamos para ti ( 2v )."}, {"id": 6, "titulo": "SANTO ES EL SEÑOR (Santo, Santo, Santo)", "tono": "La-", "letra": "Santo, Santo, Santo,\nSanto es el Señor\nDios del Universo\nSanto es el Señor\nLlenos están cielo y tierra de tu gloria\n\nHosanna en el cielo (4 veces)\n\nBendito es el que viene en nombre\ndel Señor, (4 veces)"}, {"id": 7, "titulo": "CORDERO DE DIOS (2)", "tono": "Lam / Mi-", "letra": "Cordero de Dios que quitas\nel pecado de los hombres\n\nTen piedad de nosotros\ny concédenos la paz.\n\nRepite (03) veces"}, {"id": 8, "titulo": "NACIO EL REDENTOR (PAZ)", "tono": "C", "letra": "Nació El Redentor, nació, nació, \nen humilde cuna, nació, nació \npara dar al hombre la paz, la paz \nPaz y ventura, ventura y paz\n\nYo quiero cantarte, graciosa María \nCon notas del alma esta melodía\n\nEn el cielo asoma, lumínica y pura\nla estrella saliente, brindando su albura"}, {"id": 9, "titulo": "SI LA VIRGEN FUERA ANDINA", "tono": "SOL", "letra": "Si la virgen fuera Andina y San José de los llanos\nEl niño Jesús sería Un niño Venezolano\n\nTendría los ojos negritos Quién sabe si aguarapaos\nY la cara tostadita Del sol de por estos la'os\n\nSería un niño de alpargatas likiliki plancha'o\nDe un sombrero de cogollo y el calzón arremanga'o\n\nPor cuna tendría un chinchorro Chiquito muy bien tejío\nY la virgen mecería al niño Jesús dormío\n\nEl crecería en la montaña, cabalgaría por el llano\nCantándole a los estrellas con su cuatrico en la mano"}, {"id": 10, "titulo": "A TI TE CANTAMOS", "tono": "Bm (Si-)", "letra": "A ti te cantamos\npreciosa María \ny de ti esperamos\npaz y alegría\na ti te cantamos,\na ti te cantamos\npreciosa María\n\nTú, la flor mas pura del\nvergel del cielo eres la\nesperanza eres el consuelo\n\nA ti gran señora a ti suspiramos\nmadre del Dios Niño a quien tanto\namamos"}, {"id": 11, "titulo": "GOZOS NOVENA (Ven, ven, ven)", "tono": "Re-", "letra": "Ven, ven, ven,\nVen a nuestras almas\nJesús ven, ven, ven,\nVen a nuestras almas, Jesús ven,\nven A nuestras aalm\nNo tardes tanto, no ta\nJesús ven, ven\nVen, ven"}, {"id": 12, "titulo": "Las Posadas", "tono": "", "letra": "De larga jornada rendidos llegamos y\nauxilio imploramos para descansar\n\nQuién a nuestra puerta en noche inclemente\nse acerca imprudente para molestar\n\nPobres peregrinos que en extraño suelo\nandan sin consuelo buscando un hogar\n\nAquí no hay refugio, es la hora importuna\ny en parte ninguna se pueden quedar\n\nPues que inhumanos son a nuestros ruegos\na otra parte luego vamos a llamar\n\nNo hay aqui siquiera un lugar vacío\ninmenso gentío lo vino a ocupar\n\nAbrid vuestras puertas a dos desdichados\nQue vienen cansados, reposo a buscar\n\nQuién a tales horas, en la noche helada\nQue le den posada, viene a suplicar\n\nDos pobres esposos son José y María\nque Dios los envía a implorar piedad\n\nEres tu José, tú esposa María entrén\nperegrinos que no los conocía"}, {"id": 13, "titulo": "CORRE CABALLITO", "tono": "SOL m / Sol", "letra": "Corre caballito, vamos a Belén\na ver a María y al Niño también. Bis\nAl Niño también dicen los pastores,\nque ha nacido un niño cubierto de flores,\nque ha nacido un niño cubierto de flores\n\nEl ángel Gabriel anunció a María\nque el Niño Divino de ella nacería.\nEl ángel Gabriel anunció a María\nque el Niño Divino de ella nacería.\nDe ella nacería dicen los pastores,\nque ha nacido un niño cubierto de flores,\nque ha nacido un niño cubierto de flores\n\nLos tres Reyes Magos vienen del Oriente\ny le traen al Niño hermosos presentes.\nLos tres Reyes Magos vienen del Oriente\ny le traen al Niño hermosos presentes.\nHermosos presentes dicen los pastores,\nque ha nacido un niño cubierto de flores\nque ha nacido un niño cubierto de flores\n\nSan José y la Virgen, la mula y el buey\nfueron los que vieron al Niño nacer.\nSan José y la Virgen, la mula y el buey\nfueron los que vieron al Niño nacer.\nAl Niño nacer dicen los pastores,\nque ha nacido un niño cubierto de flores\nque ha nacido un niño cubierto de flores\nCorre caballito, vamos a Belén..."}, {"id": 14, "titulo": "VIVA VENEZUELA", "tono": "", "letra": "Viva Venezuela mi patria querida /\nQuién la libertad mi hermano\nFue Simón Bolívar (4 VECES)\n\nGracias a la providencia\nDemos los venezolanos\nQue nos dio a ese ser humano\nPara nuestra independencia BIS\n\nViva Venezuela...\nCuando Bolívar nació\nVenezuela pegó un grito\nDiciendo que había nacido\nUn segundo Jesucristo BIS\n\nViva Venezuela...\nDesde el pueblo'e Cata vengo\nComo buen Venezolano\nY a cantar esta parranda\nCon versos bolivarianos BIS\n\nViva Venezuela...\nJuró Bolívar un día\nEn territorio romano\nQue libertad le daría\nAl pueblo venezolano BIS\n\nViva Venezuela...\nBolívar no está muerto\nSiempre estará en la memoria\nPor eso lo recordamos\nY así lo dice la historia BIS"}, {"id": 15, "titulo": "ALÚMBRAME EL ZAGUÁN (Yo tenía una cruz)", "tono": "RE m / Re", "letra": "Yo traigo una cruz de palma bendita (2v)\nMe la dio Jesús esta mañanita (2v)\n\nAlumbra, alumbrа, luz\nAlúmbrame el zaguán (2v)\nQue eso se acostumbra en la Navidad\nAlumbra, alumbrа, luz\nAlúmbrame el zaguán (2v)\nPorque en la penumbra No\npuedo cantar\n\nYa puse la cruz sobre la bandera (2v)\nAsí está Jesús junto a Venezuela (2v)\n\nY la palma real, que nadie la nombra (2v)\nAllá, en el portal, está dando sombra (2v)\n\nPa que los proteja de malas visitas (2v)\nPongan en la reja la palma bendita (2v)\n\nFíjense en la espada de Simón Bolívar (2v)\nEs como la palma, qué viva, qué viva (2v)"}, {"id": 16, "titulo": "VERSOS AL NIÑO JESÚS", "tono": "", "letra": "Dulce Jesús mío,\nMi niño adorado,\nVen a nuestras almas,\nVen no tardes tanto.\n\nAl portal nos vamos con gran alegría,\na adorar al niño el hijo e María.\n\nAdorar a Dios en primer lugar\ny después al niño que hoy se va a parar.\n\nHínquense padrinos, Hínquense en el suelo,\nque hoy se va adorar al rey de los cielos.\n\nEnciendan las velas, para que haya luz.\nVamos a adorar al niño Jesús.\n\nLevanten padrinos, vamos para afuera,\nvamos a pasear, Dios de cielo y tierra.\n\nMiren al niñito como va paseando,\nSan José y la Virgen lo están aguardando.\n\nQue dicha tan grande, la de los padrinos,\nTienen en sus manos al verbo divino\n\nEn este año nuevo le pido un favor,\nsáquenos con bien, Divino Señor.\n\nAl niño le pido una canastilla,\nun corazón limpio y un alma sencilla.\n\nAl niño le pido, hoy con tanta gracia,\nmuchas bendiciones pa' los de esta casa.\n\nVenga ante mis ojos de ti enamorados,\nbesen ya sus pies, besen ya sus manos.\n\nBesen al niñito, bésenlo ligero,\nque llegó la hora de subirlo al cielo.\n\nQue dicha tan grande la de los padrinos,\nDe pasear al niño tan recién nacido\n\nHan llegado todos de la procesión,\nSan José y la Virgen dan su bendición\n\nParen a ese niño, párenlo ligero,\nque llegó la hora de subirlo al cielo.\n\nMiren al niñito, parado en la cuna,\ntodo iluminado del sol y la luna.\n\nHoy a los padrinos les damos las gracias.\nHan parado al niño, el rey de esta casa.\n\nEsto dijo Cristo al pie de la cruz:\nse acaban los versos, se apaga la luz.\n\nEsto dijo Cristo al pié del Calvario:\nSe acaban los versos, se sigue el rosario."}, {"id": 17, "titulo": "LA VOY A TOCAR A PIE", "tono": "RE m", "letra": "La voy a tocar a pie\nAl son de Armado Molero\nComo el grupo Barrio Obero\nQue la toca como es (¡epa!)\nLa voy a tocar a pie\nComo Rafael Rincón\nFirmo Segundo y Mahón\nY Deyanira Emanuels\nEs que mi gaita cuando suena a pie (es que mi gaita)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera\nY ahora los niños la están cantando y la van llevando por Venezuela\nEs que mi gaita cuando suena a pie (es que mi gaita)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera\nY ahora los niños la están cantando y la van llevando por Venezuela\nAsí, era es mi gaita\nAsí, así, era es mi gaita\nEs que la guitarra le da un Tun-Tun, Tu-Tun-Cun-Tun\nAnabel\nY la guitarra le da un Tun-Tun\nCu-Tu-Cu-Tu-Cu-Tun, Cu-Cu-Tun-Cu-Tun\nCu-Cu-Tu-Cu-Tu-Cu-Tun, Cu-Cu-Tun-Cu-Tun\nCon mucho sabor y mucho bembe (¡epa!)\nCuando una gaita tiene bembe\nQue es con cuatro, furro y tambora\nY la charrasca que es tan sonora\nCon las maracas de VHG, G-G-G, G-G-G\nEs que mi gaita cuando suena a pie...\nAsí, era mi gaita\nAsí es Maracaibo, era mi gaita\nNo te confundas, no te equivoques\nQue es VHG, te llevo en la sangre\nVieja, vieja tiene un Tan-Tan\nTiene un Tri-Qui-Tri-Qui-Tri-Qui-Tran\nTri-Qui-Tri-Qui-Tri-Qui-Tri-Qui-Tran\nPero bien sabroso y tradicional (¡epa!)\nLa Cabra Mocha tiene Tan-Tan\nParaguaipoa tiene Tan-Tan\nLos Patinadores, Tri-Qui-Tri-Qui-Tran\nPero bien sabroso y tradicional\nEs que mi gaita cuando suena a pie\nEs que mi gaita cuando suena a pie (llegó la luz)\nSuena tan, tan, tan, tan, tan, tan, tan, tan buena (la luz de los niños)\nNo lleva piano, no lleva bajo, es tradicional\nCamina descalza por donde quiera (el amor por nuestros niños)\nY con nosotros se va cantando y agigantando por otras tierras\nAsí, era mi gaita, Bernardo Bracho\nAsí era mi gaita\nEse Tun-Tun-Tun-Cu-Tun-Cun-Tu\nEse Cu-Tun-Cun-Tu-Cu-Tun-Cu-Tun\nMe lo copié de Astolfo Romero y Ricardo Aguirre\nAsí era mi gaita, ¡ay, mamá!"}, {"id": 18, "titulo": "LOS CINCO NEGROS (Se formó un gaitón)", "tono": "Si-", "letra": "Se formó un gaitón / en el solar de San Pedro\nSe escucha la algarabía de nuestra gaita zuliana\nDesde el reino de los cielos notas cual lluvia nos bañan.\n\nLos versos los hace Chinco, Ray y Ricardo cantando\nReyito tocando el cuatro y Don Pedro está animando.\n\nSe formó un gaitón / en el cielo todo se vuelve alegría\nSan Pedro, San Lucas, San Marcos, San Carlos y San Tobías.\nCogieron los instrumentos para esta gaita poder tocar\nY así acompañar a Pedro y a Chinco, a Ray, a Reyito\ny a Ricardo Aguirre el Monumental\nSe formó un gaitón en el solar de San Pedro\n\nLa parranda está formada, la gente sigue llegando\nPapá Dios está observando, no quiere perderse nada\nY nuestra chinita ufana, contenta dice a San Pedro\nEstos son mis cinco negros que cantan gaita zuliana.\n\nSe formó un gaitón en el cielo todo se vuelve alegría...\n\nEl set ya va a terminar, Don Pedro sigue animando\nY le pregunta a Ricardo que gaita vais a cantar\nPa' que me lo preguntáis, anunciá la soberana\nLes canta el monumetal su imponente grey zuliana.\n\nSe formó un gaitón en el cielo todo se vuelve alegría ...."}, {"id": 19, "titulo": "SIN RENCOR", "tono": "", "letra": "Le doy gracias al Señor por haberte conocido\nPues los años que vivimos fueron de dicha y amor\nPero una sombra cubrió nuestro amor y en un momento\nDe ese bello sentimiento, además de sufrimiento\nEs desilusión, me dejó\n\nAsí siempre ha de pasar, que cada vez que escuchéis\nUna gaita lloraréis, porque en mí te hará pensar\nCon bellas prosas que a ti te harán recordar\nTodas esas lindas cosas que no pudimos lograr\n\nRecuerdas aquellos días que te adoré con locura\nFuiste esperanza, hermosa, mi pasión y mi alegría\nEras la luz que alumbrabas en mi alma y mi entendimiento\nPor eso no me arrepiento de adorarte hasta el tormento\nDe perderme en tu mirada\n\nSin rencor ahora te digo que lo nuestro ha terminado\nEse bello amor sagrado para mí no tendrá olvido\nY eso donde solamente tú y yo somos los testigos\nCuando tu cuerpo y el mío en sutil tierno amorío\nSe unieron ardientemente"}, {"id": 20, "titulo": "SON MIS DESEOS (Quiero desearle a mi pueblo)", "tono": "", "letra": "Quiero desearle a mi pueblo\nLo que yo quiero es desearle a mi pueblo\nQue reciba un año feliz\nSin tristeza y con mucha emoción\nSon mis deseos, mis deseos son\nSon, son mis deseos, mis deseos son\n\nQue la felicidad sea nuestro himno\nY cantemos con todo el corazón (Bis)\nY que brille la estrella bella (Bis)\nCon la luz de la ilusión (Bis)\nQuiero desearle a mi pueblo...\n\nQue todo se convierta en alegría\nQue los sueños se hagan realidad (Bis)\nY que brille la estrella bella (Bis)\nCon luz de felicidad (Bis)\nQuiero desearle a mi pueblo...\n\nQue brinde todo el mundo en esta noche\nQue se quiebren las copas de cristal (Bis)\nY que brille la estrella bella (Bis)\nCon su luz plenilunar (Bis)\nQuiero desearle a mi pueblo..."}, {"id": 21, "titulo": "EN MI CONUQUITO", "tono": "", "letra": "En mi conuquito, las flores de los campos\nAdornan tu belleza y brilla tu esplendor (Bis)\n\nNiñito llanero, indio soberano\nDámele cariño, dámele ternura al venezolano (Bis)\n\nEn mi conuquito...\n\nLindo pajarito que vive en el llano\nDesde tu piquito, dale un pedacito al venezolano (Bis)\n\nEn mi conuquito...\n\nAlpargatas de oro, cogollito blanco\nNo lo desampares, vuelve tu mirada al venezolano (Bis)\n\nEn mi conuquito...\n\nTrompo serenito que baila en la mano\nBríndale la calma que tanto le falta al venezolano (Bis)\n\nEn mi conuquito..."}, {"id": 22, "titulo": "LA GREY ZULIANA", "tono": "", "letra": "En todo tiempo cuando a la calle sales mi reina\nTu pueblo amado se ha confundido en un solo amor Amor\ninmenso, glorioso, excelso, sublime y tierno Amor celeste,\ndivino y santo hacia tu bondad\n\nMadre mía si el gobierno no ayuda al pueblo zuliano Tendréis\nque meter la mano y mandarlo pa'l infierno\n\nLa grey zuliana cual rosario popular De\nrodillas va a implorar a su patrona\nY una montaña de oraciones quiere dar\nEsta gaita magistral que el Saladillo le entona\n\nTu pueblo te pide ahora madre mía le ayudeis\nY que fortuna le deis con mucho amor te lo implora\n\nAcabaron con la plata y se echaron a reír Pero les\npuede salir el tiro por la culata\n\nMaracaibo ha dado tanto que debiera de tener Carreteras a\ngranel con morocotas de canto\n\nChinita! Chini ita!"}, {"id": 23, "titulo": "NIÑO LINDO", "tono": "Slm", "letra": "Niño lindo ante ti me rindo,\nniño lindo eres tu mi Dios\n\nEsa tu hermosura, ese tu\ncandor, el alma me roba, el\nalma me roba, me roba el amor\n\nCon tus ojos lindos Jesús\nmírame, y solo con eso y solo\ncon eso,\nme consolaré\n\nLa vida bien mío y el alma también,\nte ofrezco gustoso, te ofrezco gustoso\nrendido a tus pies\n\nAdiós tierno infante adiós niño adiós\nadiós dulce amante, adiós dulce\namante adiós niño adiós"}, {"id": 24, "titulo": "CON MI BURRITO SABANERO", "tono": "Re- / Re", "letra": "Con mi burrito sabanero\nvoy camino de Belén\nSi me ven, si me ven,\nvoy camino de Belén\nEl lucerito mañanero\nilumina mi sendero\nCon mi cuatrico, voy cantando,\nmi burrito va trotando\n\nTuqui Tuqui Tuqui Tuqui,\nTuqui Tuqui Tuqui ta\nApúrate, mi burrito,\nque ya vamos a llegar\nTuqui Tuqui Tuqui\nTuqui, Tuqui Tuqui tu\nApúrate, mi burrito,\nvamos a ver a Jesús"}, {"id": 25, "titulo": "DE CONTENTO, VOY CANTANDO", "tono": "", "letra": "De contento voy cantando al\nDios Niño celebrando\n\nHimno, himno de alabanza; cantad, cantad de alegría En\nhonor al niño que nos da María\n\nCantos, cantos de alegría; todos, todos dirijamos Al\nque está nacido, al que tanto amamos\n\nEres, eres oh Jesús; vida, vida y consuelo Verdad y\ncamino, que nos lleva al cielo"}, {"id": 26, "titulo": "GUANAGUANARE", "tono": "", "letra": "En un copo de nube blanquecina\nEn aquel horizonte mañanero (2v)\nY en un rayo de sol que la ilumina\nSe ve morir un lánguido lucero (2v)\n\nVuela, Guanaguare, picoteando\nSobre las olas de la mar serena (2v)\nY un alcatraz lo va acompañando\nA recibir a la Nochebuena (2v)\n\nTenue es la luz y alegre la alborada\nVa volando un pájaro en la sombra (2v)\nY en el silencio y la quietud del agua\nParece oír tu voz cuando me nombra (2v)\n\nDile que yo lo espero en Nochebuena\nGuanaguare, cántale una canción (2v)\nTráelo pa´ que vea la mar serena\nQue yo lo espero allá en el farallón (2v)"}, {"id": 27, "titulo": "CHINITA DE MARACAIBO", "tono": "", "letra": "Chinita de Maracaibo Chinita\nVirgen Divina (2v) Virgen de\nChiquinquirá\nQue nos alumbra el camino (2v)\n\nEl lago te dio la voz\nRumor de oleaje tranquilo (2v) El\ncatatumbo su luz\nCon resplandores divinos (2v)\n\nEl corazón marabino\nTe lleva siempre muy dentro (2v) Junto\ncon sus alegrías\nY a veces los sufrimientos (2v)"}, {"id": 28, "titulo": "TUCUSITO, TUCUSITO", "tono": "LA", "letra": "Tucusito, tucusito\nllévame a cortar las flores (bis)\npiensa que en las Navidades\nse cortan de las mejores (bis)\nVuela, vuela,\nllévame a cortar las flores (bis)\n\nTe vestiste de amarillo\npa' que no te conociera (bis)\namarillo es lo que luce\nverde nace donde quiera (bis)\n\nNo te remontes tan alto bella\nflor tan presumida (bis)\nEn el aire estás mejor\ny es más suave la caída (bis)"}, {"id": 29, "titulo": "LA CAPILLA ESTÁ ABIERTA", "tono": "Re / Si-", "letra": "La capilla está abierta\nde noche y de día\nrezaremos todos\nel Ave María (2 veces)\n\nEl niño Jesús\nNació caminando ...\ncon su maracaquita,\nPidiendo aguinaldo (2 veces)\n\nLa capilla está abierta..."}, {"id": 30, "titulo": "FUEGO AL CAÑÓN", "tono": "La", "letra": "Fuego al cañón,\nFuego al cañón\nPara que respeten\nnuestro parrandón\n\nNiño chiquitico niño parrandero (2)\nVente con nosotros\nhasta el mes de enero\n\nEsta casa es grande\ntiene cuatro esquinas (2)\nY en el medio tiene\nrosa y clavelina\n\nEsta casa es grande tiene\ncuatro aleros Y en el\nmedio cantan los\naguinalderos"}, {"id": 31, "titulo": "ESPLÉNDIDA NOCHE", "tono": "", "letra": "Espléndida noche, radiante de luz,\nes la Noche Buena, pues nació Jesús.\nEspléndida noche, radiante de luz\nes la Noche Buena, pues nació Jesús\nes la Noche Buena, pues nació Jesús.\n\nVenid adoremos, con gran humildad\nal Dios humanado, que todo es bondad\n\nAromas y flores, vamos a ofrendar\nal Niño Divino, que está en el portal\n\nOro, incienso y mirra, cual ricos presentes\nle ofrendan gozosos, los Reyes de Oriente"}, {"id": 32, "titulo": "LOS PECES EN EL RÍO (Mira cómo beben)", "tono": "Re-", "letra": "La Virgen se está peinando\nEntre cortina y cortina\nSus cabellos son de oro\nY el peine de plata fina\n\nPero mira cómo beben los peces en el río\nPero mira cómo beben por ver al Dios nacido\nBeben y beben y vuelven a beber\nLos peces en el río por ver a Dios nacer\n\nLa Virgen está lavando Y tendiendo en el romero.\nLos angelitos cantando\nY el romero florecido"}, {"id": 33, "titulo": "¡DIN, DIN, DIN!", "tono": "RE M", "letra": "¡DIN, DIN, DIN! ES HORA DE PARTIR\n¡DIN, DIN, DIN! CAMINO DE BELEN\nLOS ESPOSOS VAN DESDE NAZARETH\n\nLa Virgen María, modesta y sencilla,\nes la maravilla del dichoso Edén\ndel dichoso Edén (2da vez)\n\nSobre un jumentillo se sienta María\ny es experto guía el casto José\n\nVan José y María, van hacia Belén,\ndonde nuestro Bien ha de aparecer.\n\nLargo es el camino, aire sofocante,\nes más importante cumplir el deber.\n\nLlegan extenuados al morir el día\ny en la noche fría no hay donde hospedar.\n\nPosadas repletas de inmenso gentío\n¡ah, Señor, Dios mío! ¿a dónde llegar?"}, {"id": 34, "titulo": "CANTEMOS, CANTEMOS", "tono": "Do", "letra": "Cantemos, cantemos\ngloria al salvador\nFeliz nochebuena,\nfeliz nochebuena\nFeliz nochebuena\nnos da el niño Dios\n\nTú eres la\nesperanza, tú, la\ncaridad Tú eres el\nconsuelo de la\nhumanidad"}, {"id": 35, "titulo": "CAMPANA SOBRE CAMPANA", "tono": "", "letra": "Campana sobre campana Y sobre campana una\nAsómate a la ventana Verás el niño en la cuna\nBelén, campanas de Belén\nQue los ángeles tocan ¿Qué nuevas me traéis?\nRecogido tu rebaño ¿A dónde vas, pastorcito?\nVoy a llevar al portal Requesón, manteca y vino\nBelén, campanas de Belén\nQue los ángeles tocan ¿Qué nuevas me traéis?\nCampana sobre campana Y sobre campana dos\nAsómate a la ventana Porque está naciendo Dios\nBelén, campanas de Belén Que los ángeles tocan\n¿Qué nuevas me traéis?"}, {"id": 36, "titulo": "NOCHE DE PAZ", "tono": "", "letra": "Noche de paz, noche de amor\ntodo duerme en derredor\nentre los astros que esparcen su luz\nbella anunciando al niñito Jesús\nbrilla la estrella de paz\nbrilla la estrella de paz.\n\nNoche de paz, noche de amor\noye humilde el fiel pastor\ncoros celestes que anuncian salud\ngracias y glorias en gran plenitud\npor nuestro buen redentor\npor nuestro buen redentor.\nredentor\n\nNoche de paz, noche de amor\nved que bello resplandor\nluce en el rostro del niño Jes..ús\nen el pesebre del mundo la l u z\nastro de eterno fulgor\nastro de eterno fulgor.\nastro de eterno fulgor"}, {"id": 37, "titulo": "Camino de la ciudad", "tono": "** Do - Si", "letra": "I\nCamino de la ciudad,\nun buen indio una mañana.\nCuando iba al templo a rezar,\nal pasar por Tepeyac,\nse le iluminó la cara\ny ahí se puso a  rezar.\n\nAl ser el de día,  ¡Ave María!\nUna mañana Guadalupana,\ndescendiendo de los cielos,\nse le apareció a Juan  Diego,\nnuestra  Virgen Mexicana.\n\nII\nCuando Juan Diego contó\nlo que le había pasado,\nqué falta de devoción\nque hasta el obispo dudó,\nque un indio desarrapado\nviera a la Madre de  Dios.\n\nIII\nCuando el obispo al pensar\nlo que el indio le contara,\npara ver si era verdad\nla historia del Tepeyac,\nlo mandó a que cortara\nrosas sin haber rosas.\n\nIV\nCuando Juan Diego mostró\naquellas rosas tempranas,\nla tela se transformó,\nla Virgen apareció,\nMaría Guadalupana,\nMéxico le rezó."}, {"id": 38, "titulo": "Himno Guadalupano", "tono": "** Do - Si", "letra": "Desde el cielo, una hermosa mañana\nDesde el cielo, una hermosa mañana\n\nLa Guadalupana, la Guadalupana, \nla Guadalupana bajó al Tepeyac (2v)\n\nSuplicante, juntaba sus manos\nSuplicante, juntaba sus manos\n\nY eran mexicanos, y eran mexicanos \ny eran mexicanos su porte y su faz  (2v)\n\nSu llegada llenó de alegría\nSu llegada llenó de alegría\n\nDe luz y armonía, de luz y armonía, \nde luz y armonía todo el Anáhuac  (2v)"}, {"id": 39, "titulo": "ALELUYA (Antes del evangelio)", "tono": "Re", "letra": "Antes del evangelio\n\n1 \nEl Niño Dios va a nacer en Belén, \naleluya, aleluya, \nquiere nacer en nosotros también, \naleluya, aleluya.\n\nAleluya, aleluya, aleluya, aleluya.\n \nSólo los pobres y humildes le ven, \naleluya, aleluya, \nsólo el amor nos conduce hasta Él, \naleluya, aleluya. \n\nHay en los cielos mensajes de paz, \naleluya, aleluya, \npara los hombres de fe y voluntad, \naleluya, aleluya."}];
+        const momentosMisa = [{"id": "entrada", "nombre": "1. Entrada", "tipo": "misa", "items": [{"songId": 0, "esquemas": ["Esquema 1"], "nota": ""}, {"songId": 24, "esquemas": ["Esquema 2", "Adicional"], "nota": ""}]}, {"id": "penitencial", "nombre": "2. Penitencial", "tipo": "misa", "items": [{"songId": 2, "esquemas": ["Esquema 1"], "nota": ""}, {"songId": 3, "esquemas": ["Esquema 2"], "nota": ""}]}, {"id": "lecturas-aleluya", "nombre": "3. Lecturas / Aleluya", "tipo": "misa", "items": [{"songId": 1, "esquemas": ["Esquema 1", "Esquema 2 (Comunión)"], "nota": "Tono tarjeta: Re / Si- / Mi / Do#7"}, {"songId": 39, "esquemas": ["Esquema 2"], "nota": ""}]}, {"id": "ofertorio", "nombre": "4. Ofertorio", "tipo": "misa", "items": [{"songId": 4, "esquemas": ["Esquema 1", "Esquema 2"], "nota": ""}]}, {"id": "santo", "nombre": "5. Santo", "tipo": "misa", "items": [{"songId": 6, "esquemas": ["Esquema 1"], "nota": ""}, {"songId": 5, "esquemas": ["Esquema 2"], "nota": ""}]}, {"id": "paz-cordero", "nombre": "6. Paz / Cordero", "tipo": "misa", "items": [{"songId": 7, "esquemas": ["Esquema 1", "Esquema 2"], "nota": ""}, {"songId": 8, "esquemas": ["Paz (Opcional)"], "nota": ""}]}, {"id": "comunion", "nombre": "7. Comunión", "tipo": "misa", "items": [{"songId": 10, "esquemas": ["Esquema 1"], "nota": ""}, {"songId": 1, "esquemas": ["Esquema 2", "Esquema 1 (Lecturas)"], "nota": ""}]}, {"id": "salida", "nombre": "8. Salida (Aguinaldos)", "tipo": "misa", "items": [{"songId": 33, "esquemas": ["Esquema 1"], "nota": ""}, {"songId": 15, "esquemas": ["Esquema 1"], "nota": "En tarjeta: Yo tenía una cruz (Re)"}, {"songId": 11, "esquemas": ["Esquema 1"], "nota": "En tarjeta: Ven, ven, ven (Re-)"}, {"songId": 32, "esquemas": ["Esquema 1"], "nota": "En tarjeta: Mira cómo beben (Re-)"}, {"songId": 18, "esquemas": ["Esquema 1"], "nota": "En tarjeta: Se formó un gaitón (Si-)"}, {"songId": 13, "esquemas": ["Esquema 2"], "nota": ""}, {"songId": 9, "esquemas": ["Esquema 2"], "nota": ""}, {"songId": 20, "esquemas": ["Esquema 2"], "nota": "En tarjeta: Quiero desearle a mi pueblo"}, {"songId": 30, "esquemas": ["Esquema 2", "Adicional"], "nota": ""}]}, {"id": "adicionales-repertorio", "nombre": "9. Aguinaldos Adicionales y Repertorio General", "tipo": "extra", "items": [{"songId": 29, "esquemas": ["Adicional tarjeta"], "nota": ""}, {"songId": 23, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 25, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 28, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 31, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 34, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 35, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 36, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 21, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 26, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 14, "esquemas": ["Repertorio"], "nota": ""}, {"songId": 17, "esquemas": ["Gaitas"], "nota": ""}, {"songId": 22, "esquemas": ["Gaitas"], "nota": ""}, {"songId": 27, "esquemas": ["Gaitas"], "nota": ""}, {"songId": 19, "esquemas": ["Gaitas"], "nota": ""}, {"songId": 37, "esquemas": ["Guadalupe"], "nota": ""}, {"songId": 38, "esquemas": ["Guadalupe"], "nota": ""}]}, {"id": "gozos-posadas", "nombre": "10. Gozos y Posadas (Final)", "tipo": "final", "items": [{"songId": 11, "esquemas": ["Gozos"], "nota": ""}, {"songId": 16, "esquemas": ["Gozos / Paradura"], "nota": ""}, {"songId": 12, "esquemas": ["Posadas"], "nota": ""}]}];
+
+        // Mapa auxiliar de metadatos por canción (momentos y esquemas asociados)
+        const songMetaMap = {};
+        momentosMisa.forEach(m => {
+            m.items.forEach(item => {
+                if (!songMetaMap[item.songId]) {
+                    songMetaMap[item.songId] = { momentos: [], esquemas: [] };
+                }
+                if (!songMetaMap[item.songId].momentos.includes(m.nombre)) {
+                    songMetaMap[item.songId].momentos.push(m.nombre);
+                }
+                item.esquemas.forEach(e => {
+                    if (!songMetaMap[item.songId].esquemas.includes(e)) {
+                        songMetaMap[item.songId].esquemas.push(e);
+                    }
+                });
+            });
+        });
+
+        let currentMode = 'momentos';
+        let currentScheme = 'todos';
+        let currentQuery = '';
         let currentFontSize = 1.2;
         const minFontSize = 0.8;
         const maxFontSize = 2.5;
+
         const indexView = document.getElementById('index-view');
         const songView = document.getElementById('song-view');
         const controlsContainer = document.getElementById('controls-container');
-        const songList = document.getElementById('song-list');
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        const quickNav = document.getElementById('quick-nav');
+        const quickNavTitle = document.getElementById('quick-nav-title');
+        const navPills = document.getElementById('nav-pills');
+        const sectionsContainer = document.getElementById('sections-container');
+        const viewMoment = document.getElementById('view-moment');
         const viewTitle = document.getElementById('view-title');
-        const viewTono = document.getElementById('view-tono');
+        const viewMeta = document.getElementById('view-meta');
         const viewContent = document.getElementById('view-content');
         const btnMaximize = document.getElementById('btn-maximize');
 
-        function renderIndex() {
-            if (canciones.length === 0) {
-                songList.innerHTML = "<p style='text-align:center; color:gray;'>No se encontraron cantos.</p>";
-                return;
-            }
-            canciones.forEach((canto, index) => {
-                const li = document.createElement('li');
-                li.className = 'song-item';
-                const titleSpan = document.createElement('span');
-                titleSpan.textContent = canto.titulo;
-                const arrow = document.createElement('span');
-                arrow.textContent = '➔';
-                arrow.style.opacity = '0.5';
-                li.appendChild(titleSpan);
-                li.appendChild(arrow);
-                li.onclick = () => openSong(index);
-                songList.appendChild(li);
-            });
+        function normalizeText(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[¡!¿?'"]/g, "")
+                .trim();
         }
-        function openSong(index) {
-            const canto = canciones[index];
-            viewTitle.textContent = canto.titulo;
-            if (canto.tono) {
-                viewTono.textContent = 'Tono: ' + canto.tono;
-                viewTono.style.display = 'inline-block';
-            } else {
-                viewTono.style.display = 'none';
+
+        function getInitialLetter(title) {
+            const clean = normalizeText(title).replace(/[^a-z0-9]/g, '');
+            return clean ? clean[0].toUpperCase() : '#';
+        }
+
+        function setSchemeFilter(scheme) {
+            currentScheme = scheme;
+            document.getElementById('filter-todos').classList.toggle('active', scheme === 'todos');
+            document.getElementById('filter-esq1').classList.toggle('active', scheme === 'Esquema 1');
+            document.getElementById('filter-esq2').classList.toggle('active', scheme === 'Esquema 2');
+            render();
+        }
+
+        function matchesScheme(esquemasList) {
+            if (currentScheme === 'todos') return true;
+            if (!esquemasList || esquemasList.length === 0) return false;
+            // Match exact scheme for the current moment (e.g. "Esquema 1" vs "Esquema 2")
+            return esquemasList.some(e => e === currentScheme);
+        }
+
+        function setViewMode(mode) {
+            currentMode = mode;
+            document.getElementById('tab-momentos').classList.toggle('active', mode === 'momentos');
+            document.getElementById('tab-alfabetico').classList.toggle('active', mode === 'alfabetico');
+            render();
+        }
+
+        function handleSearch() {
+            currentQuery = searchInput.value;
+            searchClear.style.display = currentQuery ? 'flex' : 'none';
+            render();
+        }
+
+        function clearSearch() {
+            searchInput.value = '';
+            currentQuery = '';
+            searchClear.style.display = 'none';
+            render();
+            searchInput.focus();
+        }
+
+        function createSongCard(canto, esquemasList, momentoLabel, cardType, notaText) {
+            const li = document.createElement('li');
+            li.className = 'song-item' +
+                (cardType === 'final' ? ' final-item' : '') +
+                (cardType === 'extra' ? ' extra-item' : '');
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'song-info';
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'song-item-title';
+            titleSpan.textContent = canto.titulo;
+            infoDiv.appendChild(titleSpan);
+
+            if (notaText) {
+                const noteSpan = document.createElement('span');
+                noteSpan.className = 'song-item-note';
+                noteSpan.textContent = notaText;
+                infoDiv.appendChild(noteSpan);
             }
+
+            const badgesDiv = document.createElement('div');
+            badgesDiv.className = 'badges';
+
+            if (esquemasList && esquemasList.length > 0) {
+                esquemasList.forEach(esq => {
+                    const b = document.createElement('span');
+                    b.className = 'badge ' + (esq.includes('Esquema 2') ? 'badge-esq2' : 'badge-esq1');
+                    b.textContent = esq;
+                    badgesDiv.appendChild(b);
+                });
+            }
+
+            if (currentMode === 'alfabetico' && momentoLabel) {
+                const mBadge = document.createElement('span');
+                mBadge.className = 'badge badge-moment';
+                mBadge.textContent = momentoLabel;
+                badgesDiv.appendChild(mBadge);
+            }
+
+            if (canto.tono) {
+                const t = document.createElement('span');
+                t.className = 'badge badge-tono';
+                t.textContent = 'Tono: ' + canto.tono;
+                badgesDiv.appendChild(t);
+            }
+
+            infoDiv.appendChild(badgesDiv);
+
+            const arrow = document.createElement('span');
+            arrow.className = 'arrow';
+            arrow.textContent = '➔';
+
+            li.appendChild(infoDiv);
+            li.appendChild(arrow);
+            li.onclick = () => openSong(canto.id, momentoLabel);
+            return li;
+        }
+
+        function matchesQuery(canto, esquemasList, momentoNombre, normQ) {
+            if (!normQ) return true;
+            const hay = normalizeText(
+                canto.titulo + ' ' +
+                canto.letra + ' ' +
+                canto.tono + ' ' +
+                (esquemasList || []).join(' ') + ' ' +
+                (momentoNombre || '')
+            );
+            return hay.includes(normQ);
+        }
+
+        function render() {
+            navPills.innerHTML = '';
+            sectionsContainer.innerHTML = '';
+            const normQ = normalizeText(currentQuery);
+
+            if (currentMode === 'momentos') {
+                quickNavTitle.textContent = 'Acceso rápido por momento de la Misa';
+                let totalMatches = 0;
+
+                momentosMisa.forEach(seccion => {
+                    const filteredItems = seccion.items.filter(item => {
+                        const canto = canciones[item.songId];
+                        return matchesScheme(item.esquemas) && matchesQuery(canto, item.esquemas, seccion.nombre, normQ);
+                    });
+
+                    if (filteredItems.length === 0) return;
+                    totalMatches += filteredItems.length;
+
+                    const pill = document.createElement('a');
+                    pill.href = '#' + seccion.id;
+                    pill.className = 'nav-pill' + (seccion.tipo === 'final' ? ' special' : '');
+                    pill.textContent = seccion.nombre;
+                    navPills.appendChild(pill);
+
+                    const sectionEl = document.createElement('section');
+                    sectionEl.className = 'moment-section';
+                    sectionEl.id = seccion.id;
+
+                    const headerEl = document.createElement('div');
+                    headerEl.className = 'moment-header' +
+                        (seccion.tipo === 'final' ? ' final-section' : '') +
+                        (seccion.tipo === 'extra' ? ' extra-section' : '');
+                    headerEl.textContent = seccion.nombre;
+                    sectionEl.appendChild(headerEl);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'song-list';
+
+                    filteredItems.forEach(item => {
+                        const canto = canciones[item.songId];
+                        const card = createSongCard(canto, item.esquemas, seccion.nombre, seccion.tipo, item.nota);
+                        ul.appendChild(card);
+                    });
+
+                    sectionEl.appendChild(ul);
+                    sectionsContainer.appendChild(sectionEl);
+                });
+
+                quickNav.style.display = totalMatches > 0 ? 'block' : 'none';
+                if (totalMatches === 0) {
+                    sectionsContainer.innerHTML = '<div class="empty-state">No se encontraron cantos que coincidan con tu búsqueda.</div>';
+                }
+            } else {
+                quickNavTitle.textContent = 'Índice alfabético (A - Z)';
+                const filteredSongs = canciones
+                    .filter(canto => {
+                        const meta = songMetaMap[canto.id] || { momentos: [], esquemas: [] };
+                        const hasScheme = currentScheme === 'todos' || meta.esquemas.some(e => e.startsWith(currentScheme));
+                        return hasScheme && matchesQuery(canto, meta.esquemas, meta.momentos.join(' '), normQ);
+                    })
+                    .sort((a, b) => normalizeText(a.titulo).localeCompare(normalizeText(b.titulo), 'es'));
+
+                quickNav.style.display = filteredSongs.length > 0 ? 'block' : 'none';
+                if (filteredSongs.length === 0) {
+                    sectionsContainer.innerHTML = '<div class="empty-state">No se encontraron cantos que coincidan con tu búsqueda.</div>';
+                    return;
+                }
+
+                const groups = {};
+                filteredSongs.forEach(canto => {
+                    const letter = getInitialLetter(canto.titulo);
+                    if (!groups[letter]) groups[letter] = [];
+                    groups[letter].push(canto);
+                });
+
+                Object.keys(groups).sort().forEach(letter => {
+                    const pill = document.createElement('a');
+                    pill.href = '#letra-' + letter;
+                    pill.className = 'nav-pill alpha-pill';
+                    pill.textContent = letter;
+                    navPills.appendChild(pill);
+
+                    const sectionEl = document.createElement('section');
+                    sectionEl.className = 'moment-section';
+                    sectionEl.id = 'letra-' + letter;
+
+                    const headerEl = document.createElement('div');
+                    headerEl.className = 'moment-header alpha-section';
+                    headerEl.textContent = letter;
+                    sectionEl.appendChild(headerEl);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'song-list';
+
+                    groups[letter].forEach(canto => {
+                        const meta = songMetaMap[canto.id] || { momentos: [], esquemas: [] };
+                        const momLabel = meta.momentos.join(' / ');
+                        const card = createSongCard(canto, meta.esquemas, momLabel, 'misa', '');
+                        ul.appendChild(card);
+                    });
+
+                    sectionEl.appendChild(ul);
+                    sectionsContainer.appendChild(sectionEl);
+                });
+            }
+        }
+
+        function openSong(songId, momentoLabel) {
+            const canto = canciones[songId];
+            const meta = songMetaMap[songId] || { momentos: [], esquemas: [] };
+
+            viewMoment.textContent = momentoLabel || meta.momentos.join(' • ');
+            viewTitle.textContent = canto.titulo;
+            viewMeta.innerHTML = '';
+
+            if (meta.esquemas && meta.esquemas.length > 0) {
+                meta.esquemas.forEach(esq => {
+                    const b = document.createElement('span');
+                    b.className = 'badge ' + (esq.includes('Esquema 2') ? 'badge-esq2' : 'badge-esq1');
+                    b.textContent = esq;
+                    viewMeta.appendChild(b);
+                });
+            }
+
+            if (canto.tono) {
+                const t = document.createElement('span');
+                t.className = 'song-tono';
+                t.textContent = 'Tono: ' + canto.tono;
+                viewMeta.appendChild(t);
+            }
+
             viewContent.textContent = canto.letra;
             indexView.style.display = 'none';
             songView.classList.add('active');
@@ -120,39 +847,43 @@
             currentFontSize = 1.2;
             viewContent.style.fontSize = currentFontSize + 'rem';
         }
+
         function goBack() {
             if (songView.classList.contains('maximized')) toggleMaximize();
             songView.classList.remove('active');
             indexView.style.display = 'block';
             controlsContainer.style.display = 'none';
-            window.scrollTo(0, 0);
         }
+
         function changeFontSize(delta) {
             currentFontSize += (delta * 0.15);
             if (currentFontSize < minFontSize) currentFontSize = minFontSize;
             if (currentFontSize > maxFontSize) currentFontSize = maxFontSize;
             viewContent.style.fontSize = currentFontSize + 'rem';
         }
+
         function toggleMaximize() {
             if (!songView.classList.contains('maximized')) {
                 if (songView.requestFullscreen) songView.requestFullscreen().catch(err => {});
                 else if (songView.webkitRequestFullscreen) songView.webkitRequestFullscreen();
                 songView.classList.add('maximized');
-                btnMaximize.innerHTML = '🗗 Restaurar';
+                btnMaximize.innerHTML = '🗗';
             } else {
                 if (document.exitFullscreen) document.exitFullscreen().catch(err => {});
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
                 songView.classList.remove('maximized');
-                btnMaximize.innerHTML = '⛶ Maximizar';
+                btnMaximize.innerHTML = '⛶';
             }
         }
+
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement && songView.classList.contains('maximized')) {
                 songView.classList.remove('maximized');
-                btnMaximize.innerHTML = '⛶ Maximizar';
+                btnMaximize.innerHTML = '⛶';
             }
         });
-        renderIndex();
+
+        render();
     </script>
 </body>
 </html>
