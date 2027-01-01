@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#14263f">
+  <title>Misa dominical · Cancionero | Coro Magníficat</title>
+  <style>
+/* ==========================================================================
+   Cancionero del Coro Magníficat · visor autónomo
+   Se incrusta en cada cancionero generado. No requiere archivos externos.
+   ========================================================================== */
+:root {
+  --cm-paper: #f6f1e7;
+  --cm-surface: #fffdf8;
+  --cm-surface-2: #fbf7ee;
+  --cm-ink: #1f2933;
+  --cm-ink-soft: #52606d;
+  --cm-ink-faint: #7b8794;
+  --cm-line: #e2d9c8;
+  --cm-line-strong: #cfc3ad;
+  --cm-navy: #1d3557;
+  --cm-navy-2: #14263f;
+  --cm-gold: #9a7a2b;
+  --cm-gold-2: #c4a35a;
+  --cm-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --cm-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cm-accent: #a07f2c;
+  --cm-accent-soft: #f5ecd4;
+  --cm-accent-ink: #6f5718;
+  --cm-font: 1.2rem;
+  --cm-header: 54px;
+  --cm-footer: 68px;
+}
+body[data-color="blanco"] { --cm-accent: #a07f2c; --cm-accent-soft: #f5ecd4; --cm-accent-ink: #6f5718; }
+body[data-color="morado"] { --cm-accent: #5b3a8c; --cm-accent-soft: #efe7f7; --cm-accent-ink: #45296e; }
+body[data-color="verde"]  { --cm-accent: #2f6b4f; --cm-accent-soft: #e6f1ea; --cm-accent-ink: #214f3a; }
+body[data-color="rojo"]   { --cm-accent: #9b2c2c; --cm-accent-soft: #f8e8e6; --cm-accent-ink: #7a1f1f; }
+body[data-color="rosa"]   { --cm-accent: #b0547c; --cm-accent-soft: #f8e9ef; --cm-accent-ink: #873a5d; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body.cm-visor {
+  margin: 0; height: 100%; overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 90% -8%, color-mix(in srgb, var(--cm-accent) 12%, transparent), transparent 62%),
+    radial-gradient(800px 460px at -8% 100%, rgba(29, 53, 87, .07), transparent 60%),
+    var(--cm-paper);
+  color: var(--cm-ink); font-family: var(--cm-sans); font-size: 16px; line-height: 1.5;
+}
+body.cm-visor button { font: inherit; color: inherit; cursor: pointer; }
+body.cm-visor :focus-visible { outline: 2px solid var(--cm-gold); outline-offset: 2px; border-radius: 6px; }
+body.cm-visor [hidden] { display: none !important; }
+.cm-icono { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cm-app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+/* Barra superior ---------------------------------------------------------- */
+.cm-top {
+  flex: none; height: var(--cm-header); display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: 0 clamp(.7rem, 3vw, 1.6rem); border-bottom: 1px solid var(--cm-line);
+  background: rgba(250, 246, 238, .9); backdrop-filter: blur(8px); z-index: 5;
+}
+.cm-top__marca { display: flex; align-items: center; gap: .55rem; min-width: 0; color: var(--cm-navy-2); }
+.cm-top__sello {
+  width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--cm-gold-2);
+  background: radial-gradient(circle at 35% 30%, #2a4a70, var(--cm-navy-2) 70%);
+  box-shadow: inset 0 0 0 1.2px rgba(196, 163, 90, .55);
+}
+.cm-top__sello svg { width: 18px; height: 18px; }
+.cm-top__texto { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.cm-top__texto strong { font-family: var(--cm-serif); font-size: .98rem; font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-top__texto small { font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; color: var(--cm-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-top__tools { display: flex; align-items: center; gap: .3rem; flex: none; }
+.cm-tool {
+  display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 .5rem; border-radius: 9px;
+  border: 1px solid transparent; background: transparent; color: var(--cm-ink-soft);
+}
+.cm-tool:hover { background: var(--cm-surface); border-color: var(--cm-line); color: var(--cm-navy); }
+.cm-tool[aria-pressed="true"] { background: var(--cm-navy); color: #fff; border-color: var(--cm-navy); }
+.cm-tool--texto { font-family: var(--cm-serif); font-size: 1rem; font-weight: 600; }
+.cm-tool__etiqueta { display: none; }
+@media (min-width: 640px) { .cm-tool__etiqueta { display: inline; font-family: var(--cm-sans); font-size: .82rem; font-weight: 600; margin-left: .35rem; } .cm-tool { display: inline-flex; align-items: center; padding: 0 .7rem; } }
+
+/* Escenario central ------------------------------------------------------- */
+.cm-stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+.cm-view {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(1.1rem, 3.4vh, 2.4rem) clamp(1rem, 4vw, 2.4rem);
+  animation: cm-entrar .24s ease both;
+}
+@keyframes cm-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cm-inner { width: min(760px, 100%); margin: 0 auto; }
+.cm-inner--ancho { width: min(920px, 100%); }
+
+/* Portada ----------------------------------------------------------------- */
+.cm-cover { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cm-cover .cm-inner { display: flex; flex-direction: column; align-items: center; }
+.cm-cover__kicker { font-size: .74rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--cm-accent-ink); margin: 0 0 .9rem; }
+.cm-cover__ornamento { display: flex; align-items: center; gap: .6rem; color: var(--cm-gold-2); margin: 0 0 .8rem; }
+.cm-cover__ornamento::before, .cm-cover__ornamento::after { content: ""; display: block; width: clamp(34px, 9vw, 76px); height: 1px; background: currentColor; opacity: .75; }
+.cm-cover__ornamento svg { width: 18px; height: 18px; }
+.cm-cover h1 { font-family: var(--cm-serif); font-weight: 600; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; color: var(--cm-navy-2); margin: 0 0 .55rem; letter-spacing: -.01em; text-wrap: balance; }
+.cm-cover__tipo { font-family: var(--cm-serif); font-style: italic; font-size: clamp(1.02rem, 2.4vw, 1.2rem); color: var(--cm-ink-soft); margin: 0 0 1.2rem; }
+.cm-cover__fecha { display: flex; flex-direction: column; align-items: center; gap: .15rem; margin-bottom: 1.25rem; }
+.cm-cover__dia { font-family: var(--cm-serif); font-size: clamp(1.18rem, 2.8vw, 1.45rem); color: var(--cm-navy-2); }
+.cm-cover__hora { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; color: var(--cm-ink-soft); }
+.cm-cover__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 0 0 1.15rem; }
+.cm-chip {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .26rem .75rem; border-radius: 999px;
+  background: var(--cm-surface); border: 1px solid var(--cm-line); font-size: .8rem; color: var(--cm-ink-soft); white-space: nowrap;
+}
+.cm-chip--color { background: var(--cm-accent-soft); border-color: transparent; color: var(--cm-accent-ink); font-weight: 700; }
+.cm-chip--color::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--cm-accent); }
+.cm-chip--borrador { background: #fdf4e3; border-color: #ecd5a8; color: #8a5a12; font-weight: 700; }
+.cm-cover__lugar { font-size: .95rem; color: var(--cm-ink-soft); margin: 0 0 1rem; max-width: 34em; }
+.cm-cover__nota { max-width: 36em; text-align: left; font-size: .9rem; color: var(--cm-ink-soft); background: var(--cm-surface); border: 1px solid var(--cm-line); border-left: 3px solid var(--cm-accent); border-radius: 10px; padding: .75rem .95rem; margin: .2rem 0 1.3rem; }
+.cm-cover__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.cm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .72rem 1.25rem; border-radius: 11px;
+  border: 1px solid transparent; background: var(--cm-navy); color: #fff; font-weight: 650; font-size: .98rem; line-height: 1.2;
+  text-decoration: none; transition: background .15s ease, transform .12s ease, box-shadow .15s ease;
+}
+.cm-btn:hover { background: var(--cm-navy-2); box-shadow: 0 6px 18px rgba(20, 38, 63, .22); }
+.cm-btn:active { transform: translateY(1px); }
+.cm-btn--ghost { background: var(--cm-surface); color: var(--cm-navy); border-color: var(--cm-line-strong); }
+.cm-btn--ghost:hover { background: var(--cm-surface-2); box-shadow: none; border-color: var(--cm-gold-2); }
+.cm-cover__pie { margin-top: 1.5rem; font-size: .78rem; color: var(--cm-ink-faint); letter-spacing: .02em; }
+
+/* Índice ------------------------------------------------------------------ */
+.cm-indice__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.cm-indice__head h2 { font-family: var(--cm-serif); font-weight: 600; font-size: clamp(1.5rem, 3.6vw, 2rem); color: var(--cm-navy-2); margin: 0; }
+.cm-indice__head p { margin: 0; color: var(--cm-ink-soft); font-size: .88rem; }
+.cm-indice__grupo { margin-bottom: 1.15rem; }
+.cm-indice__mom { display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem; font-size: .74rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--cm-accent-ink); }
+.cm-indice__mom::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--cm-line); }
+.cm-indice__item {
+  display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: .55rem .35rem; border-bottom: 1px solid var(--cm-line); color: inherit; border-radius: 0;
+}
+.cm-indice__item:hover { background: rgba(255, 253, 248, .75); }
+.cm-indice__item:last-child { border-bottom: 0; }
+.cm-indice__num {
+  width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cm-surface); border: 1px solid var(--cm-line-strong); color: var(--cm-navy); font-size: .78rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cm-indice__canto { flex: 1 1 auto; min-width: 0; }
+.cm-indice__titulo { display: block; font-family: var(--cm-serif); font-size: 1.1rem; font-weight: 600; color: var(--cm-navy-2); line-height: 1.28; }
+.cm-indice__tono { flex: none; font-size: .74rem; font-weight: 700; color: var(--cm-navy); background: #eef2f7; border-radius: 6px; padding: .14rem .45rem; letter-spacing: .02em; }
+.cm-indice__item--omitido { opacity: .7; }
+.cm-indice__item--omitido .cm-indice__num { background: transparent; border-style: dashed; color: var(--cm-ink-faint); }
+.cm-indice__item--omitido .cm-indice__titulo { font-family: var(--cm-sans); font-size: .92rem; font-weight: 500; font-style: italic; color: var(--cm-ink-soft); }
+.cm-indice__omitido { font-size: .74rem; color: var(--cm-ink-faint); }
+
+/* Canto (diapositiva) ----------------------------------------------------- */
+.cm-slide { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.cm-slide__progress { height: 3px; background: var(--cm-line); border-radius: 99px; overflow: hidden; margin: calc(-1 * clamp(.4rem, 1.2vh, .9rem)) 0 clamp(.7rem, 2vh, 1.2rem); flex: none; }
+.cm-slide__progress > span { display: block; height: 100%; width: 0; background: var(--cm-accent); border-radius: inherit; transition: width .25s ease; }
+.cm-slide__inner { width: min(760px, 100%); margin: 0 auto; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.cm-slide__head { flex: none; padding-bottom: clamp(.6rem, 1.8vh, 1rem); border-bottom: 1px solid var(--cm-line); }
+.cm-slide__topline { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .35rem; }
+.cm-slide__momento { font-size: .72rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--cm-accent-ink); margin: 0; }
+.cm-slide__contador { font-size: .78rem; color: var(--cm-ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-slide__titulo {
+  font-family: var(--cm-serif); font-weight: 600; color: var(--cm-navy-2); letter-spacing: -.005em;
+  font-size: clamp(1.55rem, calc(1.05rem + 2.6vw), 2.5rem); line-height: 1.14; margin: 0; text-wrap: balance;
+  display: inline; /* el tono comparte línea cuando cabe */
+}
+.cm-slide__tono {
+  display: inline-flex; align-items: center; vertical-align: middle; margin-left: .5rem; padding: .16rem .55rem;
+  border-radius: 7px; background: var(--cm-accent-soft); color: var(--cm-accent-ink); font-family: var(--cm-sans);
+  font-size: .8rem; font-weight: 700; letter-spacing: .03em; line-height: 1.3;
+}
+.cm-slide__letra-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: clamp(.7rem, 2vh, 1.2rem); }
+.cm-slide__letra {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  margin: 0; padding: 0 .35rem 1.4rem 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: var(--cm-serif); font-size: var(--cm-font); line-height: 1.72; color: var(--cm-ink);
+  scrollbar-width: thin; scrollbar-color: var(--cm-line-strong) transparent;
+}
+.cm-slide__letra::-webkit-scrollbar { width: 6px; }
+.cm-slide__letra::-webkit-scrollbar-thumb { background: var(--cm-line-strong); border-radius: 99px; }
+.cm-slide__nota { flex: none; margin: .2rem 0 0; font-family: var(--cm-sans); font-size: .82rem; color: var(--cm-ink-soft); font-style: italic; }
+.cm-slide__vacio {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 1.5rem 1rem; color: var(--cm-ink-soft); background: var(--cm-surface); border: 1px dashed var(--cm-line-strong); border-radius: 14px; margin-bottom: 1rem;
+}
+.cm-slide__vacio svg { width: 2rem; height: 2rem; color: var(--cm-gold-2); margin-bottom: .5rem; }
+.cm-slide__vacio strong { font-family: var(--cm-serif); font-size: 1.2rem; color: var(--cm-navy-2); margin-bottom: .25rem; }
+.cm-slide__vacio p { margin: 0; font-size: .9rem; max-width: 30em; }
+.cm-slide--omitido .cm-slide__titulo { font-family: var(--cm-serif); font-style: italic; color: var(--cm-ink-soft); }
+.cm-slide__fade {
+  flex: none; height: 26px; margin-top: -26px; pointer-events: none; position: relative;
+  background: linear-gradient(to bottom, transparent, var(--cm-paper));
+}
+
+/* Barra inferior ---------------------------------------------------------- */
+.cm-bottom {
+  flex: none; min-height: var(--cm-footer); display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: .55rem clamp(.7rem, 3vw, 1.6rem) calc(.55rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--cm-line); background: rgba(250, 246, 238, .94); backdrop-filter: blur(8px); z-index: 5;
+}
+.cm-nav {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .95rem; border-radius: 10px; border: 1px solid var(--cm-line-strong);
+  background: var(--cm-surface); color: var(--cm-navy); font-weight: 650; font-size: .92rem; line-height: 1.2; min-height: 42px;
+}
+.cm-nav:hover { border-color: var(--cm-gold-2); background: var(--cm-surface-2); }
+.cm-nav[disabled] { opacity: .35; cursor: default; }
+.cm-nav--sig { background: var(--cm-navy); border-color: var(--cm-navy); color: #fff; }
+.cm-nav--sig:hover { background: var(--cm-navy-2); border-color: var(--cm-navy-2); }
+.cm-nav__texto { display: none; }
+@media (min-width: 520px) { .cm-nav__texto { display: inline; } }
+.cm-bottom__centro { flex: 1 1 auto; min-width: 0; text-align: center; font-size: .8rem; color: var(--cm-ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-bottom__centro strong { color: var(--cm-navy); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cm-bottom__indice { border: 0; background: transparent; color: var(--cm-ink-soft); padding: .4rem .5rem; border-radius: 8px; display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 600; }
+.cm-bottom__indice:hover { background: var(--cm-surface); color: var(--cm-navy); }
+
+@media (max-width: 420px) {
+  :root { --cm-footer: 62px; }
+  .cm-nav { padding: .5rem .7rem; }
+  .cm-top__texto small { display: none; }
+}
+@media (min-width: 1100px) {
+  .cm-slide__inner, .cm-inner { width: min(800px, 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+  </style>
+</head>
+<body class="cm-visor" data-color="verde">
+  <div id="cm-app" class="cm-app">
+    <noscript>
+      <div style="padding:2rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Cancionero del Coro Magníficat</h1>
+        <p>Este cancionero necesita JavaScript para mostrar la letra de los cantos. Activa JavaScript en tu navegador y vuelve a abrir el archivo.</p>
+      </div>
+    </noscript>
+  </div>
+  <script>window.CM_CANCIONERO = {"titulo":"Misa dominical","tipo":"Misa dominical","fecha":"2026-06-21","fechaTexto":"Domingo, 21 de junio de 2026","dia":"21","mesAnio":"junio 2026","diaSemana":"Domingo","horaTexto":"9:00 a.m. a.m.","lugar":"Parroquia Nuestra Señora de Guadalupe, Campo Claro","tiempo":"Tiempo Ordinario","color":"verde","colorNombre":"Verde","estado":"publicado","notas":"Esquema legado con visor propio; se extrajeron sus nueve cantos y letras.","cuaresma":false,"avisos":[],"total":9,"indice":[{"momento":"entrada","momentoNombre":"Canto de entrada","items":[{"n":1,"titulo":"Den al Señor","tono":"Sol","omitido":false}]},{"momento":"penitencial","momentoNombre":"Acto penitencial","items":[{"n":2,"titulo":"Ten piedad","tono":"Re","omitido":false}]},{"momento":"gloria","momentoNombre":"Himno de Gloria","items":[{"n":3,"titulo":"Gloria en las alturas","tono":"Do","omitido":false}]},{"momento":"aclamacion","momentoNombre":"Aclamación antes del Evangelio","items":[{"n":4,"titulo":"Canta hermano","tono":"Re","omitido":false}]},{"momento":"ofertorio","momentoNombre":"Presentación de los dones","items":[{"n":5,"titulo":"Espíritu Santo derrámate","tono":"Re","omitido":false}]},{"momento":"santo","momentoNombre":"Santo (Sanctus)","items":[{"n":6,"titulo":"Santo flamenco","tono":"Mi-","omitido":false}]},{"momento":"cordero","momentoNombre":"Cordero de Dios (Agnus Dei)","items":[{"n":7,"titulo":"Cordero (Flamenco)","tono":"La-","omitido":false}]},{"momento":"comunion","momentoNombre":"Canto de comunión","items":[{"n":8,"titulo":"Jesús amigo","tono":"La-","omitido":false}]},{"momento":"salida","momentoNombre":"Rito de conclusión","items":[{"n":9,"titulo":"Mi Dios y mi todo","tono":"Do","omitido":false}]}],"cantos":[{"n":1,"momento":"entrada","momentoNombre":"Canto de entrada","titulo":"Den al Señor","tono":"Sol","letra":"Den al señor sus alabanzas, denle poder, honor y\nGloria, a una voz canten un himno al señor\n\nDen al señor...\n\nEn siete días creo Dios al mundo, adan pecó y perdio el cielo\nJesus vino para redimirnos, murió en la cruz y nos salvo\n\nDen al señor...\n\nDen al señor...\n\nJesus dijo a Pedro ven te llamo, el camino es duro más iré contigo\nPedro respondió soy un pecador, tiro su red y hacia el Señor corrió\n\nDen al señor...\n\nDen al señor...","omitido":false,"nota":"","tieneLetra":true},{"n":2,"momento":"penitencial","momentoNombre":"Acto penitencial","titulo":"Ten piedad","tono":"Re","letra":"Ten piedad de mí, Señor,\nten piedad, ten piedad\nTen piedad de mí, Señor,\nten  piedad de  mí\n\nCristo, Cristo, ten piedad,\nten piedad, ten piedad\nCristo, Cristo, ten piedad,\nten  piedad de  mí\n\nTen piedad de mí, Señor,\nten piedad, ten piedad\nTen piedad de mí, Señor,\nten  piedad de  mí","omitido":false,"nota":"","tieneLetra":true},{"n":3,"momento":"gloria","momentoNombre":"Himno de Gloria","titulo":"Gloria en las alturas","tono":"Do","letra":"Gloria en las Alturas\nGloria en las alturas\ny en la Tierra paz\na las almas puras\nde buena voluntad (2 Veces)\n\nHoy Te Bendecimos\nSeñor Te adoramos\nPor Tu inmensa gloria\nMil gracias Te damos\n\nAl Rey de los Cielos\nDios Todopoderoso\n\nY a su único hijo\nCordero Glorioso\nGloria en las alturas\n\nTú que quitas el pecado\ndel mundo\nTen piedad de nosotros\nY escuchas las súplicas\nTú que estás sentado\na la derecha del Padre\nTen piedad de nosotros\nPiedad de nosotros\n\nTú solo eres Santo\nsolo Tú altísimo\ncon el Espíritu Santo\nSeñor Jesucristo\nEl Cielo y la Tierra\nPoblados de su gloria\nTe alaban y Te bendicen\nSeñor de la gloria","omitido":false,"nota":"","tieneLetra":true},{"n":4,"momento":"aclamacion","momentoNombre":"Aclamación antes del Evangelio","titulo":"Canta hermano","tono":"Re","letra":"Canta hermano, eleva tu voz,\nel mundo necesita un canto de amor.\nVen conmigo, vamos a sembrar\nla palabra de Dios y a mi pueblo llegar.\n\nCanta hermano, eleva...","omitido":false,"nota":"","tieneLetra":true},{"n":5,"momento":"ofertorio","momentoNombre":"Presentación de los dones","titulo":"Espíritu Santo derrámate","tono":"Re","letra":"Espíritu Santo, derrámate sobre estas ofrendas que hoy te presentamos para que se transformen en el cuerpo y sangre de nuestro Señor.\n\nEspíritu Santo, derrámate...\n\nY podamos comer tu cuerpo\ny podamos beber tu sangre,\ny podamos comer tu cuerpo\nven el Espíritu Santo.\n\nY podamos comer tu cuerpo...","omitido":false,"nota":"","tieneLetra":true},{"n":6,"momento":"santo","momentoNombre":"Santo (Sanctus)","titulo":"Santo flamenco","tono":"Mi-","letra":"Santo es el Señor, mi Dios\ndigno de alabanza\nA El el poder, el honor y la gloria\n\nOhsanna, Ohsanna, Ohsanna\nOh Señor\n\nBendito el que viene\nen nombre del Señor\ncon todos tus santos\ncantamos para ti\n\nOhsanna, Ohsanna, Ohsanna...","omitido":false,"nota":"","tieneLetra":true},{"n":7,"momento":"cordero","momentoNombre":"Cordero de Dios (Agnus Dei)","titulo":"Cordero (Flamenco)","tono":"La-","letra":"Cordero de Dios que quitas el pecado del mundo\n\nCordero de Dios...\n\nTen piedad, ten piedad de nosotros\n\nTen piedad, ten piedad... (bis)\n\nCordero de Dios que quitas el pecado del mundo\n\nCordero de Dios...\n\nDanos la paz, danos la paz.\n\nDanos, danos, danos la paz\n\nDanos, danos, danos...","omitido":false,"nota":"","tieneLetra":true},{"n":8,"momento":"comunion","momentoNombre":"Canto de comunión","titulo":"Jesús amigo","tono":"La-","letra":"Hoy te quiero contar, Jesús amigo que contigo soy feliz\nSi tengo tu amistad lo tengo todo pues estas dentro de mí.\nDespués de comulgar me haces como tú, me llenas de tu paz\nEn cada pedacito de este pan, completo estás y así te das.\nEstas ahí por mí por que conoces que sin ti pequeño soy\nDe ahora en adelante nada nos separará ya lo verás.\n\nTE ESCONDES EN EL PAN Y AUNQUE NO TER PUEDO VER\nTE PUEDO ACOMPAÑAR ES MI LUGAR PREFERIDO\nHOY QUIERO COMULGAR ABRIRTE MI CORAZÓN\nY ASI DE PAR EN PAR ERES MI MEJOR AMIGO.\n\nDos mil años atrás a tus amigos invitaste a cenar\nY ahí les prometiste que con ellos por siempre ibas a estar.\nY ahora cada vez que el sacerdote eleva el pan en el altar,\nMe pongo de rodillas porque sé, que en esa hostia tú estás.\n\nTE ESCONDES EN EL PAN ....\n\nME VUELVES A SALVAR, COMO LO HICISTE EN LA CRUZ,\nEN CADA MISA TÚ, REPITES TU SACRIFICIO.\n\nHOY QUIERO COMULGAR ABRIRTE MI CORAZÓN\nY ASI DE PAR EN PAR ERES MI MEJOR AMIGO, JESUS","omitido":false,"nota":"","tieneLetra":true},{"n":9,"momento":"salida","momentoNombre":"Rito de conclusión","titulo":"Mi Dios y mi todo","tono":"Do","letra":"Solo tú, solo  tú, solo  tú\nSolo tú, solo  tú, solo  tú\n\nEres bueno, eres  bueno, mi  Dios\nEres bueno, eres  bueno, mi  Dios\n\nSolo tú, solo  tú, solo  tú\nEres bueno, eres  bueno, mi  Dios\n\nSolo Tú eres bueno (3v)\n mi Dios (bis)\n\nBueno solo  eres tú,\nbueno solo  eres tú,\nPorque bueno es,\neres mi todo es,\n bueno solo eres  tú\n\nSolo a  ti la alabanza,\na  ti el honor,\na  ti la acción de  gracias\nA ti devolvamos todo lo robado, porque  todo el bien es  tuyo\n\nSolo Tú eres bueno (3v)\n mi Dios (bis)\n\nBueno solo  eres tú,\nbueno solo  eres tú,\nPorque bueno es,\neres mi todo es,\n bueno solo eres  tú","omitido":false,"nota":"","tieneLetra":true}]};</script>
+  <script>
+/* ==========================================================================
+   Plantilla del cancionero · lógica del visor y constructor del HTML
+   Se ejecuta de dos maneras:
+     1. Incrustada en cada cancionero estático, con window.CM_CANCIONERO.
+     2. Como window.CMPlantilla (js/plantilla-cancionero.js) para generar
+        cancioneros desde el navegador o desde scripts/generar.mjs.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var NOMBRES_MOMENTO = {
+    entrada: 'Canto de entrada',
+    penitencial: 'Acto penitencial',
+    gloria: 'Himno de Gloria',
+    aclamacion: 'Aclamación antes del Evangelio',
+    ofertorio: 'Presentación de los dones',
+    santo: 'Santo (Sanctus)',
+    padre_nuestro: 'Padre Nuestro',
+    paz: 'Rito de la paz',
+    cordero: 'Cordero de Dios (Agnus Dei)',
+    comunion: 'Canto de comunión',
+    salida: 'Rito de conclusión',
+    especial: 'Otros cantos'
+  };
+  var ORDEN_MOMENTOS = ['entrada', 'penitencial', 'gloria', 'aclamacion', 'ofertorio', 'santo', 'padre_nuestro', 'paz', 'cordero', 'comunion', 'salida', 'especial'];
+  var NOMBRES_COLOR = { blanco: 'Blanco', morado: 'Morado', verde: 'Verde', rojo: 'Rojo', rosa: 'Rosa' };
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  var ICONOS = {
+    libro: '<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+    lista: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    izq: '<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+    der: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    lugar: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    pantalla: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
+    salir: '<path d="M8 3h11v18H8"/><path d="M3 12h12"/><path d="m11 8-4 4 4 4"/>',
+    doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/>'
+  };
+
+  function icono(nombre, clase) {
+    return '<svg class="cm-icono' + (clase ? ' ' + clase : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS[nombre] || '') + '</svg>';
+  }
+  function escapar(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function normalizar(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+  function parseISO(iso) {
+    var p = String(iso || '').split('-').map(Number);
+    return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 2);
+  }
+  function hora12(hora) {
+    if (!hora) return 'Hora por confirmar';
+    var p = String(hora).split(':');
+    var h = parseInt(p[0], 10), m = String(p[1] || '00').padStart(2, '0');
+    if (isNaN(h)) return hora;
+    var suf = h >= 12 ? 'p.m.' : 'a.m.', h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + m + ' ' + suf;
+  }
+  function pascua(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+      f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+      i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mes - 1, dia);
+  }
+  function esCuaresma(esquema) {
+    if (esquema && /cuaresma/i.test(esquema.tiempo || '')) return true;
+    if (!esquema || !esquema.fecha) return false;
+    var d = parseISO(esquema.fecha), e = pascua(d.getFullYear());
+    var ceniza = new Date(e.getTime()); ceniza.setDate(ceniza.getDate() - 46);
+    var sabado = new Date(e.getTime()); sabado.setDate(sabado.getDate() - 1);
+    return d.getTime() >= ceniza.getTime() && d.getTime() <= sabado.getTime();
+  }
+
+  /* -----------------------------------------------------------------------
+     Preparar los datos que consume el visor
+     ----------------------------------------------------------------------- */
+  function prepararDatos(esquema, catalogo) {
+    esquema = esquema || {};
+    var cats = Array.isArray(catalogo) ? catalogo : [];
+    var porId = {};
+    cats.forEach(function (c) { if (c && c.id) porId[c.id] = c; });
+
+    var fecha = parseISO(esquema.fecha);
+    var dias = DIAS[fecha.getDay()] || '';
+    var fechaTexto = dias + ', ' + fecha.getDate() + ' de ' + (MESES[fecha.getMonth()] || '') + ' de ' + fecha.getFullYear();
+    var dia = String(fecha.getDate()).padStart(2, '0');
+    var mesAnio = (MESES[fecha.getMonth()] || '') + ' ' + fecha.getFullYear();
+
+    var momentos = esquema.momentos || {};
+    var orden = ORDEN_MOMENTOS.filter(function (m) { return momentos[m] && momentos[m].length; });
+    Object.keys(momentos).forEach(function (m) {
+      if (orden.indexOf(m) < 0 && momentos[m] && momentos[m].length) orden.push(m);
+    });
+
+    var slides = [], indice = [];
+    orden.forEach(function (mid) {
+      var nombre = NOMBRES_MOMENTO[mid] || mid;
+      var items = [];
+      (momentos[mid] || []).forEach(function (it) {
+        if (!it) return;
+        var c = it.cantoId ? porId[it.cantoId] : null;
+        var omitido = !!it.omitido || (!it.cantoId && !it.letra && normalizar(it.titulo || '').indexOf('se omite') >= 0);
+        var titulo = omitido ? (it.titulo || 'Se omite') : ((c && c.titulo) || it.titulo || 'Canto sin título');
+        var tono = omitido ? '' : (it.tono || (c && c.tono) || '');
+        var letra = omitido ? '' : ((c && c.letra) || it.letra || '');
+        var n = slides.length + 1;
+        var slide = {
+          n: n, momento: mid, momentoNombre: nombre, titulo: titulo, tono: tono, letra: letra,
+          omitido: omitido, nota: it.nota || '',
+          tieneLetra: !!letra && !omitido
+        };
+        slides.push(slide);
+        items.push({ n: n, titulo: titulo, tono: tono, omitido: omitido });
+      });
+      if (items.length) indice.push({ momento: mid, momentoNombre: nombre, items: items });
+    });
+
+    var cuaresma = esCuaresma(esquema);
+    var avisos = [];
+    if (cuaresma) {
+      avisos.push('Estamos en Cuaresma: la Iglesia omite el Himno de Gloria y no se canta «Aleluya». La aclamación antes del Evangelio se hace sin «Aleluya».');
+      var gloriaCantada = (momentos.gloria || []).some(function (it) { return it && !it.omitido && (it.cantoId || it.titulo) && normalizar(it.titulo || '').indexOf('se omite') < 0; });
+      if (gloriaCantada) avisos.push('Este esquema incluye un Gloria cantado. En Cuaresma debe omitirse.');
+      (momentos.aclamacion || []).forEach(function (it) {
+        if (!it || it.omitido) return;
+        var c = it.cantoId ? porId[it.cantoId] : null;
+        var t = normalizar((it.titulo || '') + ' ' + ((c && c.titulo) || ''));
+        if (t.indexOf('aleluya') >= 0 || t.indexOf('alelu') >= 0) avisos.push('«' + ((c && c.titulo) || it.titulo || 'Aleluya') + '» no debe cantarse en Cuaresma.');
+      });
+    }
+
+    var colorId = String(esquema.color || '').toLowerCase();
+    if (!NOMBRES_COLOR[colorId]) colorId = 'blanco';
+
+    return {
+      titulo: esquema.titulo || 'Celebración',
+      tipo: esquema.tipo || '',
+      fecha: esquema.fecha || '',
+      fechaTexto: fechaTexto,
+      dia: dia, mesAnio: mesAnio, diaSemana: dias,
+      horaTexto: hora12(esquema.hora),
+      lugar: esquema.lugar || '',
+      tiempo: esquema.tiempo || '',
+      color: colorId, colorNombre: NOMBRES_COLOR[colorId],
+      estado: esquema.estado || 'publicado',
+      notas: esquema.notas || '',
+      cuaresma: cuaresma,
+      avisos: avisos,
+      total: slides.length,
+      indice: indice,
+      cantos: slides
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     Construir el HTML autónomo
+     ----------------------------------------------------------------------- */
+  function construir(esquema, catalogo) {
+    var datos = prepararDatos(esquema, catalogo);
+    var CSS = (typeof window !== 'undefined' && window.CM_PLANTILLA_CSS) || '';
+    var HTML = (typeof window !== 'undefined' && window.CM_PLANTILLA_HTML) || '';
+    var JS = (typeof window !== 'undefined' && window.CM_PLANTILLA_JS) || '';
+    var datosJSON = JSON.stringify(datos).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    var tituloDoc = datos.titulo + ' · Cancionero | Coro Magníficat';
+    // Se usa split/join para no interpretar secuencias "$" del CSS o del JS.
+    return HTML.split('{{TITULO}}').join(escapar(tituloDoc))
+      .replace('{{COLOR}}', escapar(datos.color))
+      .replace('{{CSS}}', function () { return CSS; })
+      .replace('{{DATOS}}', function () { return datosJSON; })
+      .replace('{{JS}}', function () { return JS; });
+  }
+
+  /* -----------------------------------------------------------------------
+     Visor interactivo (solo navegador)
+     ----------------------------------------------------------------------- */
+  function iniciarVisor() {
+    var datos = window.CM_CANCIONERO;
+    if (!datos) return;
+    var app = document.getElementById('cm-app');
+    if (!app || app.getAttribute('data-iniciado') === '1') return;
+    app.setAttribute('data-iniciado', '1');
+
+    document.body.setAttribute('data-color', datos.color || 'blanco');
+    var cantos = datos.cantos || [];
+    var indice = datos.indice || [];
+    var total = cantos.length;
+
+    var portadaHTML =
+      '<div class="cm-view cm-cover" data-vista="portada">' +
+        '<div class="cm-inner">' +
+          '<p class="cm-cover__kicker">Coro Magníficat · Cancionero de la celebración</p>' +
+          '<div class="cm-cover__ornamento" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M7 9h10"/><path d="M4 19.5 12 21l8-1.5"/></svg></div>' +
+          '<h1>' + escapar(datos.titulo) + '</h1>' +
+          (datos.tipo ? '<p class="cm-cover__tipo">' + escapar(datos.tipo) + (datos.tiempo ? ' · ' + escapar(datos.tiempo) : '') + '</p>' : '') +
+          '<div class="cm-cover__fecha">' +
+            '<span class="cm-cover__dia">' + escapar(datos.fechaTexto) + '</span>' +
+            '<span class="cm-cover__hora">' + icono('reloj') + escapar(datos.horaTexto) + '</span>' +
+          '</div>' +
+          '<div class="cm-cover__chips">' +
+            '<span class="cm-chip cm-chip--color">Color ' + escapar(datos.colorNombre.toLowerCase()) + '</span>' +
+            (datos.tiempo ? '<span class="cm-chip">' + escapar(datos.tiempo) + '</span>' : '') +
+            '<span class="cm-chip">' + (total === 1 ? '1 canto' : total + ' cantos') + '</span>' +
+            (datos.estado !== 'publicado' ? '<span class="cm-chip cm-chip--borrador">Borrador</span>' : '') +
+          '</div>' +
+          (datos.lugar ? '<p class="cm-cover__lugar">' + icono('lugar') + ' ' + escapar(datos.lugar) + '</p>' : '') +
+          (datos.notas ? '<p class="cm-cover__nota">' + escapar(datos.notas) + '</p>' : '') +
+          (datos.avisos || []).map(function (a) { return '<p class="cm-cover__nota">' + escapar(a) + '</p>'; }).join('') +
+          '<div class="cm-cover__acciones">' +
+            '<button type="button" class="cm-btn" data-accion="comenzar">' + icono('libro') + (total ? 'Comenzar' : 'Ver índice') + '</button>' +
+            (total ? '<button type="button" class="cm-btn cm-btn--ghost" data-accion="indice">' + icono('lista') + 'Índice de cantos</button>' : '') +
+          '</div>' +
+          '<p class="cm-cover__pie">Preparado por el Coro Magníficat · Parroquia Nuestra Señora de Guadalupe, Campo Claro</p>' +
+        '</div>' +
+      '</div>';
+
+    var indiceHTML;
+    if (!total) {
+      indiceHTML = '<div class="cm-view cm-indice" data-vista="indice" hidden><div class="cm-inner">' +
+        '<div class="cm-indice__head"><h2>Índice de cantos</h2></div>' +
+        '<div class="cm-slide__vacio">' + icono('doc') + '<strong>Este esquema todavía no tiene cantos</strong><p>Cuando el esquema tenga cantos, aquí aparecerá el índice completo de la celebración.</p></div>' +
+        '</div></div>';
+    } else {
+      indiceHTML = '<div class="cm-view cm-indice" data-vista="indice" hidden><div class="cm-inner">' +
+        '<div class="cm-indice__head"><h2>Índice de cantos</h2><p>' + (total === 1 ? '1 canto' : total + ' cantos') + ' · pulsa en un título para ir a su letra</p></div>' +
+        indice.map(function (g) {
+          return '<div class="cm-indice__grupo">' +
+            '<p class="cm-indice__mom">' + escapar(g.momentoNombre) + '</p>' +
+            g.items.map(function (it) {
+              return '<button type="button" class="cm-indice__item' + (it.omitido ? ' cm-indice__item--omitido' : '') + '" data-ir="' + (it.n - 1) + '">' +
+                '<span class="cm-indice__num">' + (it.omitido ? '—' : it.n) + '</span>' +
+                '<span class="cm-indice__canto"><span class="cm-indice__titulo">' + escapar(it.titulo) + '</span>' +
+                (it.omitido ? '<span class="cm-indice__omitido">Se omite en esta celebración</span>' : '') + '</span>' +
+                (it.tono ? '<span class="cm-indice__tono">' + escapar(it.tono) + '</span>' : '') +
+              '</button>';
+            }).join('') +
+          '</div>';
+        }).join('') +
+        '</div></div>';
+    }
+
+    var cantoHTML =
+      '<div class="cm-view cm-slide" data-vista="canto" hidden>' +
+        '<div class="cm-slide__inner">' +
+          '<div class="cm-slide__progress" aria-hidden="true"><span id="cm-progress"></span></div>' +
+          '<div class="cm-slide__head">' +
+            '<div class="cm-slide__topline"><p class="cm-slide__momento" id="cm-momento"></p><span class="cm-slide__contador" id="cm-contador"></span></div>' +
+            '<div><h1 class="cm-slide__titulo" id="cm-titulo"></h1><span class="cm-slide__tono" id="cm-tono" hidden></span></div>' +
+          '</div>' +
+          '<div class="cm-slide__letra-wrap" id="cm-letra-wrap"></div>' +
+        '</div>' +
+      '</div>';
+
+    app.innerHTML =
+      '<header class="cm-top">' +
+        '<div class="cm-top__marca">' +
+          '<span class="cm-top__sello" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.1c1.5 2 2.5 3.6 2.5 5.1a2.5 2.5 0 0 1-5 0c0-1.5 1-3.1 2.5-5.1Z" fill="currentColor"/><path d="M4.8 13.2c2.4-.8 4.7-.6 7.2.8 2.5-1.4 4.8-1.6 7.2-.8v5.3c-2.4-.8-4.7-.6-7.2.8-2.5-1.4-4.8-1.6-7.2-.8v-5.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>' +
+          '<span class="cm-top__texto"><strong>' + escapar(datos.titulo) + '</strong><small>Cancionero · Coro Magníficat</small></span>' +
+        '</div>' +
+        '<div class="cm-top__tools">' +
+          '<button type="button" class="cm-tool" data-accion="indice" aria-label="Ver índice de cantos" aria-pressed="false">' + icono('lista') + '<span class="cm-tool__etiqueta">Índice</span></button>' +
+          '<button type="button" class="cm-tool cm-tool--texto" data-accion="menos" aria-label="Reducir el tamaño de la letra" title="Reducir letra">A−</button>' +
+          '<button type="button" class="cm-tool cm-tool--texto" data-accion="mas" aria-label="Aumentar el tamaño de la letra" title="Aumentar letra">A+</button>' +
+          '<button type="button" class="cm-tool" data-accion="pantalla" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">' + icono('pantalla') + '<span class="cm-tool__etiqueta">Pantalla completa</span></button>' +
+        '</div>' +
+      '</header>' +
+      '<main class="cm-stage" id="cm-stage">' + portadaHTML + indiceHTML + cantoHTML + '</main>' +
+      '<footer class="cm-bottom">' +
+        '<button type="button" class="cm-nav" data-accion="anterior" aria-label="Anterior">' + icono('izq') + '<span class="cm-nav__texto">Anterior</span></button>' +
+        '<div class="cm-bottom__centro" id="cm-centro" aria-live="polite"></div>' +
+        '<button type="button" class="cm-nav cm-nav--sig" data-accion="siguiente" aria-label="Siguiente"><span class="cm-nav__texto">Siguiente</span>' + icono('der') + '</button>' +
+      '</footer>';
+
+    var $ = function (sel) { return app.querySelector(sel); };
+    var vistaPortada = $('[data-vista="portada"]');
+    var vistaIndice = $('[data-vista="indice"]');
+    var vistaCanto = $('[data-vista="canto"]');
+    var elMomento = $('#cm-momento'), elTitulo = $('#cm-titulo'), elTono = $('#cm-tono');
+    var elLetraWrap = $('#cm-letra-wrap'), elContador = $('#cm-contador'), elProgress = $('#cm-progress');
+    var elCentro = $('#cm-centro');
+    var btnPrev = $('[data-accion="anterior"]'), btnNext = $('[data-accion="siguiente"]');
+    var btnIndiceTop = $('.cm-top [data-accion="indice"]');
+    var btnPantalla = $('[data-accion="pantalla"]');
+    var idx = 0;             // índice del canto actual (0..total-1)
+    var vistaActual = 'portada';
+    var ultimaVista = 'portada';
+    var pilaCanto = 0;
+
+    // Fuente ajustable
+    var TAMANOS = [1.02, 1.12, 1.22, 1.34, 1.48, 1.64, 1.82, 2.0];
+    var nivelFuente = 2;
+    try {
+      var guardado = window.localStorage.getItem('cm_visor_fuente');
+      if (guardado != null && !isNaN(parseInt(guardado, 10))) nivelFuente = Math.max(0, Math.min(TAMANOS.length - 1, parseInt(guardado, 10)));
+    } catch (e) { /* almacenamiento no disponible */ }
+    function aplicarFuente() {
+      document.documentElement.style.setProperty('--cm-font', TAMANOS[nivelFuente] + 'rem');
+      try { window.localStorage.setItem('cm_visor_fuente', String(nivelFuente)); } catch (e) {}
+    }
+    aplicarFuente();
+
+    function pintarCanto(i) {
+      idx = Math.max(0, Math.min(total - 1, i));
+      var c = cantos[idx];
+      vistaCanto.classList.toggle('cm-slide--omitido', !!c.omitido);
+      elMomento.textContent = c.momentoNombre;
+      elTitulo.textContent = c.titulo;
+      if (c.tono) { elTono.textContent = c.tono; elTono.hidden = false; } else { elTono.hidden = true; }
+      elContador.textContent = 'Canto ' + c.n + ' de ' + total;
+      elProgress.style.width = (total ? ((idx + 1) / total * 100) : 0) + '%';
+      // Letra
+      elLetraWrap.innerHTML = '';
+      if (c.omitido) {
+        var omitido = document.createElement('div');
+        omitido.className = 'cm-slide__vacio';
+        omitido.innerHTML = icono('doc') + '<strong>Se omite en esta celebración</strong><p>' + escapar(c.nota || 'En esta celebración no se canta este momento del Ordinario.') + '</p>';
+        elLetraWrap.appendChild(omitido);
+      } else if (c.tieneLetra) {
+        var pre = document.createElement('div');
+        pre.className = 'cm-slide__letra';
+        pre.setAttribute('tabindex', '0');
+        pre.setAttribute('role', 'region');
+        pre.setAttribute('aria-label', 'Letra de ' + c.titulo);
+        pre.textContent = c.letra.replace(/\r\n/g, '\n').trim();
+        elLetraWrap.appendChild(pre);
+        if (c.nota) {
+          var nota = document.createElement('p');
+          nota.className = 'cm-slide__nota';
+          nota.textContent = c.nota;
+          elLetraWrap.appendChild(nota);
+        }
+      } else {
+        var vacio = document.createElement('div');
+        vacio.className = 'cm-slide__vacio';
+        vacio.innerHTML = icono('doc') + '<strong>Letra no disponible</strong><p>La letra de «' + escapar(c.titulo) + '» todavía no está incorporada a este cancionero. Puedes consultarla en la Biblioteca del portal.</p>';
+        elLetraWrap.appendChild(vacio);
+      }
+      vistaCanto.scrollTop = 0;
+      var letraEl = elLetraWrap.querySelector('.cm-slide__letra');
+      if (letraEl) letraEl.scrollTop = 0;
+    }
+
+    function mostrar(vista) {
+      if (vista !== 'indice') ultimaVista = vista;
+      vistaActual = vista;
+      vistaPortada.hidden = vista !== 'portada';
+      vistaIndice.hidden = vista !== 'indice';
+      vistaCanto.hidden = vista !== 'canto';
+      if (vista === 'portada') {
+        vistaPortada.scrollTop = 0;
+        btnPrev.disabled = true;
+        btnNext.disabled = false;
+        btnNext.querySelector('.cm-nav__texto').textContent = total ? 'Índice' : 'Siguiente';
+        elCentro.innerHTML = 'Desliza o usa las flechas del teclado';
+      } else if (vista === 'indice') {
+        vistaIndice.scrollTop = 0;
+        btnPrev.disabled = false;
+        btnNext.disabled = !total;
+        btnNext.querySelector('.cm-nav__texto').textContent = total ? 'Comenzar' : 'Siguiente';
+        elCentro.innerHTML = total ? '<strong>' + total + '</strong> ' + (total === 1 ? 'canto' : 'cantos') + ' en la celebración' : 'Sin cantos todavía';
+      } else {
+        var c = cantos[idx];
+        btnPrev.disabled = false;
+        btnNext.disabled = false;
+        btnNext.querySelector('.cm-nav__texto').textContent = idx >= total - 1 ? 'Índice' : 'Siguiente';
+        elCentro.innerHTML = '<strong>' + (idx + 1) + '</strong> / ' + total;
+        if (c) pintarCanto(idx);
+      }
+      btnIndiceTop.setAttribute('aria-pressed', vista === 'indice' ? 'true' : 'false');
+      if (btnIndiceTop.querySelector('.cm-tool__etiqueta')) btnIndiceTop.querySelector('.cm-tool__etiqueta').textContent = vista === 'indice' ? 'Volver' : 'Índice';
+    }
+
+    function irAIndice() {
+      if (vistaActual === 'indice') { mostrar(ultimaVista === 'indice' ? 'portada' : ultimaVista); }
+      else { if (vistaActual === 'canto') pilaCanto = idx; mostrar('indice'); }
+    }
+    function siguiente() {
+      if (vistaActual === 'portada') { mostrar(total ? 'indice' : 'indice'); }
+      else if (vistaActual === 'indice') { if (total) mostrar('canto'); }
+      else if (idx < total - 1) { pintarCanto(idx + 1); mostrar('canto'); }
+      else { mostrar('indice'); }
+    }
+    function anterior() {
+      if (vistaActual === 'portada') return;
+      if (vistaActual === 'indice') { mostrar('portada'); return; }
+      if (idx > 0) { pintarCanto(idx - 1); mostrar('canto'); }
+      else { mostrar('indice'); }
+    }
+
+    // Delegación de clics
+    app.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-accion], [data-ir]');
+      if (!b || !app.contains(b)) return;
+      var accion = b.getAttribute('data-accion');
+      if (accion === 'comenzar') { if (total) { pintarCanto(0); mostrar('canto'); } else mostrar('indice'); }
+      else if (accion === 'indice') irAIndice();
+      else if (accion === 'anterior') anterior();
+      else if (accion === 'siguiente') siguiente();
+      else if (accion === 'mas') { nivelFuente = Math.min(TAMANOS.length - 1, nivelFuente + 1); aplicarFuente(); }
+      else if (accion === 'menos') { nivelFuente = Math.max(0, nivelFuente - 1); aplicarFuente(); }
+      else if (accion === 'pantalla') alternarPantalla();
+      else if (b.hasAttribute('data-ir')) { var n = parseInt(b.getAttribute('data-ir'), 10); if (!isNaN(n) && cantos[n]) { pintarCanto(n); mostrar('canto'); } }
+    });
+
+    // Pantalla completa
+    function alternarPantalla() {
+      var el = document.documentElement;
+      if (!el.requestFullscreen) { window.CM.toast && window.CM.toast('Este navegador no permite pantalla completa.', 'info'); return; }
+      if (document.fullscreenElement) { document.exitFullscreen(); }
+      else { el.requestFullscreen().catch(function () {}); }
+    }
+    function actualizarPantalla() {
+      var activa = !!document.fullscreenElement;
+      btnPantalla.setAttribute('aria-pressed', activa ? 'true' : 'false');
+      btnPantalla.setAttribute('aria-label', activa ? 'Salir de pantalla completa' : 'Pantalla completa');
+      btnPantalla.innerHTML = (activa ? icono('salir') : icono('pantalla')) + '<span class="cm-tool__etiqueta">' + (activa ? 'Salir' : 'Pantalla completa') + '</span>';
+    }
+    if (!document.documentElement.requestFullscreen) { btnPantalla.hidden = true; }
+    else {
+      document.addEventListener('fullscreenchange', actualizarPantalla);
+      btnPantalla.addEventListener('click', function (e) { e.stopPropagation(); });
+    }
+
+    // Teclado
+    document.addEventListener('keydown', function (ev) {
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var t = ev.target;
+      var enControl = t && t.closest && t.closest('button, a, input, select, textarea');
+      var k = ev.key;
+      if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !enControl)) { ev.preventDefault(); siguiente(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { ev.preventDefault(); anterior(); }
+      else if (k === 'Home') { ev.preventDefault(); mostrar('portada'); }
+      else if (k === 'End') { ev.preventDefault(); if (total) { pintarCanto(total - 1); mostrar('canto'); } }
+      else if (k === 'i' || k === 'I') { ev.preventDefault(); irAIndice(); }
+      else if (k === '+' || k === '=') { nivelFuente = Math.min(TAMANOS.length - 1, nivelFuente + 1); aplicarFuente(); }
+      else if (k === '-' || k === '_') { nivelFuente = Math.max(0, nivelFuente - 1); aplicarFuente(); }
+      else if (k === 'f' || k === 'F') { ev.preventDefault(); alternarPantalla(); }
+    });
+
+    // Gesto táctil
+    var x0 = null, y0 = null, t0 = 0;
+    var escenario = $('#cm-stage');
+    escenario.addEventListener('touchstart', function (ev) {
+      if (ev.touches.length !== 1) { x0 = null; return; }
+      x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    escenario.addEventListener('touchend', function (ev) {
+      if (x0 == null || !ev.changedTouches || !ev.changedTouches.length) return;
+      var dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0, dt = Date.now() - t0;
+      x0 = null;
+      if (dt > 700) return;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) siguiente(); else anterior();
+      }
+    }, { passive: true });
+
+    mostrar('portada');
+  }
+
+  /* -----------------------------------------------------------------------
+     Registro público
+     ----------------------------------------------------------------------- */
+  if (typeof window !== 'undefined') {
+    window.CMPlantilla = window.CMPlantilla || {};
+    window.CMPlantilla.prepararDatos = prepararDatos;
+    window.CMPlantilla.construir = construir;
+    window.CMPlantilla.version = '1.0';
+    if (window.CM_CANCIONERO && typeof document !== 'undefined') {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarVisor);
+      else iniciarVisor();
+    }
+  }
+})();
+
+  </script>
+</body>
+</html>

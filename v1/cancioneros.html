@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Todos los cancioneros del Coro Magníficat: la próxima misa, tus esquemas guardados en este navegador y el historial de celebraciones.">
+  <title>Cancioneros · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <style>
+    .import-drop {
+      border: 1.5px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-2);
+      padding: 1.2rem 1.1rem; text-align: center; transition: border-color .15s ease, background .15s ease;
+    }
+    .import-drop.arrastrando { border-color: var(--gold); background: var(--gold-soft); }
+    .import-drop .icon { width: 1.8rem; height: 1.8rem; color: var(--gold); margin-bottom: .3rem; }
+    .import-drop p { margin: 0 0 .6rem; color: var(--ink-soft); font-size: .92rem; }
+    .local-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: auto; padding-top: .7rem; }
+    .local-actions .btn { flex: 0 1 auto; }
+    .local-card { display: flex; flex-direction: column; }
+    .hidden-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+    .filter-bar .searchbox { min-width: 220px; }
+    #historial-vacio { margin-top: 1rem; }
+  </style>
+</head>
+<body data-page="cancioneros">
+  <main id="contenido" class="page">
+    <div class="container">
+      <div class="page-head">
+        <p class="kicker">Cancioneros</p>
+        <h1>El cancionero de cada celebración</h1>
+        <p class="lead">Aquí está la próxima misa, los esquemas que guardas en este navegador y el historial completo del coro. Cada cancionero se abre a pantalla completa, con letra grande y navegación táctil.</p>
+      </div>
+
+      <div id="zona-proxima"></div>
+
+      <section aria-labelledby="titulo-locales" class="mt-4" id="locales">
+        <div class="section-head" style="margin-top:2rem">
+          <div>
+            <p class="kicker">Este dispositivo</p>
+            <h2 id="titulo-locales">Mis esquemas locales</h2>
+            <p>Borradores y publicaciones guardados en este navegador. No se comparten con otros dispositivos hasta que los exportas o los integras en el portal.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm btn--ghost" id="btn-exportar-locales"></button>
+            <a class="btn btn--sm btn--gold" href="editor.html?nuevo=1" id="btn-nuevo-esquema"></a>
+          </div>
+        </div>
+        <div id="zona-locales"></div>
+      </section>
+
+      <section aria-labelledby="titulo-importar" class="mt-4" id="importar">
+        <div class="card card--pad-lg">
+          <div class="row row--between row--top" style="gap:1.2rem">
+            <div class="grow" style="min-width:min(100%,320px)">
+              <p class="kicker">Compartir entre dispositivos</p>
+              <h2 id="titulo-importar" style="font-size:1.35rem">Importar un esquema en JSON</h2>
+              <p class="small muted" style="margin-bottom:.8rem">Si otra persona te envió un esquema en JSON, impórtalo aquí para verlo y generar su cancionero en este navegador. Se guarda como esquema local; nunca modifica los esquemas integrados del portal.</p>
+              <div class="import-drop" id="import-drop">
+                <span id="import-drop-icono" aria-hidden="true"></span>
+                <p id="import-drop-texto">Arrastra aquí el archivo <code>.json</code>, o elige el archivo desde tu dispositivo.</p>
+                <div class="btn-row" style="justify-content:center">
+                  <button type="button" class="btn btn--sm btn--ghost" id="btn-elegir-archivo"></button>
+                  <label class="hidden-file" for="input-archivo-json">Archivo JSON del esquema</label>
+                  <input class="hidden-file" type="file" id="input-archivo-json" accept=".json,application/json">
+                </div>
+              </div>
+            </div>
+            <div class="grow" style="min-width:min(100%,320px)">
+              <details class="desplegable">
+                <summary>Pegar el JSON manualmente</summary>
+                <div class="field mt-1">
+                  <label for="textarea-json">Contenido del esquema</label>
+                  <textarea id="textarea-json" rows="7" spellcheck="false" placeholder='{ "titulo": "Misa dominical", "fecha": "2027-01-10", "momentos": { "entrada": [ { "cantoId": "…", "titulo": "…", "tono": "Do" } ] } }'></textarea>
+                  <span class="hint">Acepta un esquema, una lista de esquemas o un archivo exportado con <code>{ "esquemas": [ … ] }</code>.</span>
+                </div>
+                <button type="button" class="btn btn--sm btn--ghost" id="btn-importar-texto">Importar desde el texto</button>
+              </details>
+            </div>
+          </div>
+          <div id="importar-resultado" class="mt-2" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="titulo-historial" class="mt-4" id="historial">
+        <div class="section-head" style="margin-top:2.2rem">
+          <div>
+            <p class="kicker">Archivo del coro</p>
+            <h2 id="titulo-historial">Historial de celebraciones</h2>
+            <p>Esquemas integrados en el portal, normalizados a partir de los cancioneros del archivo. Se pueden consultar, descargar o copiar como base para una celebración nueva.</p>
+          </div>
+          <a class="link-more" href="archivo/cancioneros/index.html" target="_blank" rel="noopener">Cancioneros originales</a>
+        </div>
+        <div class="filter-bar" role="search">
+          <div class="searchbox">
+            <span id="hist-icono-buscar" aria-hidden="true"></span>
+            <input type="search" id="hist-q" placeholder="Buscar por título, tiempo litúrgico o lugar…" aria-label="Buscar en el historial de celebraciones" autocomplete="off">
+          </div>
+          <label class="sr-only" for="hist-anio">Filtrar por año</label>
+          <select class="select" id="hist-anio"></select>
+          <label class="sr-only" for="hist-color">Filtrar por color litúrgico</label>
+          <select class="select" id="hist-color">
+            <option value="todos">Todos los colores</option>
+            <option value="blanco">Blanco</option>
+            <option value="morado">Morado</option>
+            <option value="verde">Verde</option>
+            <option value="rojo">Rojo</option>
+            <option value="rosa">Rosa</option>
+          </select>
+          <button type="button" class="btn btn--sm btn--quiet hidden" id="hist-limpiar">Limpiar filtros</button>
+        </div>
+        <p class="result-count" id="hist-count" aria-live="polite"></p>
+        <div class="card-grid" id="hist-grid"></div>
+        <div id="historial-vacio"></div>
+      </section>
+
+      <noscript>
+        <div class="noscript">
+          <strong>Esta página necesita JavaScript.</strong>
+          <p>Puedes abrir los cancioneros estáticos directamente desde la carpeta <code>cancioneros/</code>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script src="js/plantilla-cancionero.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    CM.montarPagina('cancioneros');
+
+    var zonaProxima = document.getElementById('zona-proxima');
+    var zonaLocales = document.getElementById('zona-locales');
+    var histGrid = document.getElementById('hist-grid');
+    var histVacio = document.getElementById('historial-vacio');
+    var histCount = document.getElementById('hist-count');
+    var histQ = document.getElementById('hist-q');
+    var histAnio = document.getElementById('hist-anio');
+    var histColor = document.getElementById('hist-color');
+    var histLimpiar = document.getElementById('hist-limpiar');
+    var resultado = document.getElementById('importar-resultado');
+    var drop = document.getElementById('import-drop');
+    var inputArchivo = document.getElementById('input-archivo-json');
+    var textarea = document.getElementById('textarea-json');
+
+    var COLORES_VALIDOS = ['blanco', 'morado', 'verde', 'rojo', 'rosa'];
+    var $ = function (id) { return document.getElementById(id); };
+
+    /* ---------------------------------------------------------------------
+       Iconos y etiquetas iniciales
+       --------------------------------------------------------------------- */
+    $('hist-icono-buscar').innerHTML = CM.icono('buscar');
+    $('import-drop-icono').innerHTML = CM.icono('subir');
+    $('btn-elegir-archivo').innerHTML = CM.icono('documento') + 'Elegir archivo JSON';
+    $('btn-exportar-locales').innerHTML = CM.icono('descargar') + 'Exportar mis esquemas';
+    $('btn-nuevo-esquema').innerHTML = CM.icono('mas') + 'Crear esquema';
+
+    /* ---------------------------------------------------------------------
+       Próxima misa
+       --------------------------------------------------------------------- */
+    function bloqueProxima() {
+      var prox = CM.proximaMisa();
+      if (!prox) {
+        zonaProxima.innerHTML =
+          '<div class="empty-state">' + CM.icono('calendario', 'icon--lg') +
+            '<h3>Todavía no hay celebraciones registradas</h3>' +
+            '<p>Crea el primer esquema y su cancionero aparecerá aquí.</p>' +
+            '<a class="btn" href="editor.html?nuevo=1">' + CM.icono('pluma') + 'Crear un esquema</a>' +
+          '</div>';
+        return;
+      }
+      var e = prox.esquema;
+      var color = CM.colorInfo(e.color || CM.tiempoLiturgico(e.fecha).color);
+      var esBorrador = e.estado !== 'publicado';
+      var total = CM.contarCantos(e);
+      var idUrl = encodeURIComponent(e.id);
+      var kicker = prox.pasada ? 'Última celebración registrada' : (esBorrador ? 'Próxima misa · propuesta' : 'Próxima misa');
+      zonaProxima.innerHTML =
+        '<section class="next-mass" data-color="' + CM.esc(color.id) + '" aria-labelledby="prox-titulo" style="margin-top:1rem">' +
+          '<div class="next-mass__head">' +
+            '<p class="kicker">' + kicker + '</p>' +
+            '<div class="row">' + CM.insigniaEstado(e.estado, e.esLocal) + '<span class="badge badge--color">' + CM.esc(color.nombre) + '</span></div>' +
+          '</div>' +
+          '<div class="next-mass__body">' +
+            '<div class="next-mass__date">' +
+              '<span class="next-mass__day">' + CM.diaNumero(e.fecha) + '</span>' +
+              '<span class="next-mass__month">' + CM.esc(CM.mesAnio(e.fecha)) + '</span>' +
+              '<span class="next-mass__dow">' + CM.esc(CM.diaSemana(e.fecha)) + '</span>' +
+            '</div>' +
+            '<h2 id="prox-titulo">' + CM.esc(e.titulo) + '</h2>' +
+            '<div class="next-mass__meta">' +
+              '<span>' + CM.icono('reloj') + CM.esc(CM.hora12(e.hora)) + '</span>' +
+              '<span>' + CM.icono('lugar') + CM.esc(e.lugar || 'Parroquia Nuestra Señora de Guadalupe') + '</span>' +
+              (e.tiempo ? '<span>' + CM.icono('info') + CM.esc(e.tiempo) + '</span>' : '') +
+            '</div>' +
+            (esBorrador
+              ? '<p class="next-mass__nota"><strong>' + (prox.esSugerencia ? 'Propuesta editable.' : 'Borrador.') + '</strong> ' + CM.esc(e.notas || 'Este esquema aún no ha sido publicado.') + '</p>'
+              : (e.notas ? '<p class="next-mass__nota">' + CM.esc(e.notas) + '</p>' : '')) +
+            '<div class="btn-row">' +
+              '<a class="btn btn--gold btn--lg" href="cancionero.html?id=' + idUrl + '">' + CM.icono('libro') + (esBorrador ? 'Abrir cancionero de la propuesta' : 'Abrir cancionero') + '</a>' +
+              '<a class="btn btn--ghost" href="esquema.html?id=' + idUrl + '">' + CM.icono('documento') + 'Ver ficha</a>' +
+              '<a class="btn btn--quiet" href="editor.html?' + (e.esLocal ? 'id=' : 'base=') + idUrl + '">' + CM.icono('pluma') + (esBorrador ? 'Editar propuesta' : 'Editar una copia') + '</a>' +
+            '</div>' +
+          '</div>' +
+          (total
+            ? '<details class="next-mass__songs" open>' +
+                '<summary><span>' + CM.icono('musica') + ' Los ' + total + ' cantos de la celebración</span>' + CM.icono('chevron_derecha') + '</summary>' +
+                '<div class="song-summary">' + CM.filaResumenCantos(e, CM.catalogoTodos()) + '</div>' +
+              '</details>'
+            : '') +
+        '</section>';
+    }
+
+    /* ---------------------------------------------------------------------
+       Mis esquemas locales
+       --------------------------------------------------------------------- */
+    function accionesLocal(e) {
+      var idUrl = encodeURIComponent(e.id);
+      return '<div class="local-actions">' +
+        '<a class="btn btn--sm" href="cancionero.html?id=' + idUrl + '">' + CM.icono('libro') + 'Cancionero</a>' +
+        '<a class="btn btn--sm btn--ghost" href="esquema.html?id=' + idUrl + '">Ficha</a>' +
+        '<a class="btn btn--sm btn--ghost" href="editor.html?id=' + idUrl + '">' + CM.icono('pluma') + 'Editar</a>' +
+        '<button type="button" class="btn btn--sm btn--quiet" data-local="json" data-id="' + CM.esc(e.id) + '" title="Descargar JSON">' + CM.icono('documento') + '<span class="sr-only">Descargar JSON de ' + CM.esc(e.titulo) + '</span></button>' +
+        '<button type="button" class="btn btn--sm btn--quiet" data-local="eliminar" data-id="' + CM.esc(e.id) + '" title="Eliminar de este navegador" style="color:var(--danger)">' + CM.icono('basura') + '<span class="sr-only">Eliminar ' + CM.esc(e.titulo) + '</span></button>' +
+      '</div>';
+    }
+
+    function tarjetaLocal(e) {
+      var color = CM.colorInfo(e.color || CM.tiempoLiturgico(e.fecha).color);
+      return '<article class="card mass-card local-card" data-color="' + CM.esc(color.id) + '">' +
+        '<div class="mass-card__top">' +
+          '<span class="mass-card__date">' + CM.icono('calendario') + CM.esc(CM.fechaLarga(e.fecha)) + '</span>' +
+          CM.insigniaEstado(e.estado, true) +
+        '</div>' +
+        '<h3>' + CM.esc(e.titulo) + '</h3>' +
+        '<p class="mass-card__meta">' + CM.icono('reloj') + ' ' + CM.esc(CM.hora12(e.hora)) + ' · ' + CM.plural(CM.contarCantos(e), 'canto') + '</p>' +
+        '<div class="chips">' +
+          '<span class="badge badge--color">' + CM.esc(color.nombre) + '</span>' +
+          (e.tiempo ? '<span class="chip">' + CM.esc(e.tiempo) + '</span>' : '') +
+        '</div>' +
+        (e.notas ? '<p class="small muted" style="margin:.5rem 0 0">' + CM.esc(e.notas.length > 150 ? e.notas.slice(0, 150) + '…' : e.notas) + '</p>' : '') +
+        accionesLocal(e) +
+      '</article>';
+    }
+
+    function renderLocales() {
+      var locales = CM.esquemasLocales().slice().sort(function (a, b) {
+        return String(b.fechaActualizacion || b.fecha || '').localeCompare(String(a.fechaActualizacion || a.fecha || ''));
+      });
+      var btnExport = $('btn-exportar-locales');
+      if (btnExport) btnExport.disabled = !locales.length;
+      if (!locales.length) {
+        zonaLocales.innerHTML =
+          '<div class="empty-state">' + CM.icono('guardar', 'icon--lg') +
+            '<h3>Aún no tienes esquemas guardados en este navegador</h3>' +
+            '<p>Cuando crees un esquema en el editor y pulses «Guardar borrador» o «Publicar en este navegador», aparecerá aquí. También puedes importar un JSON más abajo.</p>' +
+            '<div class="btn-row" style="justify-content:center;margin-top:.6rem">' +
+              '<a class="btn" href="editor.html?nuevo=1">' + CM.icono('pluma') + 'Crear un esquema</a>' +
+              '<a class="btn btn--ghost" href="editor.html?base=' + encodeURIComponent('2027-01-03-epifania') + '">' + CM.icono('capas') + 'Partir de la propuesta de Epifanía</a>' +
+              '<a class="btn btn--quiet" href="#importar">Importar JSON</a>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+      zonaLocales.innerHTML =
+        '<p class="small muted" style="margin-top:-.4rem">' + CM.plural(locales.length, 'esquema guardado', 'esquemas guardados') + ' en este navegador.</p>' +
+        '<div class="card-grid">' + locales.map(tarjetaLocal).join('') + '</div>';
+    }
+
+    zonaLocales.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-local]');
+      if (!b) return;
+      var id = b.getAttribute('data-id');
+      var e = CM.esquemaPorId(id);
+      if (!e) { CM.toast('No se encontró el esquema.', 'error'); renderLocales(); return; }
+      if (b.getAttribute('data-local') === 'json') {
+        CM.descargarJSON(e);
+        CM.toast('Esquema descargado en JSON.', 'ok');
+      } else if (b.getAttribute('data-local') === 'eliminar') {
+        if (!confirm('¿Eliminar «' + e.titulo + '» de este navegador? Se borrarán el esquema y su cancionero local. Esta acción no se puede deshacer.')) return;
+        CM.eliminarEsquemaLocal(id);
+        CM.toast('Esquema eliminado de este navegador.', 'ok');
+        renderTodo();
+      }
+    });
+
+    $('btn-exportar-locales').addEventListener('click', function () {
+      var locales = CM.esquemasLocales();
+      if (!locales.length) return;
+      var paquete = {
+        tipo: 'cancioneros-locales-coromagnificat',
+        version: 1,
+        exportadoEn: new Date().toISOString(),
+        esquemas: locales.map(function (e) { var c = CM.clonar(e); delete c.esLocal; return c; })
+      };
+      CM.descargarArchivo('mis-esquemas-coromagnificat-' + CM.hoyISO() + '.json', JSON.stringify(paquete, null, 2), 'application/json');
+      CM.toast('Copia de seguridad descargada (' + CM.plural(locales.length, 'esquema') + ').', 'ok');
+    });
+
+    /* ---------------------------------------------------------------------
+       Historial
+       --------------------------------------------------------------------- */
+    var historial = [];
+    function prepararHistorial() {
+      historial = CM.esquemasTodos().filter(function (e) { return e.estado === 'publicado' && !e.esLocal; });
+      var anios = {};
+      historial.forEach(function (e) { var a = (e.fecha || '').slice(0, 4); if (a) anios[a] = true; });
+      var orden = Object.keys(anios).sort().reverse();
+      histAnio.innerHTML = '<option value="todos">Todos los años</option>' + orden.map(function (a) {
+        return '<option value="' + CM.esc(a) + '">' + CM.esc(a) + '</option>';
+      }).join('');
+    }
+
+    function pintarHistorial() {
+      var q = CM.normalizarTexto(histQ.value.trim());
+      var palabras = q ? q.split(/\s+/) : [];
+      var anio = histAnio.value;
+      var color = histColor.value;
+      var filtrados = historial.filter(function (e) {
+        if (anio !== 'todos' && String(e.fecha || '').slice(0, 4) !== anio) return false;
+        var c = (e.color || CM.tiempoLiturgico(e.fecha).color || '').toLowerCase();
+        if (color !== 'todos' && c !== color) return false;
+        if (palabras.length) {
+          var texto = CM.normalizarTexto([e.titulo, e.tipo, e.tiempo, e.lugar, e.notas, CM.fechaLarga(e.fecha)].join(' '));
+          for (var i = 0; i < palabras.length; i++) if (texto.indexOf(palabras[i]) < 0) return false;
+        }
+        return true;
+      });
+      var hayFiltro = !!(q || anio !== 'todos' || color !== 'todos');
+      histLimpiar.classList.toggle('hidden', !hayFiltro);
+      histCount.textContent = hayFiltro
+        ? (filtrados.length ? CM.plural(filtrados.length, 'celebración encontrada', 'celebraciones encontradas') + ' de ' + historial.length : 'Ninguna celebración coincide con la búsqueda.')
+        : CM.plural(historial.length, 'celebración en el historial', 'celebraciones en el historial') + '.';
+      if (!filtrados.length) {
+        histGrid.innerHTML = '';
+        histVacio.innerHTML = hayFiltro
+          ? '<div class="empty-state">' + CM.icono('buscar', 'icon--lg') + '<h3>Sin resultados</h3><p>Prueba con otras palabras o quita algún filtro. También puedes buscar directamente en la <a href="biblioteca.html">Biblioteca de cantos</a>.</p><button type="button" class="btn btn--sm btn--ghost" id="btn-limpiar-vacio">Quitar filtros</button></div>'
+          : '<div class="empty-state">' + CM.icono('libro', 'icon--lg') + '<h3>El historial está vacío</h3><p>Los esquemas publicados del coro aparecerán aquí.</p></div>';
+        var b = $('btn-limpiar-vacio');
+        if (b) b.addEventListener('click', limpiarFiltros);
+      } else {
+        histVacio.innerHTML = '';
+        histGrid.innerHTML = filtrados.map(function (e) { return CM.tarjetaEsquema(e); }).join('');
+      }
+    }
+    function limpiarFiltros() {
+      histQ.value = ''; histAnio.value = 'todos'; histColor.value = 'todos';
+      pintarHistorial();
+    }
+    histQ.addEventListener('input', pintarHistorial);
+    histAnio.addEventListener('change', pintarHistorial);
+    histColor.addEventListener('change', pintarHistorial);
+    histLimpiar.addEventListener('click', limpiarFiltros);
+
+    /* ---------------------------------------------------------------------
+       Importación de JSON
+       --------------------------------------------------------------------- */
+    function mostrarResultado(html) { resultado.innerHTML = html; }
+
+    function idsOcupados() {
+      var set = {};
+      CM.esquemasTodos().forEach(function (e) { set[e.id] = true; });
+      return set;
+    }
+
+    function normalizarImportado(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { error: 'no es un objeto de esquema válido' };
+      var titulo = String(obj.titulo == null ? '' : obj.titulo).trim();
+      if (!titulo) return { error: 'falta el título de la celebración' };
+      var fecha = String(obj.fecha == null ? '' : obj.fecha).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || isNaN(CM.parseISO(fecha).getTime())) return { error: 'la fecha no tiene el formato AAAA-MM-DD' };
+      var meses = +fecha.slice(5, 7), dias = +fecha.slice(8, 10);
+      if (meses < 1 || meses > 12 || dias < 1 || dias > 31) return { error: 'la fecha no es válida' };
+      if (!obj.momentos || typeof obj.momentos !== 'object' || Array.isArray(obj.momentos)) return { error: 'faltan los momentos del esquema' };
+
+      var limpios = {}, nItems = 0;
+      Object.keys(obj.momentos).forEach(function (mid) {
+        var arr = obj.momentos[mid];
+        if (!Array.isArray(arr)) return;
+        var items = [];
+        arr.forEach(function (it) {
+          if (!it || typeof it !== 'object') return;
+          if (it.omitido) {
+            var om = { cantoId: null, titulo: String(it.titulo || 'Se omite'), omitido: true };
+            if (it.nota) om.nota = String(it.nota);
+            items.push(om); return;
+          }
+          var cantoId = it.cantoId ? String(it.cantoId) : null;
+          var tituloIt = String(it.titulo == null ? '' : it.titulo).trim();
+          if (!cantoId && !tituloIt) return;
+          var item = { cantoId: cantoId, titulo: tituloIt, tono: it.tono ? String(it.tono) : '' };
+          if (typeof it.letra === 'string' && it.letra) item.letra = it.letra;
+          if (it.nota) item.nota = String(it.nota);
+          items.push(item); nItems++;
+        });
+        if (items.length) limpios[mid] = items;
+      });
+      if (!nItems) return { error: 'no contiene ningún canto' };
+
+      var t = CM.tiempoLiturgico(fecha);
+      var color = String(obj.color || '').toLowerCase();
+      if (COLORES_VALIDOS.indexOf(color) < 0) color = t.color;
+
+      var idBase = String(obj.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+      if (!idBase) idBase = 'local-' + fecha + '-' + CM.slugify(titulo);
+      var ocupados = idsOcupados();
+      var id = idBase, n = 2;
+      while (ocupados[id]) { id = idBase + '-copia' + (n > 2 ? n : ''); n++; }
+      var slugBase = CM.slugify(fecha + ' ' + titulo);
+      var slug = slugBase, ns = 2;
+      var slugs = {};
+      CM.esquemasTodos().forEach(function (x) { slugs[x.slug] = true; });
+      while (slugs[slug]) { slug = slugBase + '-' + ns; ns++; }
+
+      var notas = String(obj.notas || '').trim();
+      var aviso = '';
+      if (obj.id && id !== obj.id) aviso = 'El identificador «' + obj.id + '» ya existía; se guardó como «' + id + '».';
+
+      return {
+        aviso: aviso,
+        esquema: {
+          id: id, slug: slug, titulo: titulo,
+          tipo: String(obj.tipo || 'Misa dominical'),
+          fecha: fecha,
+          hora: String(obj.hora || ''),
+          lugar: String(obj.lugar || 'Parroquia Nuestra Señora de Guadalupe, Campo Claro'),
+          tiempo: String(obj.tiempo || t.tiempo),
+          color: color,
+          estado: obj.estado === 'publicado' ? 'publicado' : 'borrador',
+          notas: notas,
+          momentos: limpios,
+          origen: String(obj.origen || 'importado'),
+          importadoEn: new Date().toISOString()
+        }
+      };
+    }
+
+    function importarTexto(texto, nombreOrigen) {
+      texto = String(texto || '').trim();
+      if (!texto) { CM.toast('No hay contenido JSON para importar.', 'error'); return; }
+      var datos;
+      try { datos = JSON.parse(texto); }
+      catch (err) {
+        mostrarResultado('<div class="notice notice--danger">' + CM.icono('alerta') + '<div><span class="notice__title">El archivo no es un JSON válido</span>' + CM.esc(err.message) + '. Comprueba que copiaste el archivo completo.</div></div>');
+        return;
+      }
+      var lista;
+      if (Array.isArray(datos)) lista = datos;
+      else if (datos && Array.isArray(datos.esquemas)) lista = datos.esquemas;
+      else lista = [datos];
+      if (!lista.length) {
+        mostrarResultado('<div class="notice notice--warn">' + CM.icono('alerta') + '<div>El archivo no contiene ningún esquema.</div></div>');
+        return;
+      }
+      if (lista.length > 80) {
+        mostrarResultado('<div class="notice notice--warn">' + CM.icono('alerta') + '<div>El archivo contiene ' + lista.length + ' esquemas, demasiados para importar de una vez. Divide el archivo en partes más pequeñas.</div></div>');
+        return;
+      }
+      if (!CM.storageDisponible()) {
+        mostrarResultado('<div class="notice notice--danger">' + CM.icono('alerta') + '<div><span class="notice__title">No se puede guardar en este navegador</span>El almacenamiento local no está disponible (puede estar lleno o bloqueado). Libera espacio o prueba en otro navegador.</div></div>');
+        return;
+      }
+      var importados = [], errores = [], avisos = [];
+      lista.forEach(function (obj, i) {
+        var r = normalizarImportado(obj);
+        var etiqueta = 'Esquema ' + (i + 1) + (obj && obj.titulo ? ' («' + obj.titulo + '»)' : '');
+        if (r.error) { errores.push(etiqueta + ': ' + r.error + '.'); return; }
+        if (!CM.guardarEsquemaLocal(r.esquema)) { errores.push(etiqueta + ': no se pudo guardar en el almacenamiento local.'); return; }
+        importados.push(r.esquema);
+        if (r.aviso) avisos.push(etiqueta + ': ' + r.aviso);
+      });
+      if (importados.length) {
+        var html = '';
+        if (importados.length === 1 && !errores.length) {
+          var ie = importados[0], c = CM.colorInfo(ie.color);
+          html += '<div class="notice notice--ok">' + CM.icono('check') +
+            '<div class="grow"><span class="notice__title">Esquema importado</span>' +
+            '«' + CM.esc(ie.titulo) + '» · ' + CM.esc(CM.fechaLarga(ie.fecha)) + ' · ' + CM.plural(CM.contarCantos(ie), 'canto') + ' · ' + CM.esc(c.nombre) + '. Ya está en «Mis esquemas locales».' +
+            (avisos.length ? '<br><span class="small muted">' + avisos.map(CM.esc).join(' ') + '</span>' : '') +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<a class="btn btn--sm btn--gold" href="cancionero.html?id=' + encodeURIComponent(ie.id) + '">' + CM.icono('libro') + 'Abrir cancionero</a>' +
+              '<a class="btn btn--sm btn--ghost" href="esquema.html?id=' + encodeURIComponent(ie.id) + '">Ver ficha</a>' +
+              '<a class="btn btn--sm btn--quiet" href="editor.html?id=' + encodeURIComponent(ie.id) + '">' + CM.icono('pluma') + 'Editar</a>' +
+            '</div></div>';
+        } else {
+          html += '<div class="notice notice--ok">' + CM.icono('check') +
+            '<div><span class="notice__title">' + CM.plural(importados.length, 'esquema importado', 'esquemas importados') + '</span>' +
+            'Ya están disponibles en «Mis esquemas locales».</div></div>';
+        }
+        if (errores.length) {
+          html += '<div class="notice notice--warn mt-1">' + CM.icono('alerta') +
+            '<div><span class="notice__title">' + CM.plural(errores.length, 'esquema no se pudo importar', 'esquemas no se pudieron importar') + '</span>' +
+            '<ul style="margin:.3rem 0 0;padding-left:1.1rem">' + errores.map(function (x) { return '<li>' + CM.esc(x) + '</li>'; }).join('') + '</ul></div></div>';
+        }
+        mostrarResultado(html);
+        CM.toast(importados.length === 1 ? 'Esquema importado y guardado en este navegador.' : importados.length + ' esquemas importados.', 'ok');
+        if (textarea) textarea.value = '';
+        if (inputArchivo) inputArchivo.value = '';
+        renderTodo();
+        var dest = $('locales');
+        if (dest && dest.scrollIntoView) { try { dest.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { dest.scrollIntoView(); } }
+      } else {
+        mostrarResultado('<div class="notice notice--danger">' + CM.icono('alerta') +
+          '<div><span class="notice__title">No se pudo importar el archivo</span>' +
+          '<ul style="margin:.3rem 0 0;padding-left:1.1rem">' + errores.map(function (x) { return '<li>' + CM.esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<p class="small" style="margin:.4rem 0 0">El archivo debe ser un esquema exportado por este portal.</p></div></div>');
+      }
+    }
+
+    function leerArchivo(file) {
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { CM.toast('El archivo es demasiado grande (máximo 3 MB).', 'error'); return; }
+      var lector = new FileReader();
+      lector.onload = function () { importarTexto(lector.result, file.name); };
+      lector.onerror = function () { CM.toast('No se pudo leer el archivo.', 'error'); };
+      lector.readAsText(file, 'utf-8');
+    }
+
+    $('btn-elegir-archivo').addEventListener('click', function () { inputArchivo.click(); });
+    inputArchivo.addEventListener('change', function () { leerArchivo(inputArchivo.files && inputArchivo.files[0]); });
+    $('btn-importar-texto').addEventListener('click', function () { importarTexto(textarea.value, 'texto pegado'); });
+
+    ['dragenter', 'dragover'].forEach(function (evn) {
+      drop.addEventListener(evn, function (ev) { ev.preventDefault(); ev.stopPropagation(); drop.classList.add('arrastrando'); });
+    });
+    ['dragleave', 'drop'].forEach(function (evn) {
+      drop.addEventListener(evn, function (ev) { ev.preventDefault(); ev.stopPropagation(); drop.classList.remove('arrastrando'); });
+    });
+    drop.addEventListener('drop', function (ev) {
+      var dt = ev.dataTransfer;
+      if (dt && dt.files && dt.files.length) leerArchivo(dt.files[0]);
+    });
+    // Evitar que el navegador abra el archivo si se suelta fuera de la zona
+    window.addEventListener('dragover', function (ev) { ev.preventDefault(); });
+    window.addEventListener('drop', function (ev) { ev.preventDefault(); });
+
+    /* ---------------------------------------------------------------------
+       Arranque
+       --------------------------------------------------------------------- */
+    function renderTodo() {
+      bloqueProxima();
+      renderLocales();
+      prepararHistorial();
+      pintarHistorial();
+    }
+    renderTodo();
+
+    if (window.location.hash === '#importar') {
+      var imp = $('importar');
+      if (imp && imp.scrollIntoView) setTimeout(function () { imp.scrollIntoView(); }, 60);
+    }
+  })();
+  </script>
+</body>
+</html>

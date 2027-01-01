@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#14263f">
+  <title>{{TITULO}}</title>
+  <style>
+{{CSS}}
+  </style>
+</head>
+<body class="cm-visor" data-color="{{COLOR}}">
+  <div id="cm-app" class="cm-app">
+    <noscript>
+      <div style="padding:2rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Cancionero del Coro Magníficat</h1>
+        <p>Este cancionero necesita JavaScript para mostrar la letra de los cantos. Activa JavaScript en tu navegador y vuelve a abrir el archivo.</p>
+      </div>
+    </noscript>
+  </div>
+  <script>window.CM_CANCIONERO = {{DATOS}};</script>
+  <script>
+{{JS}}
+  </script>
+</body>
+</html>

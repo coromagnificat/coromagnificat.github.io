@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Editor de esquemas de cantos del Coro Magníficat: elige la celebración, arma el esquema y genera el cancionero.">
+  <title>Crear esquema · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="editor">
+  <main id="contenido" class="page">
+    <div class="container page--wide">
+      <div class="page-head no-print">
+        <p class="kicker">Editor de esquemas</p>
+        <h1 id="editor-titulo">Crear un esquema</h1>
+        <p class="lead" id="editor-lead">Tres pasos: datos de la celebración, cantos y revisión. Todo se guarda en tu navegador; el cancionero se genera al instante.</p>
+      </div>
+
+      <div id="aviso-contexto" class="no-print"></div>
+
+      <ol class="stepper no-print" id="stepper" aria-label="Pasos del editor">
+        <li><button type="button" data-paso="1" aria-current="step">
+          <span class="num">1</span><span class="txt"><strong>Celebración</strong><small>Fecha, tiempo y datos</small></span></button></li>
+        <li><button type="button" data-paso="2">
+          <span class="num">2</span><span class="txt"><strong>Cantos</strong><small id="step-2-sub">Elige los cantos de cada momento</small></span></button></li>
+        <li><button type="button" data-paso="3">
+          <span class="num">3</span><span class="txt"><strong>Revisión y publicación</strong><small>Genera y comparte el cancionero</small></span></button></li>
+      </ol>
+
+      <div class="editor-shell">
+        <div class="grow" style="min-width:0">
+          <div id="avisos-validacion"></div>
+          <section class="panel" id="panel-1" aria-label="Paso 1: datos de la celebración"></section>
+          <section class="panel" id="panel-2" aria-label="Paso 2: cantos de la celebración" hidden></section>
+          <section class="panel" id="panel-3" aria-label="Paso 3: revisión y publicación" hidden></section>
+
+          <div class="row row--between mt-3 no-print" id="nav-pasos">
+            <button type="button" class="btn btn--ghost" id="btn-anterior"></button>
+            <button type="button" class="btn btn--gold" id="btn-siguiente"></button>
+          </div>
+        </div>
+        <aside class="editor-side no-print" id="side" aria-label="Resumen y acciones"></aside>
+      </div>
+
+      <noscript>
+        <div class="noscript">
+          <strong>El editor necesita JavaScript.</strong>
+          <p>Activa JavaScript en tu navegador para crear esquemas y generar cancioneros. También puedes abrir los cancioneros estáticos de la carpeta <code>cancioneros/</code>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <!-- Modal: buscador de cantos -->
+  <div class="modal" id="modal-canto" aria-hidden="true">
+    <div class="modal__backdrop" data-cerrar="modal-canto"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-canto-titulo">
+      <div class="modal__head">
+        <div><h2 id="modal-canto-titulo">Elegir canto</h2><p id="modal-canto-sub"></p></div>
+        <button type="button" class="btn-icon" data-cerrar="modal-canto" aria-label="Cerrar buscador">&#x2715;</button>
+      </div>
+      <div class="modal__body" id="modal-canto-body"></div>
+      <div class="modal__foot" id="modal-canto-foot"></div>
+    </div>
+  </div>
+
+  <!-- Modal: copiar de otra celebración -->
+  <div class="modal" id="modal-copiar" aria-hidden="true">
+    <div class="modal__backdrop" data-cerrar="modal-copiar"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-copiar-titulo">
+      <div class="modal__head">
+        <div><h2 id="modal-copiar-titulo">Copiar cantos de otra celebración</h2><p>Se copian los cantos con su tono; las letras se resuelven desde la biblioteca.</p></div>
+        <button type="button" class="btn-icon" data-cerrar="modal-copiar" aria-label="Cerrar">&#x2715;</button>
+      </div>
+      <div class="modal__body" id="modal-copiar-body"></div>
+      <div class="modal__foot"><span class="small muted">Puedes reemplazar todos los cantos actuales o añadirlos a los que ya tienes.</span><button type="button" class="btn btn--sm btn--ghost" data-cerrar="modal-copiar">Cerrar</button></div>
+    </div>
+  </div>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script src="js/plantilla-cancionero.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    CM.montarPagina('editor');
+
+    var app = {
+      titulo: document.getElementById('editor-titulo'),
+      lead: document.getElementById('editor-lead'),
+      aviso: document.getElementById('aviso-contexto'),
+      stepper: document.getElementById('stepper'),
+      panel1: document.getElementById('panel-1'),
+      panel2: document.getElementById('panel-2'),
+      panel3: document.getElementById('panel-3'),
+      validacion: document.getElementById('avisos-validacion'),
+      btnAnt: document.getElementById('btn-anterior'),
+      btnSig: document.getElementById('btn-siguiente'),
+      navPasos: document.getElementById('nav-pasos'),
+      side: document.getElementById('side'),
+      modalCanto: document.getElementById('modal-canto'),
+      modalCantoBody: document.getElementById('modal-canto-body'),
+      modalCantoFoot: document.getElementById('modal-canto-foot'),
+      modalCantoTitulo: document.getElementById('modal-canto-titulo'),
+      modalCantoSub: document.getElementById('modal-canto-sub'),
+      modalCopiar: document.getElementById('modal-copiar'),
+      modalCopiarBody: document.getElementById('modal-copiar-body')
+    };
+
+    var estado = {
+      esquema: null,
+      paso: 1,
+      modo: 'nuevo',        // nuevo | copia | recuperado | local
+      baseTitulo: '',
+      guardadoEn: null,
+      timer: null,
+      focoPrevio: null,
+      sucio: false
+    };
+    var picker = { momento: null, indice: null, vista: 'buscar' };
+    var MODAL_ABIERTO = null;
+
+    var TIPOS = ['Misa dominical', 'Solemnidad', 'Fiesta', 'Memoria', 'Celebración especial', 'Triduo Pascual', 'Otro'];
+    var TIEMPOS = ['Adviento', 'Navidad', 'Tiempo Ordinario', 'Cuaresma', 'Pascua', 'Triduo Pascual', 'Solemnidad', 'Fiesta'];
+    var ICONO_POR_MOMENTO = {
+      entrada: 'libro', penitencial: 'cruz', gloria: 'musica', aclamacion: 'libro', ofertorio: 'capas',
+      santo: 'musica', padre_nuestro: 'cruz', paz: 'usuario', cordero: 'cruz', comunion: 'musica', salida: 'flecha_derecha', especial: 'campana'
+    };
+
+    function $(sel, raiz) { return (raiz || document).querySelector(sel); }
+    function $$(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
+    function hacerFoco(el) { try { el.focus(); } catch (e) {} }
+
+    /* ---------------------------------------------------------------------
+       Carga inicial
+       --------------------------------------------------------------------- */
+    function cargarInicial() {
+      var params = new URLSearchParams(window.location.search);
+      var paramId = params.get('id');
+      var paramBase = params.get('base');
+      var forzarNuevo = params.get('nuevo') === '1';
+      var ref = paramId || paramBase;
+
+      if (!forzarNuevo && ref) {
+        var encontrado = CM.esquemaPorId(ref);
+        if (encontrado) {
+          var copia = CM.clonar(encontrado);
+          if (encontrado.esLocal) {
+            estado.esquema = copia;
+            estado.modo = 'local';
+          } else {
+            copia.id = '';
+            copia.origen = 'local';
+            copia.estado = 'borrador';
+            copia.esLocal = false;
+            estado.esquema = copia;
+            estado.modo = 'copia';
+            estado.baseTitulo = encontrado.titulo;
+          }
+          return;
+        }
+        CM.toast('No encontramos el esquema solicitado; empezamos uno nuevo.', 'info');
+      }
+
+      if (!forzarNuevo) {
+        var guardado = CM.leerLS(CM.LS.borrador, null);
+        if (guardado && guardado.esquema && typeof guardado.esquema === 'object') {
+          estado.esquema = guardado.esquema;
+          if (!estado.esquema.momentos) estado.esquema.momentos = {};
+          estado.modo = 'recuperado';
+          estado.guardadoEn = guardado.guardadoEn || null;
+          estado.paso = Math.min(3, Math.max(1, parseInt(guardado.paso, 10) || 1));
+          return;
+        }
+      }
+
+      estado.esquema = CM.nuevoEsquema();
+      estado.modo = 'nuevo';
+      estado.paso = 1;
+    }
+
+    /* ---------------------------------------------------------------------
+       Guardado local y autoguardado
+       --------------------------------------------------------------------- */
+    function hayContenido() {
+      var e = estado.esquema;
+      return CM.contarCantos(e) > 0 || CM.ordenMomentos(e).some(function (m) { return (e.momentos[m] || []).length; }) ||
+        (e.notas || '').trim() !== '' || (e.titulo && e.titulo !== 'Misa dominical');
+    }
+
+    function programarAutoguardado() {
+      clearTimeout(estado.timer);
+      estado.timer = setTimeout(function () {
+        if (!estado.esquema) return;
+        if (!estado.sucio && estado.modo === 'nuevo') return;
+        var ok = CM.escribirLS(CM.LS.borrador, { esquema: estado.esquema, paso: estado.paso, guardadoEn: new Date().toISOString() });
+        if (ok) {
+          estado.guardadoEn = new Date().toISOString();
+          actualizarSide();
+        }
+      }, 400);
+    }
+
+    function borrarAutoguardado() {
+      clearTimeout(estado.timer);
+      try { window.localStorage.removeItem(CM.LS.borrador); } catch (e) {}
+      estado.guardadoEn = null;
+    }
+
+    function asignarId() {
+      var e = estado.esquema;
+      if (e.id) return e.id;
+      var base = 'local-' + (e.fecha || CM.hoyISO()) + '-' + CM.slugify(e.titulo || 'esquema');
+      var ids = {};
+      CM.esquemasLocales().forEach(function (x) { ids[x.id] = true; });
+      var id = base, n = 2;
+      while (ids[id]) { id = base + '-' + n; n++; }
+      e.id = id;
+      e.slug = CM.slugify((e.fecha || '') + ' ' + (e.titulo || 'esquema'));
+      return id;
+    }
+
+    function sincronizarTituloLocal() {
+      var e = estado.esquema;
+      e.slug = CM.slugify((e.fecha || '') + ' ' + (e.titulo || 'esquema'));
+    }
+
+    function guardarLocal(opciones) {
+      opciones = opciones || {};
+      var e = estado.esquema;
+      if (!(e.titulo || '').trim() || !e.fecha) {
+        CM.toast('Indica al menos el título y la fecha antes de guardar.', 'error');
+        irAPaso(1);
+        return false;
+      }
+      if (!CM.storageDisponible()) {
+        CM.toast('Este navegador no permite guardar datos locales. Descarga el JSON o el HTML para conservar tu esquema.', 'error');
+        return false;
+      }
+      if (opciones.publicar) e.estado = 'publicado';
+      else if (e.estado !== 'publicado') e.estado = 'borrador';
+      sincronizarTituloLocal();
+      asignarId();
+      var ok = CM.guardarEsquemaLocal(e);
+      if (!ok) return false;
+      estado.modo = 'local';
+      estado.baseTitulo = '';
+      estado.sucio = false;
+      borrarAutoguardado();
+      if (opciones.publicar) {
+        try { window.history.replaceState(null, '', 'editor.html?id=' + encodeURIComponent(e.id)); } catch (err) {}
+        CM.toast('Esquema publicado en este navegador. Ya puedes abrir su cancionero.', 'ok');
+      } else {
+        CM.toast(e.estado === 'publicado' ? 'Cambios guardados en este navegador.' : 'Borrador guardado en este navegador.', 'ok');
+      }
+      renderBanner();
+      renderTodo(false);
+      if (estado.paso === 3) renderPaso3();
+      return true;
+    }
+
+    function publicar() {
+      var errores = validar();
+      if (errores.length) {
+        CM.toast(errores[0], 'error');
+        return;
+      }
+      guardarLocal({ publicar: true });
+      if (estado.paso !== 3) irAPaso(3);
+    }
+
+    /* ---------------------------------------------------------------------
+       Validación
+       --------------------------------------------------------------------- */
+    function validar() {
+      var e = estado.esquema, errores = [];
+      if (!(e.titulo || '').trim()) errores.push('Falta el título de la celebración.');
+      if (!e.fecha || !/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) errores.push('Falta una fecha válida para la celebración.');
+      if (CM.contarCantos(e) === 0) errores.push('Añade al menos un canto a la celebración (paso 2).');
+      return errores;
+    }
+
+    /* ---------------------------------------------------------------------
+       Cabecera, banner y barra de pasos
+       --------------------------------------------------------------------- */
+    function renderCabecera() {
+      var e = estado.esquema;
+      if (estado.modo === 'local' && e.id) {
+        app.titulo.textContent = e.estado === 'publicado' ? 'Editar esquema publicado' : 'Editar borrador';
+        app.lead.textContent = 'Estás editando «' + e.titulo + '», guardado en este navegador.';
+      } else if (estado.modo === 'copia') {
+        app.titulo.textContent = 'Editar una copia';
+        app.lead.textContent = 'La copia parte de «' + estado.baseTitulo + '» y se guardará como esquema propio en este navegador.';
+      } else if (estado.modo === 'recuperado') {
+        app.titulo.textContent = 'Continuar borrador';
+        app.lead.textContent = 'Recuperamos tu último trabajo. Puedes continuar donde ibas o empezar un esquema nuevo.';
+      } else {
+        app.titulo.textContent = 'Crear un esquema nuevo';
+        app.lead.textContent = 'Tres pasos: datos de la celebración, cantos y revisión. Todo se guarda en tu navegador; el cancionero se genera al instante.';
+      }
+      document.title = app.titulo.textContent + ' · Coro Magníficat';
+    }
+
+    function renderBanner() {
+      var html = '';
+      if (estado.modo === 'copia') {
+        html = '<div class="notice notice--info mb-2">' + CM.icono('capas') +
+          '<div class="grow"><span class="notice__title">Copia de «' + CM.esc(estado.baseTitulo) + '»</span>' +
+          'Los cambios que hagas quedan en este navegador. El esquema original no se modifica; al guardar o publicar se creará uno nuevo.</div>' +
+          '<div class="btn-row"><button type="button" class="btn btn--sm btn--ghost" data-banner="nuevo">Empezar uno nuevo</button></div></div>';
+      } else if (estado.modo === 'recuperado') {
+        html = '<div class="notice notice--info mb-2">' + CM.icono('refrescar') +
+          '<div class="grow"><span class="notice__title">Borrador recuperado</span>' +
+          'Recuperamos tu último trabajo: «' + CM.esc(estado.esquema.titulo || 'Sin título') + '». Puedes continuar donde ibas o empezar un esquema nuevo.</div>' +
+          '<div class="btn-row"><button type="button" class="btn btn--sm btn--ghost" data-banner="nuevo">Empezar uno nuevo</button>' +
+          '<button type="button" class="btn btn--sm btn--quiet" data-banner="descartar">Descartar borrador</button></div></div>';
+      }
+      app.aviso.innerHTML = html;
+    }
+
+    function renderStepper() {
+      var e = estado.esquema;
+      var nCantos = CM.contarCantos(e);
+      $$('button', app.stepper).forEach(function (b) {
+        var p = parseInt(b.getAttribute('data-paso'), 10);
+        if (p === estado.paso) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.classList.toggle('completo', p < estado.paso);
+      });
+      var sub2 = document.getElementById('step-2-sub');
+      if (sub2) sub2.textContent = nCantos ? (nCantos === 1 ? '1 canto asignado' : nCantos + ' cantos asignados') : 'Elige los cantos de cada momento';
+    }
+
+    /* ---------------------------------------------------------------------
+       Paso 1 · Celebración
+       --------------------------------------------------------------------- */
+    function horaAInput(hora) {
+      if (!hora) return '';
+      var txt = String(hora).trim();
+      var m = txt.match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return '';
+      var h = parseInt(m[1], 10);
+      if (/p\.?\s*m\.?/i.test(txt) && h < 12) h += 12;
+      if (/a\.?\s*m\.?/i.test(txt) && h === 12) h = 0;
+      if (h > 23) h = h % 24;
+      return String(h).padStart(2, '0') + ':' + m[2];
+    }
+
+    function renderPaso1() {
+      var e = estado.esquema;
+      var t = e.fecha ? CM.tiempoLiturgico(e.fecha) : null;
+      var tipoActual = e.tipo || 'Misa dominical';
+      var tipos = TIPOS.slice();
+      if (tipos.indexOf(tipoActual) < 0) tipos.push(tipoActual);
+      var colores = ['blanco', 'morado', 'verde', 'rojo', 'rosa'];
+      var colorActual = colores.indexOf(String(e.color || '').toLowerCase()) >= 0 ? String(e.color).toLowerCase() : 'blanco';
+
+      app.panel1.innerHTML =
+        '<div class="panel__head">' +
+          '<div><h2>1 · Datos de la celebración</h2><p>Lo que aparece en la portada del cancionero y en la ficha del esquema.</p></div>' +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<div class="field field--full"><label for="e-titulo">Título de la celebración *</label>' +
+            '<input id="e-titulo" type="text" maxlength="120" autocomplete="off" placeholder="Ej.: Misa dominical, Fiesta de la Sagrada Familia, Primer Domingo de Adviento" value="' + CM.esc(e.titulo || '') + '"></div>' +
+          '<div class="field"><label for="e-tipo">Tipo de celebración</label><select id="e-tipo">' +
+            tipos.map(function (x) { return '<option value="' + CM.esc(x) + '"' + (x === tipoActual ? ' selected' : '') + '>' + CM.esc(x) + '</option>'; }).join('') +
+            '</select></div>' +
+          '<div class="field"><label for="e-fecha">Fecha *</label><input id="e-fecha" type="date" value="' + CM.esc(e.fecha || '') + '">' +
+            '<span class="hint">' + CM.esc(e.fecha ? CM.fechaLarga(e.fecha) : 'Elige la fecha de la celebración.') + '</span></div>' +
+          '<div class="field"><label for="e-hora">Hora</label><input id="e-hora" type="time" value="' + CM.esc(horaAInput(e.hora)) + '">' +
+            '<span class="hint">Déjala vacía si aún no está confirmada.</span></div>' +
+          '<div class="field"><label for="e-lugar">Lugar</label><input id="e-lugar" type="text" maxlength="140" autocomplete="off" value="' + CM.esc(e.lugar || '') + '"></div>' +
+          '<div class="field field--full"><label for="e-tiempo">Tiempo litúrgico</label>' +
+            '<input id="e-tiempo" type="text" list="lista-tiempos" maxlength="80" autocomplete="off" value="' + CM.esc(e.tiempo || '') + '">' +
+            '<span class="hint" id="hint-tiempo"></span>' +
+            '<datalist id="lista-tiempos">' + TIEMPOS.map(function (x) { return '<option value="' + CM.esc(x) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="field field--full"><span class="label" id="label-color">Color litúrgico</span>' +
+            '<div class="radio-cards" role="radiogroup" aria-labelledby="label-color">' +
+              colores.map(function (c) {
+                var info = CM.colorInfo(c);
+                return '<label class="radio-card"><input type="radio" name="e-color" value="' + c + '"' + (c === colorActual ? ' checked' : '') + '><span style="--dot:' + info.hex + '">' + CM.esc(info.nombre) + '</span></label>';
+              }).join('') +
+            '</div><span class="hint" id="hint-color"></span></div>' +
+          '<div class="field field--full"><label for="e-notas">Indicaciones para el coro (opcional)</label>' +
+            '<textarea id="e-notas" maxlength="900" placeholder="Ej.: la celebración será en la capilla; el salmo responsorial se cantará después de la primera lectura.">' + CM.esc(e.notas || '') + '</textarea>' +
+            '<span class="hint">Se muestra en la ficha del esquema y en la portada del cancionero. Escríbelas con sobriedad.</span></div>' +
+        '</div>' +
+        '<div id="cuaresma-aviso" class="mt-2"></div>';
+
+      actualizarHintTiempo();
+    }
+
+    function actualizarHintTiempo() {
+      var e = estado.esquema;
+      var hintT = $('#hint-tiempo'), hintC = $('#hint-color'), aviso = $('#cuaresma-aviso');
+      if (!e.fecha) {
+        if (hintT) hintT.textContent = 'Elige una fecha para recibir una sugerencia.';
+        if (hintC) hintC.textContent = '';
+        if (aviso) aviso.innerHTML = '';
+        return;
+      }
+      var t = CM.tiempoLiturgico(e.fecha);
+      if (hintT) hintT.textContent = 'Sugerido para el ' + CM.fechaLarga(e.fecha) + ': ' + t.nombre + '. Puedes escribir otro si la celebración lo requiere.';
+      var col = CM.colorInfo(e.color);
+      if (hintC) hintC.textContent = 'Color ' + col.nombre.toLowerCase() + ': ' + col.descripcion;
+      if (aviso) {
+        if (t.cuaresma) {
+          aviso.innerHTML = '<div class="notice notice--warn">' + CM.icono('alerta') +
+            '<div><span class="notice__title">La fecha cae en Cuaresma</span>' +
+            'En Cuaresma se omite el Himno de Gloria y no se canta «Aleluya». El paso de cantos te lo recordará y el cancionero incluirá el aviso.</div></div>';
+        } else {
+          aviso.innerHTML = '';
+        }
+      }
+    }
+
+    function leerCamposPaso1() {
+      var e = estado.esquema;
+      var titulo = $('#e-titulo'); if (titulo) e.titulo = titulo.value;
+      var tipo = $('#e-tipo'); if (tipo) e.tipo = tipo.value;
+      var hora = $('#e-hora'); if (hora) e.hora = hora.value;
+      var lugar = $('#e-lugar'); if (lugar) e.lugar = lugar.value;
+      var tiempo = $('#e-tiempo'); if (tiempo) e.tiempo = tiempo.value;
+      var notas = $('#e-notas'); if (notas) e.notas = notas.value;
+      var color = $('input[name="e-color"]:checked');
+      if (color) e.color = color.value;
+    }
+
+    function onFechaCambiada() {
+      var input = $('#e-fecha');
+      if (!input || !input.value) return;
+      leerCamposPaso1();
+      estado.esquema.fecha = input.value;
+      var t = CM.tiempoLiturgico(input.value);
+      estado.esquema.tiempo = t.nombre;
+      estado.esquema.color = t.color;
+      var iTiempo = $('#e-tiempo'); if (iTiempo) iTiempo.value = t.nombre;
+      var radio = $('input[name="e-color"][value="' + t.color + '"]'); if (radio) radio.checked = true;
+      actualizarHintTiempo();
+      renderSide();
+      programarAutoguardado();
+      CM.toast('Tiempo litúrgico sugerido: ' + t.nombre + ' · color ' + CM.colorInfo(t.color).nombre.toLowerCase() + '.', 'info');
+    }
+
+    /* ---------------------------------------------------------------------
+       Paso 2 · Cantos
+       --------------------------------------------------------------------- */
+    function itemsDe(m) { return (estado.esquema.momentos && estado.esquema.momentos[m]) || []; }
+
+    function asegurarMomento(m) {
+      if (!estado.esquema.momentos) estado.esquema.momentos = {};
+      if (!Array.isArray(estado.esquema.momentos[m])) estado.esquema.momentos[m] = [];
+      return estado.esquema.momentos[m];
+    }
+
+    function limpiarMomentoVacio(m) {
+      if (estado.esquema.momentos && Array.isArray(estado.esquema.momentos[m]) && estado.esquema.momentos[m].length === 0) delete estado.esquema.momentos[m];
+    }
+
+    function selectTono(actual, attrs) {
+      var lista = CM.TONOS.slice();
+      if (actual && lista.indexOf(actual) < 0) lista.push(actual);
+      return '<select ' + attrs + ' aria-label="Tono">' + lista.map(function (t) {
+        return '<option value="' + CM.esc(t) + '"' + (t === actual ? ' selected' : '') + '>' + (t ? CM.esc(t) : 'Tono —') + '</option>';
+      }).join('') + '</select>';
+    }
+
+    function renderAvisosCantos() {
+      var cont = $('#avisos-cantos');
+      if (!cont) return;
+      var avisos = CM.avisosEsquema(estado.esquema);
+      cont.innerHTML = avisos.map(function (a) {
+        var clase = a.tipo === 'warn' ? 'notice--warn' : 'notice--info';
+        var ic = a.tipo === 'warn' ? 'alerta' : 'info';
+        return '<div class="notice ' + clase + ' mb-1">' + CM.icono(ic) + '<div>' + CM.esc(a.texto) + '</div></div>';
+      }).join('');
+    }
+
+    function renderPaso2() {
+      var e = estado.esquema;
+      var cuaresma = CM.esCuaresma(e);
+      var catalogo = CM.catalogoTodos();
+      var cards = CM.MOMENTOS.map(function (info, idx) {
+        var m = info.id;
+        var items = itemsDe(m);
+        var esGloriaCuaresma = cuaresma && m === 'gloria';
+        var slots = '';
+        if (!items.length) {
+          slots = '<div class="empty-slot">' + CM.icono('musica') + '<span>' + (esGloriaCuaresma ? 'Sin canto asignado. En Cuaresma corresponde omitirlo.' : 'Sin canto asignado todavía.') + '</span></div>';
+        } else {
+          slots = items.map(function (it, i) {
+            if (it.omitido) {
+              return '<div class="song-slot song-slot--omitido">' +
+                '<div class="song-slot__main"><span class="song-slot__title">' + CM.esc(it.titulo || 'Se omite') + '</span>' +
+                  '<div class="song-slot__sub"><span>Sin canto en este momento</span>' + (it.nota ? '<span>· ' + CM.esc(it.nota) + '</span>' : '') + '</div></div>' +
+                '<div class="song-slot__actions">' +
+                  '<button type="button" class="btn-icon" data-m-action="cambiar" data-m="' + m + '" data-i="' + i + '" title="Elegir un canto en su lugar" aria-label="Elegir un canto en su lugar">' + CM.icono('pluma') + '</button>' +
+                  '<button type="button" class="btn-icon btn-icon--danger" data-m-action="quitar" data-m="' + m + '" data-i="' + i + '" title="Quitar" aria-label="Quitar">' + CM.icono('basura') + '</button>' +
+                '</div></div>';
+            }
+            var r = CM.resolverCanto(it, catalogo);
+            var c = CM.cantoPorId(it.cantoId, catalogo);
+            var origen = c ? c.seccion : 'Canto libre';
+            var tieneLetra = !!r.letra;
+            return '<div class="song-slot">' +
+              '<div class="song-slot__main"><span class="song-slot__title">' + CM.esc(r.titulo) + '</span>' +
+                '<div class="song-slot__sub"><span class="chip">' + CM.esc(origen) + '</span><span>' + (tieneLetra ? 'Letra incluida' : 'Sin letra: se mostrará el aviso en el cancionero') + '</span></div></div>' +
+              '<div class="song-slot__actions">' +
+                selectTono(it.tono || '', 'data-tono="1" data-m="' + m + '" data-i="' + i + '"') +
+                '<button type="button" class="btn-icon" data-m-action="cambiar" data-m="' + m + '" data-i="' + i + '" title="Cambiar canto" aria-label="Cambiar canto">' + CM.icono('pluma') + '</button>' +
+                '<button type="button" class="btn-icon btn-icon--danger" data-m-action="quitar" data-m="' + m + '" data-i="' + i + '" title="Quitar canto" aria-label="Quitar canto">' + CM.icono('basura') + '</button>' +
+              '</div></div>';
+          }).join('');
+        }
+        var hint = '';
+        if (esGloriaCuaresma) hint += '<p class="moment-card__hint">' + CM.icono('alerta') + '<span>En Cuaresma la Iglesia omite el Himno de Gloria. Lo adecuado es marcarlo como «Se omite».</span></p>';
+        if (cuaresma && m === 'aclamacion') hint += '<p class="moment-card__hint">' + CM.icono('info') + '<span>En Cuaresma no se canta «Aleluya». Elige una aclamación sin esa palabra.</span></p>';
+        var botonOmitir = (!items.length) ? '<button type="button" class="btn btn--sm btn--quiet" data-m-action="omitir" data-m="' + m + '">' + (esGloriaCuaresma ? 'Se omite (Cuaresma)' : 'Marcar «Se omite»') + '</button>' : '';
+        return '<article class="moment-card' + (esGloriaCuaresma ? ' moment-card--cuaresma' : '') + '" data-momento="' + m + '">' +
+          '<div class="moment-card__head">' +
+            '<div class="moment-card__title"><span class="moment-card__num">' + (idx + 1) + '</span><h3>' + CM.esc(info.nombre) + '</h3>' +
+              (info.multiple ? '<span class="chip">' + (items.length > 1 ? items.length + ' cantos' : 'puede haber varios') + '</span>' : '') + '</div>' +
+            '<span class="small muted">' + CM.esc(info.corto) + '</span>' +
+          '</div>' +
+          '<div class="moment-card__songs">' + slots + '</div>' +
+          hint +
+          '<div class="moment-card__foot">' +
+            '<button type="button" class="btn btn--sm btn--ghost" data-m-action="elegir" data-m="' + m + '">' + CM.icono('mas') + (items.length ? 'Añadir otro canto' : 'Elegir canto') + '</button>' +
+            botonOmitir +
+          '</div>' +
+        '</article>';
+      }).join('');
+
+      app.panel2.innerHTML =
+        '<div class="panel__head">' +
+          '<div><h2>2 · Cantos de la celebración</h2><p>Elige un canto para cada momento del Ordinario. Solo aparecerán en el cancionero los momentos que tengan contenido.</p></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn--sm btn--ghost" data-accion-momentos="copiar">' + CM.icono('copiar') + 'Copiar de otra celebración</button>' +
+            '<button type="button" class="btn btn--sm btn--quiet" data-accion-momentos="limpiar">' + CM.icono('basura') + 'Vaciar</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="avisos-cantos"></div>' +
+        '<div class="moment-list mt-2" id="lista-momentos">' + cards + '</div>';
+      renderAvisosCantos();
+    }
+
+    function trasCambioDeCantos() {
+      estado.sucio = true;
+      renderPaso2();
+      renderStepper();
+      renderSide();
+      programarAutoguardado();
+    }
+
+    function marcarOmite(m) {
+      var lista = asegurarMomento(m);
+      if (lista.length) return;
+      var nota = '';
+      if (m === 'gloria') nota = CM.esCuaresma(estado.esquema) ? 'En Cuaresma la Iglesia omite el Himno de Gloria.' : 'Se omite en esta celebración.';
+      else if (m === 'padre_nuestro') nota = 'El Padre Nuestro se reza en esta celebración.';
+      else nota = 'Se omite en esta celebración.';
+      lista.push({ omitido: true, titulo: 'Se omite', nota: nota });
+      trasCambioDeCantos();
+      CM.toast('Marcado como «Se omite».', 'ok');
+    }
+
+    function quitarItem(m, i) {
+      var lista = estado.esquema.momentos[m];
+      if (!lista) return;
+      lista.splice(i, 1);
+      limpiarMomentoVacio(m);
+      trasCambioDeCantos();
+    }
+
+    function colocarItem(item, reemplazarExistente) {
+      var m = picker.momento;
+      if (picker.momento === 'gloria' && CM.esCuaresma(estado.esquema) && !confirm('Estamos en Cuaresma: el Himno de Gloria se omite. ¿Quieres añadirlo de todos modos?')) return false;
+      var lista = asegurarMomento(m);
+      if (!reemplazarExistente) {
+        var dup = lista.some(function (it) {
+          if (it.omitido) return false;
+          if (item.cantoId && it.cantoId === item.cantoId) return true;
+          return !item.cantoId && !it.cantoId && CM.normalizarTexto(it.titulo) === CM.normalizarTexto(item.titulo);
+        });
+        if (dup) { CM.toast('Ese canto ya está en «' + CM.momentoInfo(m).corto + '». Puedes cambiarle el tono o quitar el otro.', 'info'); return false; }
+        lista.push(item);
+      } else {
+        lista.splice(picker.indice, 1, item);
+      }
+      cerrarModal();
+      trasCambioDeCantos();
+      CM.toast('«' + item.titulo + '» añadido a ' + CM.momentoInfo(m).corto + '.', 'ok');
+      return true;
+    }
+
+    function copiarDe(origen, modo) {
+      var e = estado.esquema;
+      var src = CM.clonar(origen.momentos || {});
+      if (modo === 'reemplazar') {
+        if (CM.ordenMomentos(e).some(function (m) { return (e.momentos[m] || []).length; })) {
+          if (!confirm('Esto reemplazará los cantos actuales por los de «' + origen.titulo + '». ¿Continuar?')) return;
+        }
+        e.momentos = src;
+      } else {
+        Object.keys(src).forEach(function (m) {
+          var actual = asegurarMomento(m);
+          (src[m] || []).forEach(function (it) {
+            var dup = actual.some(function (x) {
+              if (!!x.omitido !== !!it.omitido) return false;
+              if (it.omitido) return true;
+              if (it.cantoId && x.cantoId === it.cantoId) return true;
+              return !it.cantoId && !x.cantoId && CM.normalizarTexto(x.titulo) === CM.normalizarTexto(it.titulo);
+            });
+            if (!dup) actual.push(CM.clonar(it));
+          });
+          limpiarMomentoVacio(m);
+        });
+      }
+      cerrarModal();
+      trasCambioDeCantos();
+      CM.toast(modo === 'reemplazar' ? 'Cantos copiados de «' + origen.titulo + '».' : 'Cantos añadidos desde «' + origen.titulo + '».', 'ok');
+    }
+
+    /* ---------------------------------------------------------------------
+       Modales
+       --------------------------------------------------------------------- */
+    function abrirModal(el) {
+      cerrarModal(true);
+      estado.focoPrevio = document.activeElement;
+      MODAL_ABIERTO = el;
+      el.classList.add('abierto');
+      el.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function cerrarModal(sinFoco) {
+      if (!MODAL_ABIERTO) return;
+      var el = MODAL_ABIERTO;
+      MODAL_ABIERTO = null;
+      el.classList.remove('abierto');
+      el.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (!sinFoco && estado.focoPrevio && typeof estado.focoPrevio.focus === 'function') hacerFoco(estado.focoPrevio);
+    }
+
+    function abrirSelector(momento, indice) {
+      picker.momento = momento;
+      picker.indice = (typeof indice === 'number') ? indice : null;
+      picker.vista = 'buscar';
+      renderModalCanto();
+      abrirModal(app.modalCanto);
+      var q = $('#picker-q');
+      if (q) hacerFoco(q);
+    }
+
+    function nombreSlotPicker() {
+      var esReemplazo = picker.indice !== null;
+      return (esReemplazo ? 'Cambiar canto en ' : 'Elegir canto para ') + CM.momentoInfo(picker.momento).corto;
+    }
+
+    function opcionesSelectTonos(actual) {
+      return selectTono(actual || '', 'id="picker-tono"');
+    }
+
+    function renderModalCanto() {
+      var info = CM.momentoInfo(picker.momento);
+      app.modalCantoTitulo.textContent = nombreSlotPicker();
+      app.modalCantoSub.textContent = info.descripcion || '';
+      if (picker.vista === 'buscar') {
+        app.modalCantoSub.textContent = (info.descripcion || '') + ' · ' + (picker.indice !== null ? 'Se sustituirá el canto actual.' : 'Se añadirá al final de este momento.');
+        app.modalCantoBody.innerHTML =
+          '<div class="searchbox">' + CM.icono('buscar') +
+            '<input id="picker-q" type="search" placeholder="Buscar por título, autor o tema…" autocomplete="off" spellcheck="false" aria-label="Buscar canto">' +
+          '</div>' +
+          '<label class="row small mt-1" style="gap:.45rem;cursor:pointer">' +
+            '<input type="checkbox" id="picker-solo"' + (picker.momento !== 'especial' ? ' checked' : '') + '> ' +
+            'Mostrar solo cantos sugeridos para ' + CM.esc(info.nombre) +
+          '</label>' +
+          '<p class="result-count mt-2" id="picker-count"></p>' +
+          '<div class="result-list" id="picker-resultados" role="list"></div>';
+        app.modalCantoFoot.innerHTML =
+          '<button type="button" class="btn btn--sm btn--ghost" data-picker-vista="propio">' + CM.icono('mas') + 'Añadir canto propio</button>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn--sm btn--quiet" data-picker-vista="libre">Añadir canto libre</button>' +
+            '<button type="button" class="btn btn--sm btn--ghost" data-cerrar="modal-canto">Cerrar</button>' +
+          '</div>';
+        pintarResultadosPicker();
+        var q = $('#picker-q'); if (q) hacerFoco(q);
+      } else if (picker.vista === 'propio') {
+        app.modalCantoTitulo.textContent = 'Añadir un canto propio';
+        app.modalCantoSub.textContent = 'Se guardará en este navegador y quedará disponible en la Biblioteca para futuras celebraciones.';
+        app.modalCantoBody.innerHTML =
+          '<form id="form-propio" novalidate>' +
+            '<div class="form-grid">' +
+              '<div class="field field--full"><label for="prop-titulo">Título del canto *</label><input id="prop-titulo" type="text" maxlength="100" required placeholder="Ej.: Canto de la comunidad"></div>' +
+              '<div class="field"><label for="prop-tono">Tono</label>' + opcionesSelectTonos('') + '</div>' +
+              '<div class="field"><label for="prop-momento">Momento sugerido</label><select id="prop-momento">' +
+                CM.MOMENTOS.map(function (mm) { return '<option value="' + mm.id + '"' + (mm.id === picker.momento ? ' selected' : '') + '>' + CM.esc(mm.nombre) + '</option>'; }).join('') +
+              '</select></div>' +
+              '<div class="field field--full"><label for="prop-letra">Letra completa *</label><textarea id="prop-letra" rows="8" required placeholder="Escribe la letra tal como se canta. Respeta las estrofas con saltos de línea."></textarea>' +
+                '<span class="hint">La letra se mostrará tal cual en el cancionero.</span></div>' +
+            '</div>' +
+            '<div class="row row--between mt-2">' +
+              '<button type="button" class="btn btn--sm btn--ghost" data-picker-vista="buscar">' + CM.icono('flecha_izquierda') + 'Volver a la búsqueda</button>' +
+              '<div class="btn-row"><button type="button" class="btn btn--sm btn--quiet" data-cerrar="modal-canto">Cancelar</button><button type="submit" class="btn btn--sm btn--gold">Guardar y elegir</button></div>' +
+            '</div>' +
+          '</form>';
+        app.modalCantoFoot.innerHTML = '<span class="small muted">Los cantos propios se guardan solo en este navegador. Para publicarlos en el portal, compártelos con el administrador.</span>';
+        var pt = $('#prop-titulo'); if (pt) hacerFoco(pt);
+      } else {
+        app.modalCantoTitulo.textContent = 'Añadir un canto libre';
+        app.modalCantoSub.textContent = 'Para cantos nuevos o pouco conocidos: se añade solo con título y tono. El cancionero mostrará «Letra no disponible».';
+        app.modalCantoBody.innerHTML =
+          '<form id="form-libre" novalidate>' +
+            '<div class="form-grid">' +
+              '<div class="field field--full"><label for="libre-titulo">Título del canto *</label><input id="libre-titulo" type="text" maxlength="100" required placeholder="Ej.: Canto de ofertorio"></div>' +
+              '<div class="field"><label for="libre-tono">Tono</label>' + selectTono('', 'id="libre-tono"') + '</div>' +
+            '</div>' +
+            '<div class="row row--between mt-2">' +
+              '<button type="button" class="btn btn--sm btn--ghost" data-picker-vista="buscar">' + CM.icono('flecha_izquierda') + 'Volver a la búsqueda</button>' +
+              '<div class="btn-row"><button type="button" class="btn btn--sm btn--quiet" data-cerrar="modal-canto">Cancelar</button><button type="submit" class="btn btn--sm btn--gold">Añadir a la celebración</button></div>' +
+            '</div>' +
+          '</form>';
+        app.modalCantoFoot.innerHTML = '<span class="small muted">Si luego consigues la letra, puedes añadir el canto propio desde la Biblioteca.</span>';
+        var lt = $('#libre-titulo'); if (lt) hacerFoco(lt);
+      }
+    }
+
+    function pintarResultadosPicker() {
+      var qEl = $('#picker-q'), soloEl = $('#picker-solo'), cont = $('#picker-resultados'), countEl = $('#picker-count');
+      if (!qEl || !cont) return;
+      var q = qEl.value.trim();
+      var solo = soloEl && soloEl.checked && picker.momento !== 'especial';
+      var filtros = {};
+      if (solo) filtros.momento = picker.momento;
+      var res = CM.buscarCantos(q, filtros);
+      var total = CM.catalogoTodos().length;
+      if (!q && !solo) res = res.slice(0, 60);
+      if (countEl) {
+        if (q) countEl.textContent = res.length === 0 ? 'Sin resultados para «' + q + '»' : CM.plural(res.length, 'resultado', 'resultados') + ' para «' + q + '»' + (solo ? ' en ' + CM.momentoInfo(picker.momento).corto : '');
+        else if (solo) countEl.textContent = CM.plural(res.length, 'canto sugerido', 'cantos sugeridos') + ' para ' + CM.momentoInfo(picker.momento).nombre;
+        else countEl.textContent = res.length < total ? 'Mostrando ' + res.length + ' de ' + total + ' cantos. Escribe para buscar entre todos.' : CM.plural(total, 'canto', 'cantos') + ' en la biblioteca';
+      }
+      if (!res.length) {
+        cont.innerHTML = '<li class="modal-empty">' + CM.icono('buscar') + '<p><strong>No encontramos ese canto.</strong></p>' +
+          '<p class="small">Prueba con otra palabra o añádelo como canto propio; quedará guardado en este navegador.</p>' +
+          '<button type="button" class="btn btn--sm btn--ghost" data-picker-vista="propio">' + CM.icono('mas') + 'Añadir canto propio</button></li>';
+        return;
+      }
+      cont.innerHTML = res.map(function (c) {
+        var moms = (c.momentos || []).map(function (m) { return CM.momentoInfo(m).corto; }).join(' · ');
+        return '<li><button type="button" class="result" data-elegir="' + CM.esc(c.id) + '">' +
+          '<span class="result__main"><span class="result__title">' + CM.esc(c.titulo) + '</span>' +
+            '<span class="result__meta">' +
+              '<span class="chip">' + CM.esc(c.seccion || 'Sin sección') + '</span>' +
+              (c.tono ? '<span class="chip chip--tono">' + CM.esc(c.tono) + '</span>' : '') +
+              (moms ? '<span>' + CM.esc(moms) + '</span>' : '') +
+              (!c.letra ? '<span>Sin letra</span>' : '') +
+              (c.propio ? '<span class="badge badge--local">Propio</span>' : '') +
+            '</span></span>' +
+          '<span class="result__pick">Elegir ' + CM.icono('chevron_derecha') + '</span>' +
+        '</button></li>';
+      }).join('');
+    }
+
+    function elegirDelCatalogo(id) {
+      var c = CM.cantoPorId(id, CM.catalogoTodos());
+      if (!c) return;
+      var tono = c.tono || '';
+      if (picker.indice !== null) {
+        var actual = (itemsDe(picker.momento) || [])[picker.indice];
+        if (actual && actual.tono) tono = actual.tono;
+      }
+      colocarItem({ cantoId: c.id, titulo: c.titulo, tono: tono }, picker.indice !== null);
+    }
+
+    function abrirCopiar() {
+      var todos = CM.esquemasTodos().filter(function (x) { return x.id !== estado.esquema.id; });
+      if (!todos.length) {
+        app.modalCopiarBody.innerHTML = '<div class="modal-empty">' + CM.icono('copiar') + '<p>No hay otras celebraciones disponibles para copiar.</p></div>';
+      } else {
+        app.modalCopiarBody.innerHTML = '<ul class="result-list" style="margin-top:0">' + todos.map(function (x) {
+          var t = CM.tiempoLiturgico(x.fecha), color = CM.colorInfo(x.color || t.color);
+          var n = CM.contarCantos(x);
+          return '<li class="result" style="flex-wrap:wrap;cursor:default">' +
+            '<span class="result__main"><span class="result__title">' + CM.esc(x.titulo) + '</span>' +
+              '<span class="result__meta"><span>' + CM.esc(CM.fechaLarga(x.fecha)) + '</span><span class="badge badge--color">' + CM.esc(color.nombre) + '</span>' +
+              '<span>' + CM.plural(n, 'canto') + '</span>' + (x.esLocal ? '<span class="badge badge--local">Local</span>' : '') +
+              (x.estado === 'borrador' ? '<span class="badge badge--borrador">Borrador</span>' : '') + '</span></span>' +
+            '<span class="btn-row">' +
+              (n ? '<button type="button" class="btn btn--sm btn--ghost" data-copiar-id="' + CM.esc(x.id) + '" data-copiar-modo="anadir">' + CM.icono('mas') + 'Añadir</button>' +
+                   '<button type="button" class="btn btn--sm" data-copiar-id="' + CM.esc(x.id) + '" data-copiar-modo="reemplazar">Reemplazar</button>'
+                 : '<span class="small muted">Sin cantos</span>') +
+            '</span></li>';
+        }).join('') + '</ul>';
+      }
+      abrirModal(app.modalCopiar);
+    }
+
+    /* ---------------------------------------------------------------------
+       Paso 3 · Revisión y publicación
+       --------------------------------------------------------------------- */
+    function renderPaso3() {
+      var e = estado.esquema;
+      var errores = validar();
+      var avisos = CM.avisosEsquema(e);
+      var catalogo = CM.catalogoTodos();
+      var t = e.fecha ? CM.tiempoLiturgico(e.fecha) : null;
+      var color = CM.colorInfo(e.color || (t && t.color) || 'blanco');
+      var total = CM.contarCantos(e);
+      var esLocal = !!e.id && estado.modo === 'local';
+      var publicado = esLocal && e.estado === 'publicado';
+
+      var filas = CM.ordenMomentos(e).filter(function (m) { return (e.momentos[m] || []).length; }).map(function (m) {
+        var info = CM.momentoInfo(m);
+        var canciones = (e.momentos[m] || []).map(function (it) {
+          var r = CM.resolverCanto(it, catalogo);
+          return '<div class="review-row__song"><strong>' + CM.esc(r.titulo) + '</strong>' +
+            (r.omitido ? '<span class="small muted">Se omite</span>' : (r.tono ? '<span class="chip chip--tono">' + CM.esc(r.tono) + '</span>' : '') + (!r.letra ? '<span class="small muted">Sin letra</span>' : '')) +
+          '</div>';
+        }).join('');
+        return '<div class="review-row"><span class="review-row__mom">' + CM.esc(info.corto) + '</span><div class="review-row__songs">' + canciones + '</div><span class="review-row__estado small muted">' + (e.momentos[m] || []).length + '</span></div>';
+      }).join('');
+
+      var html = '';
+      html += '<div class="panel__head"><div><h2>3 · Revisión y publicación</h2><p>Comprueba los datos, genera el cancionero y decide cómo compartirlo.</p></div>' +
+        '<button type="button" class="btn btn--sm btn--ghost no-print" data-paso-ir="2">' + CM.icono('pluma') + 'Editar cantos</button></div>';
+
+      if (errores.length) {
+        html += '<div class="notice notice--danger mb-2" role="alert">' + CM.icono('alerta') + '<div><span class="notice__title">Falta completar el esquema</span><ul style="margin:.25rem 0 0;padding-left:1.1rem">' +
+          errores.map(function (x) { return '<li>' + CM.esc(x) + '</li>'; }).join('') + '</ul></div></div>';
+      }
+      avisos.forEach(function (a) {
+        html += '<div class="notice ' + (a.tipo === 'warn' ? 'notice--warn' : 'notice--info') + ' mb-2">' + CM.icono(a.tipo === 'warn' ? 'alerta' : 'info') + '<div>' + CM.esc(a.texto) + '</div></div>';
+      });
+
+      if (publicado) {
+        var idUrl = encodeURIComponent(e.id);
+        html += '<div class="notice notice--ok mb-2 no-print">' + CM.icono('check') +
+          '<div class="grow"><span class="notice__title">Publicado en este navegador</span>' +
+          'El cancionero ya está disponible en este dispositivo. Para que cualquier integrante lo vea desde el portal, descarga el JSON y entrégalo al administrador del sitio.</div>' +
+          '<div class="btn-row"><a class="btn btn--sm btn--gold" href="cancionero.html?id=' + idUrl + '">' + CM.icono('libro') + 'Abrir cancionero</a>' +
+          '<a class="btn btn--sm btn--ghost" href="esquema.html?id=' + idUrl + '">' + CM.icono('documento') + 'Ver ficha</a></div></div>';
+      }
+
+      html += '<div class="sheet-head" data-color="' + CM.esc(color.id) + '" style="box-shadow:none">' +
+        '<p class="kicker">' + CM.esc(e.tipo || 'Celebración') + '</p>' +
+        '<h2 style="font-size:clamp(1.5rem,2.6vw,2rem);margin:.1rem 0 .5rem">' + CM.esc(e.titulo || 'Celebración sin título') + '</h2>' +
+        '<div class="sheet-head__meta">' +
+          '<span>' + CM.icono('calendario') + CM.esc(e.fecha ? CM.fechaLarga(e.fecha) : 'Fecha por definir') + '</span>' +
+          '<span>' + CM.icono('reloj') + CM.esc(CM.hora12(e.hora)) + '</span>' +
+          (e.lugar ? '<span>' + CM.icono('lugar') + CM.esc(e.lugar) + '</span>' : '') +
+        '</div>' +
+        '<div class="chips mt-2"><span class="badge badge--color">' + CM.esc(color.nombre) + '</span>' +
+          (e.tiempo ? '<span class="chip">' + CM.esc(e.tiempo) + '</span>' : '') +
+          '<span class="chip">' + CM.plural(total, 'canto') + '</span>' +
+          CM.insigniaEstado(e.estado || 'borrador', esLocal) +
+        '</div>' +
+        (e.notas ? '<p class="sheet-head__notas">' + CM.esc(e.notas) + '</p>' : '') +
+      '</div>';
+
+      html += '<div class="sheet-songs">' +
+        (filas
+          ? '<div class="review-summary" style="padding:.35rem 1.1rem">' + filas + '</div>'
+          : '<div class="empty-state" style="border:0;border-radius:0">' + CM.icono('musica', 'icon--lg') + '<h3>Todavía no hay cantos</h3><p>Vuelve al paso 2 para elegir los cantos de la celebración.</p><button type="button" class="btn btn--sm btn--ghost" data-paso-ir="2">Elegir cantos</button></div>') +
+      '</div>';
+
+      // Bloque de publicación y exportación (se oculta al imprimir)
+      html += '<div class="card-grid card-grid--2 mt-3 no-print">' +
+        '<div class="card card--flat">' +
+          '<div class="panel__head"><div><h3>Guardar en este navegador</h3><p>Tu esquema queda en la lista de «Mis esquemas locales» de este dispositivo.</p></div></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn--ghost" data-paso3="guardar">' + CM.icono('guardar') + 'Guardar borrador</button>' +
+            '<button type="button" class="btn btn--gold" data-paso3="publicar"' + (errores.length ? ' disabled' : '') + '>' + CM.icono('check') + (publicado ? 'Actualizar publicación' : 'Publicar en este navegador') + '</button>' +
+          '</div>' +
+          '<p class="hint small muted mt-1" style="margin-bottom:0">Publicar aquí no cambia el portal para otras personas; sirve para probar y usar el cancionero en este dispositivo.</p>' +
+        '</div>' +
+        '<div class="card card--flat">' +
+          '<div class="panel__head"><div><h3>Compartir y publicar de forma permanente</h3><p>El HTML funciona sin conexión; el JSON permite integrar el esquema en el portal.</p></div></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn" data-paso3="html">' + CM.icono('descargar') + 'Descargar cancionero (HTML)</button>' +
+            '<button type="button" class="btn btn--ghost" data-paso3="json">' + CM.icono('documento') + 'Descargar JSON</button>' +
+            '<button type="button" class="btn btn--quiet" data-paso3="imprimir">' + CM.icono('imprimir') + 'Imprimir</button>' +
+          '</div>' +
+          '<p class="hint small muted mt-1" style="margin-bottom:0">Para publicarlo en el portal: entrega el JSON al administrador, que lo añade a <code>datos/esquemas.js</code> y ejecuta <code>node scripts/generar.mjs</code>. <a href="guia.html#publicar">Ver guía</a>.</p>' +
+        '</div>' +
+      '</div>' +
+      '<p class="small muted mt-3 no-print" style="margin-bottom:0">Vista previa del cancionero: puedes abrirla antes de publicar con el botón «Vista previa» de la columna derecha.</p>';
+
+      app.panel3.innerHTML = html;
+    }
+
+    function accionPaso3(accion) {
+      var e = estado.esquema;
+      if (accion === 'guardar') { guardarLocal(); }
+      else if (accion === 'publicar') { publicar(); }
+      else if (accion === 'html') {
+        try { CM.descargarCancionero(e); CM.toast('Cancionero descargado: ' + CM.nombreArchivoCancionero(e), 'ok'); }
+        catch (err) { CM.toast('No se pudo generar el cancionero: ' + err.message, 'error'); }
+      } else if (accion === 'json') {
+        CM.descargarJSON(e); CM.toast('Esquema descargado en JSON.', 'ok');
+      } else if (accion === 'imprimir') {
+        if (estado.paso !== 3) irAPaso(3);
+        setTimeout(function () { window.print(); }, 150);
+      }
+    }
+
+    function vistaPrevia() {
+      var e = estado.esquema;
+      try {
+        var html = CM.construirCancioneroHTML(e);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var win = window.open(url, '_blank');
+        if (!win) { CM.toast('El navegador bloqueó la ventana de vista previa. Usa «Descargar cancionero (HTML)».', 'info'); URL.revokeObjectURL(url); return; }
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      } catch (err) { CM.toast('No se pudo abrir la vista previa: ' + err.message, 'error'); }
+    }
+
+    /* ---------------------------------------------------------------------
+       Columna lateral
+       --------------------------------------------------------------------- */
+    function renderSide() {
+      var e = estado.esquema;
+      var nCantos = CM.contarCantos(e);
+      var t = e.fecha ? CM.tiempoLiturgico(e.fecha) : null;
+      var color = CM.colorInfo(e.color || (t && t.color) || 'blanco');
+      var guardado = estado.guardadoEn ? 'Guardado automático a las ' + new Date(estado.guardadoEn).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }) : 'Los cambios se guardan automáticamente en este navegador.';
+      var almacenamiento = CM.storageDisponible() ? '' : '<p class="small" style="color:var(--danger);margin:.4rem 0 0">Este navegador no permite almacenamiento local. Descarga el HTML o el JSON para no perder tu trabajo.</p>';
+
+      app.side.innerHTML =
+        '<div class="side-card">' +
+          '<h3>Tu esquema</h3>' +
+          '<p class="mb-1"><strong>' + CM.esc(e.titulo || 'Celebración sin título') + '</strong></p>' +
+          '<div class="chips mb-1">' + CM.insigniaEstado(e.estado || 'borrador', e.id && estado.modo === 'local') +
+            '<span class="badge badge--color">' + CM.esc(color.nombre) + '</span></div>' +
+          '<p class="small muted mb-0" style="margin-top:.5rem">' + CM.esc(e.fecha ? CM.fechaLarga(e.fecha) : 'Fecha por definir') + '<br>' + CM.plural(nCantos, 'canto asignado', 'cantos asignados') + '</p>' +
+          '<p class="small muted" style="margin:.5rem 0 0">' + CM.esc(guardado) + '</p>' + almacenamiento +
+        '</div>' +
+        '<div class="side-card">' +
+          '<h3>Acciones</h3>' +
+          '<div class="side-actions">' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-side="vista">' + CM.icono('ojo') + 'Vista previa del cancionero</button>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-side="guardar">' + CM.icono('guardar') + 'Guardar borrador</button>' +
+            '<button type="button" class="btn btn--gold btn--sm" data-side="html">' + CM.icono('descargar') + 'Descargar cancionero (HTML)</button>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-side="json">' + CM.icono('documento') + 'Descargar JSON</button>' +
+            '<button type="button" class="btn btn--quiet btn--sm" data-side="imprimir">' + CM.icono('imprimir') + 'Imprimir resumen</button>' +
+            '<hr>' +
+            '<button type="button" class="btn btn--quiet btn--sm" data-side="nuevo">' + CM.icono('mas') + 'Empezar un esquema nuevo</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="side-card">' +
+          '<h3>Consejos</h3>' +
+          '<ul>' +
+            '<li>' + CM.icono('info') + '<span>El título, la fecha y el tiempo litúrgico aparecen en la portada del cancionero.</span></li>' +
+            '<li>' + CM.icono('info') + '<span>Los tonos son orientativos para el coro; no se muestran a la asamblea en letra grande.</span></li>' +
+            '<li>' + CM.icono('info') + '<span>Si un momento no se canta, márcalo como «Se omite» para que quede constancia.</span></li>' +
+          '</ul>' +
+        '</div>';
+    }
+
+    /* ---------------------------------------------------------------------
+       Navegación entre pasos y render general
+       --------------------------------------------------------------------- */
+    function irAPaso(paso) {
+      estado.paso = Math.max(1, Math.min(3, paso));
+      app.validacion.innerHTML = '';
+      app.panel1.hidden = estado.paso !== 1;
+      app.panel2.hidden = estado.paso !== 2;
+      app.panel3.hidden = estado.paso !== 3;
+      if (estado.paso === 1) renderPaso1();
+      if (estado.paso === 2) renderPaso2();
+      if (estado.paso === 3) renderPaso3();
+      renderStepper();
+      renderSide();
+      // Botones de navegación inferior
+      if (estado.paso === 1) {
+        app.btnAnt.disabled = true;
+        app.btnSig.innerHTML = 'Siguiente: cantos ' + CM.icono('flecha_derecha');
+      } else if (estado.paso === 2) {
+        app.btnAnt.disabled = false;
+        app.btnAnt.innerHTML = CM.icono('flecha_izquierda') + ' Anterior: celebración';
+        app.btnSig.innerHTML = 'Siguiente: revisión ' + CM.icono('flecha_derecha');
+      } else {
+        app.btnAnt.disabled = false;
+        app.btnAnt.innerHTML = CM.icono('flecha_izquierda') + ' Volver a los cantos';
+        app.btnSig.innerHTML = '';
+        app.btnSig.hidden = true;
+      }
+      if (estado.paso !== 3) app.btnSig.hidden = false;
+      programarAutoguardado();
+      // Desplazar al inicio del contenido para que el cambio de paso sea claro
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function renderTodo(reRenderPaso) {
+      renderCabecera();
+      renderBanner();
+      renderStepper();
+      if (reRenderPaso !== false) {
+        app.panel1.hidden = estado.paso !== 1;
+        app.panel2.hidden = estado.paso !== 2;
+        app.panel3.hidden = estado.paso !== 3;
+        if (estado.paso === 1) renderPaso1();
+        if (estado.paso === 2) renderPaso2();
+        if (estado.paso === 3) renderPaso3();
+      }
+      renderSide();
+      // Botones inferiores según el paso
+      if (estado.paso === 1) {
+        app.btnAnt.disabled = true; app.btnSig.hidden = false;
+        app.btnSig.innerHTML = 'Siguiente: cantos ' + CM.icono('flecha_derecha');
+      } else if (estado.paso === 2) {
+        app.btnAnt.disabled = false; app.btnSig.hidden = false;
+        app.btnAnt.innerHTML = CM.icono('flecha_izquierda') + ' Anterior: celebración';
+        app.btnSig.innerHTML = 'Siguiente: revisión ' + CM.icono('flecha_derecha');
+      } else {
+        app.btnAnt.disabled = false; app.btnSig.hidden = true;
+        app.btnAnt.innerHTML = CM.icono('flecha_izquierda') + ' Volver a los cantos';
+      }
+    }
+
+    function empezarNuevo(preguntar) {
+      if (preguntar !== false && hayContenido()) {
+        if (!confirm('¿Empezar un esquema nuevo? Se descartará el borrador actual que no hayas guardado o publicado.')) return;
+      }
+      cerrarModal(true);
+      borrarAutoguardado();
+      try { window.history.replaceState(null, '', 'editor.html'); } catch (e) {}
+      estado.esquema = CM.nuevoEsquema();
+      estado.modo = 'nuevo';
+      estado.baseTitulo = '';
+      estado.paso = 1;
+      estado.sucio = false;
+      renderTodo(true);
+      irAPaso(1);
+      CM.toast('Listo: nuevo esquema en blanco.', 'info');
+    }
+
+    /* ---------------------------------------------------------------------
+       Eventos
+       --------------------------------------------------------------------- */
+    // Barra de pasos
+    app.stepper.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-paso]');
+      if (!b) return;
+      irAPaso(parseInt(b.getAttribute('data-paso'), 10));
+    });
+
+    // Navegación inferior
+    app.btnAnt.addEventListener('click', function () {
+      if (estado.paso === 3) { irAPaso(2); } else { irAPaso(estado.paso - 1); }
+    });
+    app.btnSig.addEventListener('click', function () {
+      if (estado.paso === 1) { leerCamposPaso1(); irAPaso(2); }
+      else if (estado.paso === 2) { irAPaso(3); }
+    });
+
+    // Banner contextual
+    app.aviso.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-banner]');
+      if (!b) return;
+      if (b.getAttribute('data-banner') === 'nuevo') empezarNuevo(true);
+      if (b.getAttribute('data-banner') === 'descartar') empezarNuevo(false);
+    });
+
+    // Paso 1: campos
+    app.panel1.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (!t || !t.id) return;
+      if (t.id === 'e-fecha') return; // se maneja en change
+      estado.sucio = true;
+      leerCamposPaso1();
+      actualizarHintTiempo();
+      renderSide();
+      programarAutoguardado();
+    });
+    app.panel1.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (!t) return;
+      if (t.id === 'e-fecha') { estado.sucio = true; onFechaCambiada(); return; }
+      if (t.id === 'e-hora') {
+        estado.sucio = true;
+        leerCamposPaso1();
+        renderSide(); programarAutoguardado();
+        return;
+      }
+      estado.sucio = true;
+      leerCamposPaso1();
+      actualizarHintTiempo();
+      renderSide();
+      programarAutoguardado();
+    });
+
+    // Paso 2: lista de momentos
+    app.panel2.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-m-action], [data-accion-momentos]');
+      if (!b) return;
+      var accionMomentos = b.getAttribute('data-accion-momentos');
+      if (accionMomentos === 'copiar') { abrirCopiar(); return; }
+      if (accionMomentos === 'limpiar') {
+        if (!CM.ordenMomentos(estado.esquema).some(function (m) { return (estado.esquema.momentos[m] || []).length; })) { CM.toast('No hay cantos que vaciar.', 'info'); return; }
+        if (!confirm('¿Vaciar todos los cantos del esquema? Esta acción no se puede deshacer.')) return;
+        estado.esquema.momentos = {};
+        trasCambioDeCantos();
+        return;
+      }
+      var m = b.getAttribute('data-m');
+      var i = b.getAttribute('data-i');
+      var accion = b.getAttribute('data-m-action');
+      if (accion === 'elegir') abrirSelector(m, null);
+      else if (accion === 'cambiar') abrirSelector(m, parseInt(i, 10));
+      else if (accion === 'quitar') quitarItem(m, parseInt(i, 10));
+      else if (accion === 'omitir') marcarOmite(m);
+    });
+    app.panel2.addEventListener('change', function (ev) {
+      var s = ev.target.closest('select[data-tono]');
+      if (!s) return;
+      var m = s.getAttribute('data-m'), i = parseInt(s.getAttribute('data-i'), 10);
+      var lista = itemsDe(m);
+      if (lista[i]) {
+        lista[i].tono = s.value;
+        estado.sucio = true;
+        renderAvisosCantos();
+        programarAutoguardado();
+      }
+    });
+
+    // Paso 3
+    app.panel3.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-paso3], [data-paso-ir]');
+      if (!b) return;
+      var ir = b.getAttribute('data-paso-ir');
+      if (ir) { irAPaso(parseInt(ir, 10)); return; }
+      accionPaso3(b.getAttribute('data-paso3'));
+    });
+
+    // Columna lateral
+    app.side.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-side]');
+      if (!b) return;
+      var accion = b.getAttribute('data-side');
+      if (accion === 'vista') vistaPrevia();
+      else if (accion === 'guardar') guardarLocal();
+      else if (accion === 'html') accionPaso3('html');
+      else if (accion === 'json') accionPaso3('json');
+      else if (accion === 'imprimir') accionPaso3('imprimir');
+      else if (accion === 'nuevo') empezarNuevo(true);
+    });
+
+    // Modal buscador: eventos
+    app.modalCanto.addEventListener('click', function (ev) {
+      var cerrar = ev.target.closest('[data-cerrar]');
+      if (cerrar) { cerrarModal(); return; }
+      var vista = ev.target.closest('[data-picker-vista]');
+      if (vista) { picker.vista = vista.getAttribute('data-picker-vista'); renderModalCanto(); return; }
+      var el = ev.target.closest('[data-elegir]');
+      if (el) { 
+        var cantoId = el.getAttribute('data-elegir');
+        // NUEVA FUNCIONALIDAD: Si el usuario está en el editor, permitimos ver la letra sin elegir el canto.
+        if (estado.modo !== 'nuevo' && estado.modo !== 'copia' && estado.modo !== 'recuperado') {
+            var c = CM.cantoPorId(cantoId);
+            if (c && c.letra) {
+                // Abrir un modal de lectura rápida
+                mostrarLecturaRapida(c);
+                return;
+            }
+        }
+        elegirDelCatalogo(cantoId); 
+        return; 
+      }
+    });
+    app.modalCanto.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'picker-q') pintarResultadosPicker();
+    });
+    app.modalCanto.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'picker-solo') pintarResultadosPicker();
+    });
+    app.modalCanto.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var form = ev.target;
+      if (form.id === 'form-propio') {
+        var titulo = $('#prop-titulo').value.trim();
+        var letra = $('#prop-letra').value.trim();
+        var tono = $('#picker-tono').value;
+        var momento = $('#prop-momento').value;
+        if (!titulo) { CM.toast('Escribe el título del canto.', 'error'); hacerFoco($('#prop-titulo')); return; }
+        if (!letra) { CM.toast('Escribe la letra del canto.', 'error'); hacerFoco($('#prop-letra')); return; }
+        if (!CM.storageDisponible()) { CM.toast('Este navegador no permite guardar cantos propios.', 'error'); return; }
+        // Evitar duplicados exactos de título entre los cantos propios
+        var existente = CM.cantosPropios().filter(function (c) { return CM.normalizarTexto(c.titulo) === CM.normalizarTexto(titulo); })[0];
+        var canto = existente || { titulo: titulo, seccion: 'Propios', momentos: [momento], letra: letra, tono: tono, autor: '', tema: '' };
+        if (existente) {
+          if (!confirm('Ya tienes un canto propio con ese título. ¿Actualizarlo con el tono y la letra que escribiste?')) return;
+          existente.letra = letra; existente.tono = tono;
+          if (existente.momentos.indexOf(momento) < 0) existente.momentos.push(momento);
+        }
+        var guardado = CM.guardarCantoPropio(canto);
+        CM.invalidarCatalogo();
+        picker.vista = 'buscar';
+        var ok = colocarItem({ cantoId: guardado.id, titulo: guardado.titulo, tono: guardado.tono || '' }, picker.indice !== null);
+        if (!ok) { renderPaso2(); renderSide(); programarAutoguardado(); }
+        return;
+      }
+      if (form.id === 'form-libre') {
+        var t2 = $('#libre-titulo').value.trim();
+        var tono2 = $('#libre-tono').value;
+        if (!t2) { CM.toast('Escribe el título del canto.', 'error'); hacerFoco($('#libre-titulo')); return; }
+        colocarItem({ cantoId: null, titulo: t2, tono: tono2, letra: '' }, picker.indice !== null);
+      }
+    });
+
+    // Modal copiar: eventos
+    app.modalCopiar.addEventListener('click', function (ev) {
+      var cerrar = ev.target.closest('[data-cerrar]');
+      if (cerrar) { cerrarModal(); return; }
+      var b = ev.target.closest('[data-copiar-id]');
+      if (!b) return;
+      var origen = CM.esquemaPorId(b.getAttribute('data-copiar-id'));
+      if (!origen) { CM.toast('No se encontró la celebración de origen.', 'error'); return; }
+      copiarDe(origen, b.getAttribute('data-copiar-modo'));
+    });
+
+    // Cierre de modales con Escape y foco atrapado básico
+    document.addEventListener('keydown', function (ev) {
+      if (!MODAL_ABIERTO) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); cerrarModal(); return; }
+      if (ev.key === 'Tab') {
+        var foc = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', MODAL_ABIERTO).filter(function (el) {
+          return !el.disabled && !el.hidden && el.offsetParent !== null;
+        });
+        if (!foc.length) return;
+        var primero = foc[0], ultimo = foc[foc.length - 1];
+        if (ev.shiftKey && document.activeElement === primero) { ev.preventDefault(); ultimo.focus(); }
+        else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primero.focus(); }
+      }
+    });
+
+    // Antes de salir, guardar el borrador de inmediato
+    window.addEventListener('beforeunload', function () {
+      if (estado.modo === 'nuevo' && !hayContenido()) return;
+      if (estado.guardadoEn) return; // ya está guardado
+      try {
+        if (estado.esquema) window.localStorage.setItem(CM.LS.borrador, JSON.stringify({ esquema: estado.esquema, paso: estado.paso, guardadoEn: new Date().toISOString() }));
+      } catch (e) {}
+    });
+
+    // Arranque
+    cargarInicial();
+    renderTodo(true);
+    if (estado.paso && estado.paso !== 1) irAPaso(estado.paso);
+
+  })();
+  </script>
+</body>
+</html>

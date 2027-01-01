@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Cancionero · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <style>
+    .cargando { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--ink-soft); }
+    .cargando .icon { width: 2.2rem; height: 2.2rem; color: var(--gold); margin-bottom: .6rem; }
+  </style>
+</head>
+<body data-page="cancionero">
+  <main id="contenido" class="page">
+    <div class="container container--narrow" id="cancionero-raiz">
+      <div class="cargando">
+        <span id="cargando-icono"></span>
+        <h1>Preparando el cancionero…</h1>
+        <p>En un instante se abrirá el visor a pantalla completa.</p>
+      </div>
+      <noscript>
+        <div class="noscript">
+          <strong>Este visor necesita JavaScript.</strong>
+          <p>Puedes abrir la versión estática del cancionero desde la carpeta <code>cancioneros/</code> o desde <a href="cancioneros.html">Cancioneros</a>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script src="js/plantilla-cancionero.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var raiz = document.getElementById('cancionero-raiz');
+    var icono = document.getElementById('cargando-icono');
+    if (icono) icono.innerHTML = CM.icono('libro', 'icon--lg');
+
+    function mostrarError(titulo, texto) {
+      CM.montarPagina('cancioneros');
+      raiz.innerHTML =
+        '<div class="empty-state" style="margin-top:2rem">' +
+          CM.icono('libro', 'icon--lg') +
+          '<h1 style="font-size:1.6rem">' + CM.esc(titulo) + '</h1>' +
+          '<p>' + texto + '</p>' +
+          '<div class="btn-row" style="justify-content:center;margin-top:1rem">' +
+            '<a class="btn" href="cancioneros.html">' + CM.icono('lista') + 'Ver todos los cancioneros</a>' +
+            '<a class="btn btn--ghost" href="editor.html">' + CM.icono('pluma') + 'Crear un esquema</a>' +
+          '</div>' +
+        '</div>';
+    }
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id');
+      var esquema = null;
+      if (id) {
+        esquema = CM.esquemaPorId(id);
+      } else {
+        var proxima = CM.proximaMisa();
+        if (proxima) esquema = proxima.esquema;
+      }
+      if (!esquema) {
+        mostrarError('No encontramos ese cancionero',
+          'El esquema solicitado no está integrado en el portal ni guardado en este navegador. Si lo creaste en otro dispositivo, impórtalo desde <a href="cancioneros.html">Cancioneros</a> o vuelve a abrir el enlace con el identificador correcto.');
+        return;
+      }
+      var html = CM.construirCancioneroHTML(esquema);
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (err) {
+      if (window.console && console.error) console.error(err);
+      mostrarError('No se pudo abrir el cancionero',
+        'Ocurrió un problema al preparar el visor: ' + CM.esc(err && err.message ? err.message : String(err)) + '. Intenta de nuevo o descarga el cancionero desde la ficha del esquema.');
+    }
+  })();
+  </script>
+</body>
+</html>

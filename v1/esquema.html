@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Ficha del esquema de cantos de una celebración del Coro Magníficat.">
+  <title>Ficha del esquema · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .86rem; color: var(--ink-soft); margin: 0 0 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+    .crumbs span[aria-hidden] { color: var(--ink-faint); }
+  </style>
+</head>
+<body data-page="esquema">
+  <main id="contenido" class="page">
+    <div class="container" id="ficha-app">
+      <div class="empty-state" style="margin-top:2rem">
+        <span id="ficha-cargando"></span>
+        <h1 style="font-size:1.5rem">Abriendo la ficha…</h1>
+      </div>
+      <noscript>
+        <div class="noscript">
+          <strong>Esta ficha necesita JavaScript.</strong>
+          <p>Puedes abrir el cancionero estático correspondiente desde la carpeta <code>cancioneros/</code> o consultar <a href="cancioneros.html">Cancioneros</a>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script src="js/plantilla-cancionero.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    CM.montarPagina('cancioneros');
+
+    var app = document.getElementById('ficha-app');
+    var cargando = document.getElementById('ficha-cargando');
+    if (cargando) cargando.innerHTML = CM.icono('documento', 'icon--lg');
+
+    function sinFicha(titulo, texto) {
+      app.innerHTML =
+        '<p class="crumbs"><a href="cancioneros.html">Cancioneros</a> <span aria-hidden="true">/</span> <span>Ficha no encontrada</span></p>' +
+        '<div class="empty-state">' + CM.icono('documento', 'icon--lg') +
+          '<h1 style="font-size:1.6rem">' + CM.esc(titulo) + '</h1>' +
+          '<p>' + texto + '</p>' +
+          '<div class="btn-row" style="justify-content:center;margin-top:1rem">' +
+            '<a class="btn" href="cancioneros.html">' + CM.icono('lista') + 'Ver todos los cancioneros</a>' +
+            '<a class="btn btn--ghost" href="editor.html">' + CM.icono('pluma') + 'Crear un esquema</a>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('id');
+    var e = id ? CM.esquemaPorId(id) : null;
+
+    if (!e) {
+      sinFicha('No encontramos ese esquema',
+        id
+          ? 'El esquema solicitado no está integrado en el portal ni guardado en este navegador. Si lo creaste en otro dispositivo, impórtalo desde <a href="cancioneros.html#importar">Cancioneros</a>.'
+          : 'No se indicó qué esquema quieres ver. Elige una celebración en la lista de cancioneros.');
+      return;
+    }
+
+    // Si se llegó por un alias (slug o prefijo), normalizamos la URL al id real.
+    try {
+      if (id !== e.id) window.history.replaceState(null, '', 'esquema.html?id=' + encodeURIComponent(e.id));
+    } catch (err) { /* file:// en algunos navegadores */ }
+
+    document.title = e.titulo + ' · Ficha del esquema · Coro Magníficat';
+
+    var t = CM.tiempoLiturgico(e.fecha);
+    var color = CM.colorInfo(e.color || t.color);
+    var catalogo = CM.catalogoTodos();
+    var total = CM.contarCantos(e);
+    var avisos = CM.avisosEsquema(e);
+    var idUrl = encodeURIComponent(e.id);
+    var esLocal = !!e.esLocal;
+    var cuaresma = CM.esCuaresma(e);
+
+    /* ---------------------------------------------------------------------
+       Cabecera de la ficha
+       --------------------------------------------------------------------- */
+    var cabecera =
+      '<p class="crumbs"><a href="cancioneros.html">Cancioneros</a> <span aria-hidden="true">/</span> <span>' + CM.esc(e.titulo) + '</span></p>' +
+      '<div class="sheet-head" data-color="' + CM.esc(color.id) + '">' +
+        '<div class="row row--between row--top">' +
+          '<div class="grow">' +
+            '<p class="kicker" style="margin-bottom:.3rem">' + CM.esc(e.tipo || 'Celebración') + (e.tiempo ? ' · ' + CM.esc(e.tiempo) : '') + '</p>' +
+            '<h1>' + CM.esc(e.titulo) + '</h1>' +
+            '<div class="sheet-head__meta">' +
+              '<span>' + CM.icono('calendario') + CM.esc(CM.fechaLarga(e.fecha)) + '</span>' +
+              '<span>' + CM.icono('reloj') + CM.esc(CM.hora12(e.hora)) + '</span>' +
+              (e.lugar ? '<span>' + CM.icono('lugar') + CM.esc(e.lugar) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="chips">' + CM.insigniaEstado(e.estado, esLocal) + '</div>' +
+        '</div>' +
+        '<div class="chips mt-2">' +
+          '<span class="badge badge--color">Color ' + CM.esc(color.nombre.toLowerCase()) + '</span>' +
+          '<span class="chip">' + CM.plural(total, 'canto') + '</span>' +
+          (CM.esCuaresma(e) ? '<span class="chip" style="background:var(--warn-soft);color:var(--warn)">Cuaresma</span>' : '') +
+          (esLocal ? '<span class="chip">Guardado en este navegador</span>' : '') +
+        '</div>' +
+        (e.notas ? '<p class="sheet-head__notas">' + CM.esc(e.notas) + '</p>' : '') +
+        (e.estado !== 'publicado' && !esLocal
+          ? '<p class="sheet-head__notas"><strong>Propuesta editable.</strong> Este esquema es un borrador sugerido: los cantos pueden cambiar antes de la celebración. Al editarlo se crea una copia en tu navegador y el original no se modifica.</p>'
+          : '') +
+      '</div>';
+
+    var avisosHTML = avisos.length
+      ? '<div class="stack mt-2">' + avisos.map(function (a) {
+          return '<div class="notice ' + (a.tipo === 'warn' ? 'notice--warn' : 'notice--info') + '">' +
+            CM.icono(a.tipo === 'warn' ? 'alerta' : 'info') + '<div>' + CM.esc(a.texto) + '</div></div>';
+        }).join('') + '</div>'
+      : '';
+
+    /* ---------------------------------------------------------------------
+       Cantos agrupados por momento
+       --------------------------------------------------------------------- */
+    var momentosHTML = '';
+    var nMom = 0;
+    CM.ordenMomentos(e).forEach(function (mid) {
+      var items = (e.momentos && e.momentos[mid]) || [];
+      if (!items.length) return;
+      nMom++;
+      var info = CM.momentoInfo(mid);
+      var filas = items.map(function (it, i) {
+        var r = CM.resolverCanto(it, catalogo);
+        var c = it.cantoId ? CM.cantoPorId(it.cantoId, catalogo) : null;
+        if (r.omitido) {
+          return '<div class="sheet-song">' +
+            '<span class="sheet-song__num" style="width:1.6rem;flex:none;color:var(--ink-faint);font-size:.82rem;padding-top:.3rem">—</span>' +
+            '<div class="sheet-song__main">' +
+              '<span class="sheet-song__title" style="font-style:italic;color:var(--ink-soft)">' + CM.esc(r.titulo) + '</span>' +
+              '<div class="sheet-song__meta"><span>Se omite en esta celebración</span>' + (r.nota ? '<span>· ' + CM.esc(r.nota) + '</span>' : '') + '</div>' +
+            '</div></div>';
+        }
+        var origen = c ? (c.seccion || 'Biblioteca') : 'Canto libre';
+        var botones = '';
+        if (c) {
+          botones += '<a class="btn btn--sm btn--ghost sheet-song__open" href="biblioteca.html?canto=' + encodeURIComponent(c.id) + '" title="Ver la letra en la Biblioteca" aria-label="Ver la letra de ' + CM.esc(r.titulo) + ' en la Biblioteca">' + CM.icono('documento') + '<span>Ver letra</span></a>';
+        }
+        return '<div class="sheet-song">' +
+          '<span class="sheet-song__num" style="width:1.6rem;flex:none;color:var(--ink-faint);font-size:.82rem;padding-top:.3rem;font-variant-numeric:tabular-nums">' + (i + 1) + '</span>' +
+          '<div class="sheet-song__main">' +
+            '<span class="sheet-song__title">' + CM.esc(r.titulo) + '</span>' +
+            '<div class="sheet-song__meta">' +
+              (r.tono ? '<span class="chip chip--tono">Tono ' + CM.esc(r.tono) + '</span>' : '') +
+              '<span class="chip">' + CM.esc(origen) + '</span>' +
+              (r.letra ? '' : '<span class="small" style="color:var(--warn)">Letra no disponible</span>') +
+            '</div>' +
+          '</div>' +
+          botones +
+        '</div>';
+      }).join('');
+      momentosHTML +=
+        '<section class="sheet-moment" aria-label="' + CM.esc(info.nombre) + '">' +
+          '<div class="sheet-moment__head"><span class="num">' + nMom + '</span><h3>' + CM.esc(info.nombre) + '</h3></div>' +
+          filas +
+        '</section>';
+    });
+
+    if (!momentosHTML) {
+      momentosHTML = '<div class="empty-state" style="border:0">' + CM.icono('musica', 'icon--lg') +
+        '<h3>Este esquema todavía no tiene cantos</h3><p>Puedes editarlo para añadir los cantos de cada momento de la celebración.</p>' +
+        '<a class="btn btn--sm btn--ghost" href="editor.html?' + (esLocal ? 'id=' : 'base=') + idUrl + '">' + CM.icono('pluma') + 'Editar cantos</a></div>';
+    }
+
+    var cancionesHTML =
+      '<div class="sheet-songs" aria-label="Cantos de la celebración">' + momentosHTML + '</div>';
+
+    /* ---------------------------------------------------------------------
+       Columna lateral
+       --------------------------------------------------------------------- */
+    var acciones =
+      '<a class="btn btn--gold" href="cancionero.html?id=' + idUrl + '">' + CM.icono('libro') + 'Abrir cancionero</a>' +
+      '<button type="button" class="btn" data-accion="html">' + CM.icono('descargar') + 'Descargar cancionero (HTML)</button>' +
+      '<button type="button" class="btn btn--ghost" data-accion="json">' + CM.icono('documento') + 'Descargar esquema (JSON)</button>' +
+      '<a class="btn btn--ghost" href="editor.html?' + (esLocal ? 'id=' : 'base=') + idUrl + '">' + CM.icono('pluma') + (esLocal ? 'Editar este esquema' : 'Editar una copia') + '</a>' +
+      '<button type="button" class="btn btn--quiet" data-accion="copiar">' + CM.icono('enlace') + 'Copiar enlace de esta ficha</button>' +
+      '<button type="button" class="btn btn--quiet" data-accion="imprimir">' + CM.icono('imprimir') + 'Imprimir ficha</button>' +
+      (esLocal
+        ? '<hr><button type="button" class="btn btn--danger" data-accion="eliminar">' + CM.icono('basura') + 'Eliminar de este navegador</button>'
+        : '');
+
+    var infoBloque =
+      '<div class="side-card">' +
+        '<h3>Cómo se generó</h3>' +
+        '<ul>' +
+          '<li>' + CM.icono('info') + '<span>' + (esLocal
+            ? 'Esquema guardado en este navegador (almacenamiento local). Solo es visible en este dispositivo.'
+            : (e.origen === 'propuesta'
+              ? 'Borrador propuesto por el portal a partir de una celebración cercana. Se puede editar para crear una copia propia.'
+              : 'Esquema normalizado a partir de los cancioneros del archivo del coro.')) + '</span></li>' +
+          (e.archivoOriginal
+            ? '<li>' + CM.icono('archivo') + '<span>Documento original: <a href="archivo/' + encodeURI(e.archivoOriginal) + '" target="_blank" rel="noopener">ver en el archivo</a></span></li>'
+            : '') +
+          (!esLocal
+            ? '<li>' + CM.icono('libro') + '<span>Versión estática: <a href="cancioneros/' + encodeURIComponent(e.slug || e.id) + '.html" target="_blank" rel="noopener">abrir cancionero generado</a></span></li>'
+            : '') +
+        '</ul>' +
+      '</div>' +
+      '<div class="side-card">' +
+        '<h3>Datos del esquema</h3>' +
+        '<ul>' +
+          '<li>' + CM.icono('calendario') + '<span>Fecha: ' + CM.esc(CM.fechaLarga(e.fecha)) + '</span></li>' +
+          '<li>' + CM.icono('reloj') + '<span>Hora: ' + CM.esc(CM.hora12(e.hora)) + '</span></li>' +
+          (e.tiempo ? '<li>' + CM.icono('info') + '<span>Tiempo: ' + CM.esc(e.tiempo) + '</span></li>' : '') +
+          (e.lugar ? '<li>' + CM.icono('lugar') + '<span>Lugar: ' + CM.esc(e.lugar) + '</span></li>' : '') +
+          '<li>' + CM.icono('documento') + '<span>Identificador: <code>' + CM.esc(e.id) + '</code></span></li>' +
+        '</ul>' +
+      '</div>';
+
+    if (e.notas || cuaresma) {
+      // Las notas ya se muestran en la cabecera; aquí solo dejamos la referencia impresa.
+    }
+
+    app.innerHTML =
+      cabecera +
+      avisosHTML +
+      '<div class="sheet mt-3">' +
+        '<div>' +
+          '<div class="row row--between mb-1">' +
+            '<h2 style="margin:0;font-size:1.35rem">Esquema de cantos</h2>' +
+            '<span class="small muted">' + CM.plural(total, 'canto') + ' en ' + CM.plural(nMom, 'momento') + '</span>' +
+          '</div>' +
+          cancionesHTML +
+          '<div class="notice notice--info mt-3 no-print">' + CM.icono('info') +
+            '<div><span class="notice__title">Sobre los tonos</span>Los tonos son orientativos para el coro. En el cancionero se muestran junto al título, como referencia para el ensayo.</div>' +
+          '</div>' +
+        '</div>' +
+        '<aside class="sheet__side no-print" aria-label="Acciones del esquema">' +
+          '<div class="side-card"><h3>Acciones</h3><div class="side-actions">' + acciones + '</div></div>' +
+          infoBloque +
+        '</aside>' +
+      '</div>';
+
+    /* ---------------------------------------------------------------------
+       Eventos
+       --------------------------------------------------------------------- */
+    app.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-accion]');
+      if (!b) return;
+      var accion = b.getAttribute('data-accion');
+      if (accion === 'html') {
+        try { CM.descargarCancionero(e); CM.toast('Cancionero descargado: ' + CM.nombreArchivoCancionero(e), 'ok'); }
+        catch (err) { CM.toast('No se pudo generar el cancionero: ' + err.message, 'error'); }
+      } else if (accion === 'json') {
+        CM.descargarJSON(e);
+        CM.toast('Esquema descargado en JSON.', 'ok');
+      } else if (accion === 'copiar') {
+        var url = window.location.href;
+        CM.copiarTexto(url).then(function (ok) {
+          CM.toast(ok ? 'Enlace copiado al portapapeles.' : 'No se pudo copiar automáticamente. Copia la dirección de la barra del navegador.', ok ? 'ok' : 'info');
+        });
+      } else if (accion === 'imprimir') {
+        window.print();
+      } else if (accion === 'eliminar') {
+        if (!confirm('¿Eliminar «' + e.titulo + '» de este navegador? Esta acción no se puede deshacer.')) return;
+        CM.eliminarEsquemaLocal(e.id);
+        CM.toast('Esquema eliminado de este navegador.', 'ok');
+        window.location.href = 'cancioneros.html';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

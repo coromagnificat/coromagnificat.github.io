@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Portal del Coro Magníficat: cancionero de la próxima misa, biblioteca de cantos y editor de esquemas para la Parroquia Nuestra Señora de Guadalupe, Campo Claro.">
+  <title>Inicio · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="inicio">
+  <main id="contenido" class="page">
+    <div class="container" id="inicio-app">
+      <noscript>
+        <div class="noscript">
+          <strong>Este portal necesita JavaScript.</strong>
+          <p>El cancionero de la próxima misa, la biblioteca y el editor se construyen en tu navegador con los datos incluidos en el sitio. Activa JavaScript y vuelve a cargar la página. También puedes abrir los cancioneros estáticos de la carpeta <code>cancioneros/</code> o el archivo del portal anterior en <code>archivo/</code>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    CM.montarPagina('inicio');
+    var app = document.getElementById('inicio-app');
+    var proxima = CM.proximaMisa();
+    var catalogo = CM.catalogoTodos();
+    var esquemas = CM.esquemasTodos();
+    var publicados = esquemas.filter(function (e) { return e.estado === 'publicado'; });
+    var totalPropios = CM.cantosPropios().length;
+
+    function bloqueProxima() {
+      if (!proxima) {
+        return '<div class="empty-state">' + CM.icono('calendario', 'icon--lg') +
+          '<h3>Todavía no hay celebraciones registradas</h3><p>Crea el primer esquema y genera su cancionero.</p>' +
+          '<a class="btn" href="editor.html">' + CM.icono('pluma') + 'Crear esquema</a></div>';
+      }
+      var e = proxima.esquema;
+      var t = CM.tiempoLiturgico(e.fecha);
+      var color = CM.colorInfo(e.color || t.color);
+      var esBorrador = e.estado !== 'publicado';
+      var kicker = proxima.pasada ? 'Última celebración registrada' : (esBorrador ? 'Próxima misa · propuesta' : 'Próxima misa');
+      var total = CM.contarCantos(e);
+      var id = encodeURIComponent(e.id);
+      return (
+        '<section class="next-mass" data-color="' + CM.esc(color.id) + '" aria-labelledby="prox-titulo">' +
+          '<div class="next-mass__head">' +
+            '<p class="kicker">' + kicker + '</p>' +
+            '<div class="row">' + CM.insigniaEstado(e.estado, e.esLocal) + '<span class="badge badge--color">' + CM.esc(color.nombre) + '</span></div>' +
+          '</div>' +
+          '<div class="next-mass__body">' +
+            '<div class="next-mass__date">' +
+              '<span class="next-mass__day">' + CM.diaNumero(e.fecha) + '</span>' +
+              '<span class="next-mass__month">' + CM.esc(CM.mesAnio(e.fecha)) + '</span>' +
+              '<span class="next-mass__dow">' + CM.esc(CM.diaSemana(e.fecha)) + '</span>' +
+            '</div>' +
+            '<h2 id="prox-titulo">' + CM.esc(e.titulo) + '</h2>' +
+            '<div class="next-mass__meta">' +
+              '<span>' + CM.icono('reloj') + CM.esc(CM.hora12(e.hora)) + '</span>' +
+              '<span>' + CM.icono('lugar') + CM.esc(e.lugar || 'Parroquia Nuestra Señora de Guadalupe') + '</span>' +
+            '</div>' +
+            (esBorrador
+              ? '<p class="next-mass__nota"><strong>Propuesta editable.</strong> ' + CM.esc(e.notas || 'Este esquema es un borrador sugerido; todavía no ha sido publicado.') + '</p>'
+              : (e.notas ? '<p class="next-mass__nota">' + CM.esc(e.notas) + '</p>' : '')) +
+            '<div class="btn-row">' +
+              '<a class="btn btn--gold btn--lg" href="cancionero.html?id=' + id + '">' + CM.icono('libro') + (esBorrador ? 'Abrir cancionero de la propuesta' : 'Abrir cancionero') + '</a>' +
+              '<a class="btn btn--ghost" href="esquema.html?id=' + id + '">' + CM.icono('documento') + 'Ver ficha</a>' +
+              '<a class="btn btn--quiet" href="editor.html?base=' + id + '">' + CM.icono('pluma') + 'Editar propuesta</a>' +
+            '</div>' +
+          '</div>' +
+          (total
+            ? '<details class="next-mass__songs" open>' +
+                '<summary><span>' + CM.icono('musica') + ' Los ' + total + ' cantos de la celebración</span>' + CM.icono('chevron_derecha') + '</summary>' +
+                '<div class="song-summary">' + CM.filaResumenCantos(e, catalogo) + '</div>' +
+              '</details>'
+            : '') +
+        '</section>'
+      );
+    }
+
+    function bloqueUltimos() {
+      var lista = publicados.slice(0, 3);
+      if (!lista.length) return '';
+      return (
+        '<div class="section-head">' +
+          '<div><p class="kicker">Historial</p><h2>Últimas celebraciones</h2><p>Esquemas ya publicados, con su cancionero y su ficha.</p></div>' +
+          '<a class="link-more" href="cancioneros.html">Ver todos los cancioneros ' + CM.icono('flecha_derecha') + '</a>' +
+        '</div>' +
+        '<div class="card-grid">' + lista.map(function (e) { return CM.tarjetaEsquema(e); }).join('') + '</div>'
+      );
+    }
+
+    app.innerHTML =
+      '<section class="hero-home">' +
+        '<div>' +
+          '<p class="eyebrow-line">Coro Magníficat · Campo Claro, Mérida</p>' +
+          '<h1>El canto de la próxima misa, siempre a mano.</h1>' +
+          '<p class="lead">Reúne aquí el cancionero de cada celebración, con todas las letras y en un formato pensado para leerlo desde el teléfono. Consulta, prepara y comparte el esquema en tres pasos.</p>' +
+          '<div class="btn-row hero-actions">' +
+            '<a class="btn btn--lg" href="' + (proxima ? 'cancionero.html?id=' + encodeURIComponent(proxima.esquema.id) : 'cancioneros.html') + '">' + CM.icono('libro') + 'Ver la próxima misa</a>' +
+            '<a class="btn btn--ghost btn--lg" href="editor.html">' + CM.icono('pluma') + 'Crear un esquema nuevo</a>' +
+          '</div>' +
+          '<p class="hero-quote">«Proclama mi alma la grandeza del Señor, se alegra mi espíritu en Dios, mi Salvador.»<cite>Lucas 1, 46-47</cite></p>' +
+          '<p class="small muted mt-2">' + CM.plural(catalogo.length, 'canto', 'cantos') + ' con letra · ' + CM.plural(esquemas.length, 'esquema', 'esquemas') + ' · ' + CM.plural(totalPropios, 'canto propio', 'cantos propios') + ' en este navegador</p>' +
+        '</div>' +
+        '<div>' + bloqueProxima() + '</div>' +
+      '</section>' +
+
+      '<div class="section-head">' +
+        '<div><p class="kicker">En tres pasos</p><h2>Preparar el cancionero de una misa</h2><p>No hace falta instalar nada ni crear una cuenta.</p></div>' +
+        '<a class="link-more" href="guia.html">Leer la guía completa ' + CM.icono('flecha_derecha') + '</a>' +
+      '</div>' +
+      '<div class="steps-home">' +
+        '<article class="card step-home">' +
+          '<h3>Elige la celebración</h3>' +
+          '<p class="muted">Indica la fecha, la hora y el tiempo litúrgico. El portal sugiere el color y avisa si la misa cae en Cuaresma.</p>' +
+          '<a class="btn btn--sm btn--ghost" href="editor.html">Empezar un esquema</a>' +
+        '</article>' +
+        '<article class="card step-home">' +
+          '<h3>Arma el esquema de cantos</h3>' +
+          '<p class="muted">Busca en la biblioteca, revisa sugerencias por momento, ajusta el tono o copia los cantos de otra celebración parecida.</p>' +
+          '<a class="btn btn--sm btn--ghost" href="biblioteca.html">Explorar la biblioteca</a>' +
+        '</article>' +
+        '<article class="card step-home">' +
+          '<h3>Genera y comparte</h3>' +
+          '<p class="muted">Revisa el resultado y descarga el cancionero en un solo archivo HTML, listo para abrir sin conexión y compartir.</p>' +
+          '<a class="btn btn--sm btn--ghost" href="guia.html#publicar">Cómo publicarlo</a>' +
+        '</article>' +
+      '</div>' +
+
+      '<div class="section-head">' +
+        '<div><p class="kicker">Explora</p><h2>Todo el cancionero del coro</h2></div>' +
+      '</div>' +
+      '<div class="card-grid card-grid--4">' +
+        '<a class="card card-link" href="biblioteca.html">' + CM.icono('buscar') +
+          '<h3>Biblioteca de cantos</h3><p>Todos los cantos con letra completa, buscables por título, momento o texto.</p>' +
+          '<span class="more">Buscar cantos ' + CM.icono('flecha_derecha') + '</span></a>' +
+        '<a class="card card-link" href="cancioneros.html">' + CM.icono('libro') +
+          '<h3>Cancioneros</h3><p>La próxima misa, tus esquemas guardados en este navegador y el historial.</p>' +
+          '<span class="more">Ver cancioneros ' + CM.icono('flecha_derecha') + '</span></a>' +
+        '<a class="card card-link" href="guia.html">' + CM.icono('documento') +
+          '<h3>Guía y normas</h3><p>Cómo usar el editor, normas litúrgicas básicas y cómo publicar un cancionero.</p>' +
+          '<span class="more">Abrir la guía ' + CM.icono('flecha_derecha') + '</span></a>' +
+        '<a class="card card-link" href="archivo/index.html">' + CM.icono('archivo') +
+          '<h3>Archivo anterior</h3><p>Los cancioneros y herramientas originales, conservados tal como estaban.</p>' +
+          '<span class="more">Ir al archivo ' + CM.icono('flecha_derecha') + '</span></a>' +
+      '</div>' +
+
+      '<div class="mt-4">' +
+        '<div class="notice notice--info">' + CM.icono('info') +
+          '<div><span class="notice__title">Recordatorio para Cuaresma</span>' +
+          'En Cuaresma se omite el Himno de Gloria y no se canta «Aleluya»: la aclamación antes del Evangelio se hace sin esa palabra. El editor y el cancionero lo advierten automáticamente. <a href="guia.html#cuaresma">Ver normas litúrgicas</a>.</div>' +
+        '</div>' +
+      '</div>' +
+
+      bloqueUltimos();
+
+    document.title = 'Inicio · Coro Magníficat';
+  })();
+  </script>
+</body>
+</html>

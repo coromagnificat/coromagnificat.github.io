@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Guía de uso del portal del Coro Magníficat: cómo preparar el cancionero de una misa, normas litúrgicas básicas y cómo publicar un esquema.">
+  <title>Guía de uso y normas · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <style>
+    .code-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: .84rem; line-height: 1.6; background: var(--navy-2); color: #e8edf4;
+      padding: 1rem 1.1rem; border-radius: var(--radius-sm); overflow-x: auto; margin: .7rem 0 1rem;
+      white-space: pre; tab-size: 2;
+    }
+    .code-block .c { color: #9fb3c8; }
+    .paso-guia { display: grid; grid-template-columns: auto 1fr; gap: .9rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    .paso-guia:last-child { border-bottom: 0; }
+    .paso-guia__num {
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--navy); color: #fff; font-family: var(--serif); font-size: 1.08rem; font-weight: 600; flex: none;
+    }
+    .paso-guia h3 { margin: .15rem 0 .25rem; font-size: 1.1rem; }
+    .paso-guia p:last-child { margin-bottom: 0; }
+    .callout-cuaresma { background: var(--warn-soft); border: 1px solid #ecd5a8; border-left: 4px solid #c38a2a; border-radius: var(--radius-sm); padding: 1rem 1.15rem; margin: 1rem 0; }
+    .callout-cuaresma h3 { margin: 0 0 .35rem; color: var(--warn); font-size: 1.08rem; }
+    .callout-cuaresma ul { margin-bottom: 0; }
+    .guia-cta { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 0; }
+    .doc-list a { font-weight: 600; }
+    .doc-list span { display: block; color: var(--ink-soft); font-size: .92rem; margin-top: .1rem; }
+    .version-dato { font-size: .82rem; color: var(--ink-faint); }
+    h2[id], h3[id] { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  </style>
+</head>
+<body data-page="guia">
+  <main id="contenido" class="page">
+    <div class="container">
+      <div class="page-head">
+        <p class="kicker">Guía de uso</p>
+        <h1>Preparar, consultar y publicar el cancionero</h1>
+        <p class="lead">Todo lo necesario para que cualquier integrante del coro encuentre el cancionero de la próxima misa, arme un esquema nuevo y lo comparta, con las normas litúrgicas básicas siempre presentes.</p>
+      </div>
+
+      <div class="guia-layout">
+        <nav class="guia-toc" aria-label="Contenido de la guía">
+          <h3>Contenido</h3>
+          <ol>
+            <li><a href="#empezar">Para empezar</a></li>
+            <li><a href="#pasos">Crear un esquema en tres pasos</a></li>
+            <li><a href="#normas">Normas litúrgicas básicas</a></li>
+            <li><a href="#cuaresma">Cuaresma</a></li>
+            <li><a href="#momentos">Momentos y cantos</a></li>
+            <li><a href="#publicar">Publicar un cancionero</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+            <li><a href="#nosotros">Quiénes somos</a></li>
+            <li><a href="#documentos">Documentos de la Iglesia</a></li>
+            <li><a href="#archivo">Archivo anterior</a></li>
+          </ol>
+        </nav>
+
+        <div class="prose">
+          <!-- ============================================================ -->
+          <section id="empezar" aria-labelledby="t-empezar">
+            <h2 id="t-empezar" style="margin-top:0">Para empezar</h2>
+            <p>El portal reúne en un solo lugar el cancionero de cada celebración del coro. No necesita instalar nada, ni crear una cuenta, ni tener conexión a internet: funciona abriendo los archivos del sitio en cualquier navegador moderno, también desde el teléfono.</p>
+            <p><strong>Si buscas el cancionero de la próxima misa</strong>, abre la <a href="index.html">página de inicio</a>: allí aparece destacada, con la fecha, la hora, el color litúrgico y la lista de cantos. También puedes entrar por <a href="cancioneros.html">Cancioneros</a>, donde están la próxima celebración, tus esquemas guardados y el historial completo.</p>
+            <p><strong>Si vas a preparar una celebración</strong>, entra en <a href="editor.html">Crear esquema</a>. <strong>Si solo quieres consultar letras</strong>, usa la <a href="biblioteca.html">Biblioteca de cantos</a>. Y si necesitas conocer la historia del portal y sus contenidos anteriores, visita el <a href="archivo/index.html">archivo del portal anterior</a>.</p>
+            <div class="notice notice--info mt-2">
+              <span id="g-info-icono" aria-hidden="true"></span>
+              <div><span class="notice__title">Tres ideas que conviene recordar</span>
+                <ul style="margin:.25rem 0 0;padding-left:1.1rem">
+                  <li>El cancionero se lee como una presentación: portada, índice y una pantalla por canto, con letra grande y desplazable.</li>
+                  <li>Lo que guardas o publicas desde el editor queda <strong>solo en tu navegador</strong>; para compartirlo, descarga el HTML o envía el JSON.</li>
+                  <li>Los esquemas del historial se consultan tal como quedaron; si los editas, se crea una copia tuya sin modificar el original.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="pasos" aria-labelledby="t-pasos">
+            <h2 id="t-pasos">Crear un esquema en tres pasos</h2>
+            <p>El editor está pensado para armar el esquema completo en pocos minutos, sin conocimientos técnicos. Puedes moverte entre los pasos con la barra superior o con los botones «Anterior» y «Siguiente».</p>
+
+            <h3>Paso 1 · Datos de la celebración</h3>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">1</span>
+              <div>
+                <h3>Elige la celebración</h3>
+                <p>Escribe el título, el tipo de celebración y la fecha. El portal calcula el tiempo litúrgico y propone el color correspondiente (por ejemplo, morado en Adviento y Cuaresma, verde en el Tiempo Ordinario, blanco en Navidad y Pascua). Puedes ajustar el tiempo, el color, la hora y el lugar si la celebración lo requiere.</p>
+                <p>Si la fecha cae en Cuaresma, verás un aviso inmediato. En las indicaciones para el coro puedes anotar lo que los músicos deben saber: cambios de lugar, instrumentos, quién inicia un canto, etc.</p>
+              </div>
+            </div>
+
+            <h3>Paso 2 · Cantos</h3>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">2</span>
+              <div>
+                <h3>Arma el esquema</h3>
+                <p>Cada momento de la Misa tiene su tarjeta. Pulsa <strong>«Elegir canto»</strong> para abrir el buscador: por defecto muestra los cantos sugeridos para ese momento, pero puedes buscar entre todos los títulos, autores o temas de la biblioteca. Al elegir un canto se añade con su tono; el tono se puede cambiar en cualquier momento desde la lista.</p>
+                <p>Las acciones disponibles en cada momento son:</p>
+                <ul>
+                  <li><strong>Añadir otro canto</strong> en los momentos que admiten varios (entrada, aclamación, ofertorio, comunión y otros cantos).</li>
+                  <li><strong>Marcar «Se omite»</strong> cuando el momento no se canta; quedará constancia en el cancionero. En Cuaresma se ofrece esta opción para el Gloria.</li>
+                  <li><strong>Añadir canto libre</strong>, solo con título y tono, para cantos nuevos de los que aún no tienes letra.</li>
+                  <li><strong>Añadir canto propio</strong>, con letra completa; se guarda en tu navegador y queda disponible en la Biblioteca para próximas celebraciones.</li>
+                  <li><strong>Copiar de otra celebración</strong>: añade los cantos de otro esquema a los actuales o los reemplaza. Es útil para repetir el repertorio de una misa parecida.</li>
+                </ul>
+                <p>El editor guarda el trabajo automáticamente en tu navegador mientras escribes. Si cierras la pestaña y vuelves a entrar en <em>Crear esquema</em>, retomará el borrador donde lo dejaste; si prefieres empezar de cero, pulsa «Empezar uno nuevo».</p>
+              </div>
+            </div>
+
+            <h3>Paso 3 · Revisión y publicación</h3>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">3</span>
+              <div>
+                <h3>Revisa, genera y comparte</h3>
+                <p>La revisión muestra la portada tal como se verá, los avisos litúrgicos y la lista completa de cantos, señalando los que no tienen letra. Desde la columna derecha puedes abrir una <strong>vista previa</strong> del cancionero y:</p>
+                <ul>
+                  <li><strong>Guardar borrador</strong> o <strong>publicar en este navegador</strong>: el esquema pasa a «Mis esquemas locales» y su cancionero se puede abrir al instante.</li>
+                  <li><strong>Descargar cancionero (HTML)</strong>: un solo archivo con estilos, visor y todas las letras incrustadas. Se abre sin conexión, se comparte por mensajería o correo y se guarda en el teléfono como cualquier documento.</li>
+                  <li><strong>Descargar JSON</strong>: el esquema en datos, listo para respaldarlo, importarlo en otro dispositivo o entregarlo al administrador del portal para publicarlo de forma permanente.</li>
+                  <li><strong>Imprimir</strong>: una versión sobria del esquema para el atril o la carpeta del coro.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="guia-cta">
+              <a class="btn btn--gold" href="editor.html?nuevo=1" id="g-cta-editor"></a>
+              <a class="btn btn--ghost" href="biblioteca.html" id="g-cta-biblio"></a>
+            </div>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="normas" aria-labelledby="t-normas">
+            <h2 id="t-normas">Normas litúrgicas básicas</h2>
+            <p>El portal ayuda a preparar el repertorio, pero la decisión última corresponde al sacerdote que preside y al responsable de la música de la parroquia. Estas orientaciones recogen lo esencial para que el esquema y el cancionero sean respetuosos de la liturgia:</p>
+            <ul>
+              <li><strong>El canto sirve a la celebración.</strong> Su fin es facilitar la participación de toda la asamblea, no lucir al coro. Se eligen cantos conocidos, con textos aprobados y adecuados al momento y al tiempo litúrgico.</li>
+              <li><strong>Cada canto en su momento.</strong> El esquema sigue el orden de la Misa: no se canta lo que corresponde a otro rito ni se alarga un momento con cantos que no le pertenecen.</li>
+              <li><strong>Sobriedad y unidad.</strong> Conviene un repertorio equilibrado, sin acumular cantos en un mismo momento; es mejor cantar bien lo necesario que llenar cada silencio.</li>
+              <li><strong>El tiempo litúrgico manda.</strong> Adviento y Cuaresma tienen un tono propio; la Pascua y la Navidad, otro. El color litúrgico del esquema ayuda a que todos en el coro capten de inmediato el carácter de la celebración.</li>
+              <li><strong>Los tonos son una ayuda para el coro.</strong> Se eligen según la comodidad de las voces y la asamblea; en el cancionero aparecen junto al título como referencia, no como parte de la letra que canta el pueblo.</li>
+            </ul>
+
+            <h3>Colores litúrgicos</h3>
+            <p>El color se propone automáticamente al elegir la fecha y se puede cambiar en el paso 1. En el portal, el blanco se representa con oro sobre marfil.</p>
+            <div class="tabla-wrap">
+              <table class="tabla">
+                <thead><tr><th>Color</th><th>Cuándo se usa</th></tr></thead>
+                <tbody id="tabla-colores"></tbody>
+              </table>
+            </div>
+
+            <h3 id="cuaresma">Cuaresma: sin Gloria y sin Aleluya</h3>
+            <div class="callout-cuaresma">
+              <h3>Norma que el portal vigila por ti</h3>
+              <ul>
+                <li><strong>El Himno de Gloria se omite</strong> en todas las misas de Cuaresma. Si el esquema tiene un Gloria cantado, el editor y el cancionero lo advierten; lo correcto es marcarlo como «Se omite».</li>
+                <li><strong>No se canta «Aleluya»</strong> antes del Evangelio. La aclamación se hace con el versículo correspondiente, sin la palabra «Aleluya». Por eso, en Cuaresma no se elige un canto titulado «Aleluya» para la aclamación.</li>
+                <li>La aclamación no se sustituye por otro canto ni por aplausos: se canta el versículo que la liturgia propone para ese día.</li>
+              </ul>
+            </div>
+            <p>Cómo funciona en el portal:</p>
+            <ul>
+              <li>Al elegir una fecha de Cuaresma, el paso 1 muestra un aviso y el paso 2 resalta el momento del Gloria con la indicación de omitirlo.</li>
+              <li>Si intentas añadir un Gloria en Cuaresma, el editor pide confirmación. Si añades una aclamación con «Aleluya», aparece una advertencia.</li>
+              <li>La portada del cancionero incluye el aviso cuaresmal, de modo que quien lo consulte sepa que el Gloria se omite y que no se canta Aleluya.</li>
+            </ul>
+
+            <h3>Calendario y celebraciones propias</h3>
+            <p>El cálculo del tiempo litúrgico es una orientación fiel al calendario romano: Adviento, Navidad (hasta el Bautismo del Señor), Cuaresma desde el Miércoles de Ceniza hasta el Sábado Santo —con Domingo de Ramos y Viernes Santo en rojo—, Pascua hasta Pentecostés y Tiempo Ordinario en verde. También contempla solemnidades como Todos los Santos, los Fieles Difuntos, la Inmaculada Concepción, Nuestra Señora de Guadalupe y Santa María Madre de Dios.</p>
+            <p>Las celebraciones propias de la parroquia o de la Arquidiócesis de Mérida pueden tener particularidades; por eso el tiempo y el color siempre se pueden corregir a mano. Para 2027, la próxima misa dominical es el <strong>domingo 3 de enero, Epifanía del Señor</strong>, celebrada en Venezuela en domingo; el portal ofrece un borrador editable basado en la Fiesta de la Sagrada Familia del 27 de diciembre de 2026.</p>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="momentos" aria-labelledby="t-momentos">
+            <h2 id="t-momentos">Momentos y cantos</h2>
+            <p>El esquema usa siempre los mismos momentos, en el orden de la Misa. Los que no tienen canto se omiten en el cancionero; los marcados como «Se omite» aparecen con una nota discreta.</p>
+            <div class="tabla-wrap">
+              <table class="tabla">
+                <thead><tr><th>Momento</th><th>Qué acompaña</th><th>Varios cantos</th></tr></thead>
+                <tbody id="tabla-momentos"></tbody>
+              </table>
+            </div>
+            <p class="version-dato" id="g-version-dato"></p>
+
+            <h3>El cancionero generado</h3>
+            <p>Cada cancionero se construye con la misma plantilla y se puede leer de dos formas: la página dinámica <code>cancionero.html?id=…</code> y los archivos autónomos de la carpeta <code>cancioneros/</code>. El visor tiene portada, índice por momentos y una pantalla por canto con la letra completa y desplazable. Se maneja con botones, con las flechas del teclado, con gestos laterales en pantallas táctiles o con los atajos <code>←</code>, <code>→</code>, <code>I</code> (índice), <code>+</code>/<code>−</code> (tamaño de letra), <code>F</code> (pantalla completa).</p>
+            <p>El botón <strong>A− / A+</strong> ajusta el tamaño de la letra y recuerda la preferencia en el navegador. El índice permite saltar a cualquier canto. Si un canto no tiene letra incorporada, la pantalla lo indica con claridad en lugar de inventarla; si el momento está marcado como omitido, muestra «Se omite en esta celebración».</p>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="publicar" aria-labelledby="t-publicar">
+            <h2 id="t-publicar">Publicar un cancionero</h2>
+            <p>Hay tres niveles de publicación. Los dos primeros los puede usar cualquier integrante del coro; el tercero requiere acceso a los archivos del portal y lo realiza el administrador.</p>
+
+            <table class="tabla">
+              <thead><tr><th>Nivel</th><th>Alcance</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td><strong>En mi navegador</strong></td><td>Solo este dispositivo y este navegador.</td><td>Editor, paso 3 → «Publicar en este navegador».</td></tr>
+                <tr><td><strong>Compartir el HTML</strong></td><td>Cualquier persona, sin conexión.</td><td>Editor, paso 3 → «Descargar cancionero (HTML)» y enviar el archivo.</td></tr>
+                <tr><td><strong>Publicar en el portal</strong></td><td>Todos los integrantes, desde cualquier dispositivo.</td><td>Entregar el JSON al administrador, integrarlo en los datos y ejecutar <code>node scripts/generar.mjs</code>.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Publicación permanente: paso a paso</h3>
+            <p>El portal es un sitio estático: no tiene base de datos ni servidor. Los esquemas «integrados» viven en el archivo <code>datos/esquemas.js</code> y los cancioneros estáticos se regeneran con un script.</p>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">1</span>
+              <div>
+                <h3>Consigue el JSON del esquema</h3>
+                <p>Quien preparó la celebración lo descarga desde el editor (paso 3) o desde la ficha del esquema. También puede exportar todos sus esquemas locales desde <a href="cancioneros.html">Cancioneros</a>. El archivo tiene esta forma:</p>
+<pre class="code-block"><code>{
+  "id": "misa-dominical-2027-01-10",
+  "slug": "misa-dominical-2027-01-10",
+  "titulo": "Bautismo del Señor",
+  "tipo": "Fiesta",
+  "fecha": "2027-01-10",
+  "hora": "9:00 a.m.",
+  "lugar": "Parroquia Nuestra Señora de Guadalupe, Campo Claro",
+  "tiempo": "Navidad — Bautismo del Señor",
+  "color": "blanco",
+  "estado": "publicado",
+  "notas": "",
+  "momentos": {
+    "entrada": [{ "cantoId": "corre-caballito", "titulo": "Corre caballito", "tono": "Sol" }],
+    "comunion": [{ "cantoId": "nacio-el-redentor", "titulo": "Nació el redentor", "tono": "Do" }]
+  },
+  "origen": "local"
+}</code></pre>
+              </div>
+            </div>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">2</span>
+              <div>
+                <h3>Integra el esquema en los datos</h3>
+                <p>Abre <code>datos/esquemas.js</code> y añade el objeto a la lista <code>window.CM_ESQUEMAS = [ … ]</code>, separado del anterior por una coma. Comprueba que:</p>
+                <ul>
+                  <li><code>id</code> y <code>slug</code> sean únicos (si repites uno, se reemplaza el existente).</li>
+                  <li><code>estado</code> sea <code>"publicado"</code> para que aparezca como celebración del historial y pueda ser la próxima misa.</li>
+                  <li>La fecha use el formato <code>AAAA-MM-DD</code> y los momentos sean arrays de <code>{ cantoId, titulo, tono }</code>. Para un momento omitido se usa <code>{ "cantoId": null, "titulo": "Se omite", "omitido": true }</code>.</li>
+                </ul>
+                <p>Las letras no se copian en el esquema: se resuelven por <code>cantoId</code> desde <code>datos/catalogo.js</code>. Un <code>cantoId</code> desconocido se mostrará como canto libre, con su título y el aviso «Letra no disponible».</p>
+              </div>
+            </div>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">3</span>
+              <div>
+                <h3>Regenera la plantilla y los cancioneros</h3>
+                <p>Desde la carpeta <code>propuesta1</code>, con Node.js 18 o superior instalado (no hace falta instalar dependencias):</p>
+<pre class="code-block"><code>node scripts/generar.mjs</code></pre>
+                <p>El script lee <code>datos/*.js</code> y <code>plantilla/cancionero.*</code>, y vuelve a escribir:</p>
+                <ul>
+                  <li><code>cancioneros/&lt;slug&gt;.html</code>: un cancionero autónomo por cada esquema integrado. Si un esquema ya no está en los datos, su página se elimina.</li>
+                  <li><code>cancioneros/index.html</code>: el índice estático de cancioneros generados.</li>
+                  <li><code>js/plantilla-cancionero.js</code>: la plantilla que usan el editor y <code>cancionero.html</code> para generar cancioneros al instante en el navegador.</li>
+                </ul>
+                <p>El script no modifica <code>datos/esquemas.js</code> ni el archivo histórico.</p>
+              </div>
+            </div>
+            <div class="paso-guia">
+              <span class="paso-guia__num" aria-hidden="true">4</span>
+              <div>
+                <h3>Publica los archivos actualizados</h3>
+                <p>Sube al sitio <code>datos/esquemas.js</code>, <code>js/plantilla-cancionero.js</code> y la carpeta <code>cancioneros/</code> (o el sitio completo). Después abre la página de inicio y comprueba que la celebración aparece como próxima misa si es la más cercana, que su ficha enlaza al cancionero y que el visor muestra todas las letras.</p>
+                <p>Si el esquema es nuevo y tiene una fecha futura anterior a cualquier otra celebración publicada, pasará a ser la «Próxima misa»; el borrador de Epifanía (estado <code>borrador</code>) deja de mostrarse en cuanto exista una celebración publicada más próxima.</p>
+              </div>
+            </div>
+
+            <h3>Notas para el administrador</h3>
+            <ul>
+              <li>Para cambiar el diseño del cancionero se editan los archivos de <code>plantilla/</code> y se ejecuta de nuevo <code>node scripts/generar.mjs</code>. No conviene editar a mano <code>js/plantilla-cancionero.js</code> ni los HTML de <code>cancioneros/</code>: se sobrescriben.</li>
+              <li>Los datos del catálogo, los esquemas y los momentos están en <code>datos/catalogo.js</code>, <code>datos/esquemas.js</code> y <code>datos/momentos.js</code>. Al añadir cantos al catálogo, cada canto debe tener un <code>id</code> único y los campos <code>titulo</code>, <code>seccion</code>, <code>momentos</code>, <code>tono</code> y <code>letra</code>.</li>
+              <li>Todo el sitio usa rutas relativas, CSS y JavaScript locales, iconos SVG en línea y fuentes del sistema: no hay CDN ni peticiones externas, y funciona abriendo <code>index.html</code> directamente desde el disco.</li>
+              <li>El detalle técnico completo está en el archivo <code>README.md</code> que acompaña al portal.</li>
+            </ul>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="preguntas" aria-labelledby="t-preguntas">
+            <h2 id="t-preguntas">Preguntas frecuentes</h2>
+            <div class="faq">
+              <details>
+                <summary>¿Necesito conexión a internet para usar el portal?</summary>
+                <p>No. Todos los archivos son locales: estilos, datos, iconos y plantillas. Puedes abrir el portal desde el disco o desde una memoria USB. La única excepción son los enlaces a documentos de la Santa Sede, que se abren en internet si tienes conexión.</p>
+              </details>
+              <details>
+                <summary>¿Dónde se guardan mis esquemas y mis cantos propios?</summary>
+                <p>En el almacenamiento local del navegador (<code>localStorage</code>), bajo las claves <code>cm_esquemas_v1</code>, <code>cm_cantos_v1</code> y <code>cm_borrador_v1</code>. No se envía nada a ningún servidor. Si borras los datos del navegador o cambias de equipo, esa información se pierde: descarga el JSON de tus esquemas para respaldarla.</p>
+              </details>
+              <details>
+                <summary>Creé un esquema en mi teléfono, ¿por qué no lo veo en la computadora?</summary>
+                <p>Porque los esquemas locales viven solo en el navegador donde se crearon. Para pasarlos a otro dispositivo, descarga el JSON en el editor y luego impórtalo en <a href="cancioneros.html#importar">Cancioneros → Importar un esquema en JSON</a>. Si quieres que todo el coro lo vea, entrega el JSON al administrador para publicarlo en el portal.</p>
+              </details>
+              <details>
+                <summary>¿Puedo editar un esquema del historial?</summary>
+                <p>Sí, pero siempre como copia. En la ficha del esquema pulsa «Editar una copia»: se abre el editor con los mismos cantos, sin tocar el original. Al guardar o publicar, la copia queda en tus esquemas locales con un identificador propio.</p>
+              </details>
+              <details>
+                <summary>¿Por qué un canto dice «Letra no disponible»?</summary>
+                <p>Porque la letra no estaba en los cancioneros originales o el canto se añadió como canto libre. El caso conocido es «Junto a ti, María», cuya letra venía vacía en el documento de origen. Puedes consultar el archivo o añadir la letra como canto propio desde la <a href="biblioteca.html">Biblioteca</a>.</p>
+              </details>
+              <details>
+                <summary>¿Puedo cambiar el orden de los cantos o de los momentos?</summary>
+                <p>El orden de los momentos es fijo: sigue la estructura de la Misa. Dentro de un mismo momento, los cantos aparecen en el orden en que se añadieron. Para cambiarlos, quita el canto y vuelve a añadirlo en la posición deseada. El tono se cambia directamente en la lista del paso 2.</p>
+              </details>
+              <details>
+                <summary>¿Qué significa exactamente «Publicar en este navegador»?</summary>
+                <p>Que el esquema queda marcado como publicado y disponible en este dispositivo, con su cancionero accesible desde «Mis esquemas locales». No cambia el portal para otras personas. Para la publicación permanente hay que integrar el JSON en <code>datos/esquemas.js</code> y ejecutar <code>node scripts/generar.mjs</code>.</p>
+              </details>
+              <details>
+                <summary>¿Puedo usar el portal sin JavaScript?</summary>
+                <p>El editor, la biblioteca y la página de inicio lo necesitan. Los cancioneros de la carpeta <code>cancioneros/</code> también usan JavaScript para el visor, pero incluyen todas las letras en el archivo y un aviso claro si está desactivado. El contenido histórico del <a href="archivo/index.html">archivo</a> se abre como cualquier página HTML.</p>
+              </details>
+              <details>
+                <summary>¿Qué pasa con el borrador de Epifanía del 3 de enero de 2027?</summary>
+                <p>Es una propuesta editable basada en el esquema de la Sagrada Familia del 27 de diciembre de 2026. Conserva exactamente los mismos cantos y está marcada como borrador. Puedes abrirlo, editarlo para crear una copia propia y, cuando el coro lo apruebe, publicarlo o entregar el JSON al administrador.</p>
+              </details>
+            </div>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="nosotros" aria-labelledby="t-nosotros">
+            <h2 id="t-nosotros">Quiénes somos</h2>
+            <p>El <strong>Coro Magníficat</strong> es una agrupación musical perteneciente al ministerio de música de la Parroquia Nuestra Señora de Guadalupe, en Campo Claro, dentro de la Arquidiócesis de Mérida. Nacemos con el propósito de servir a la comunidad parroquial mediante el canto y la música litúrgica, acompañando las ceremonias eclesiásticas y contribuyendo a que cada celebración sea un espacio de encuentro, oración y participación activa de los fieles.</p>
+            <h3>Nuestro servicio</h3>
+            <p>Como parte del ministerio de música de la parroquia, asumimos con responsabilidad y alegría el servicio de animar litúrgicamente las celebraciones, procurando siempre que nuestro canto ayude a elevar la alabanza a Dios y a acompañar la vida de fe de nuestra comunidad.</p>
+            <h3>Únete a este servicio musical</h3>
+            <p>Invitamos a todos los que deseen sumarse a este servicio musical a acercarse a nuestra parroquia y compartir con nosotros este camino de fe, música y comunidad.</p>
+            <p class="small muted">Texto adaptado de la presentación del coro conservada en el <a href="archivo/herramientas/somos.html">portal anterior</a>.</p>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="documentos" aria-labelledby="t-documentos">
+            <h2 id="t-documentos">El Magisterio de la Iglesia y la música litúrgica</h2>
+            <p>La Iglesia cuenta con un corpus muy rico de cartas papales y documentos pontificios que regulan y guían el uso de la música en la sagrada liturgia. A lo largo de la historia, los pontífices han insistido en que la música no es un simple adorno, sino parte integrante e indispensable de la acción litúrgica.</p>
+            <ul class="doc-list">
+              <li>
+                <strong>Musicae Sacrae Disciplina (1955) · Papa Pío XII</strong>
+                <span>Es la única encíclica dedicada enteramente a la música sagrada. Profundiza en el valor pastoral de la música, ratifica que debe poseer santidad y perfección de formas, y defiende tanto el canto gregoriano como la polifonía y el uso del órgano de tubos. También da espacio a los cantos populares religiosos.</span>
+                <a href="https://www.vatican.va/content/pius-xii/es/encyclicals/documents/hf_p-xii_enc_25121955_musicae-sacrae.html" target="_blank" rel="noopener">Leer documento en vatican.va</a>
+              </li>
+              <li>
+                <strong>Desiderio desideravi (2022) · Papa Francisco</strong>
+                <span>Esta Carta Apostólica, enfocada en la formación litúrgica general del pueblo de Dios, aborda de forma directa la belleza de la celebración (el <em>ars celebrandi</em>). Condena la improvisación y enfatiza cómo la armonía, los ritos y los cantos deben salvaguardar el asombro por el misterio pascual.</span>
+                <a href="https://press.vatican.va/content/salastampa/it/bollettino/pubblico/2022/06/29/0501/01027.html#es" target="_blank" rel="noopener">Leer documento en press.vatican.va</a>
+              </li>
+              <li>
+                <strong>Carta a los Artistas (1999) · Papa Juan Pablo II</strong>
+                <span>Carta lírica y pastoral dirigida a creadores de todas las disciplinas. Dedica secciones a la música y explica que el arte musical litúrgico tiene la misión de conectar la belleza estética con el misterio de la fe, sirviendo como un puente hacia lo divino.</span>
+                <a href="https://www.franciscanos.org/docpontificios/cartajpiiartistas.html" target="_blank" rel="noopener">Leer documento</a>
+              </li>
+              <li>
+                <strong>Vicesimus Quintus Annus (1988) · Papa Juan Pablo II</strong>
+                <span>Carta apostólica escrita para conmemorar los 25 años de la reforma litúrgica conciliar. Analiza los progresos del canto litúrgico y previene sobre los abusos o distorsiones de la música en la misa.</span>
+                <a href="https://www.vatican.va/content/john-paul-ii/es/apost_letters/1988/documents/hf_jp-ii_apl_19881204_vicesimus-quintus-annus.html" target="_blank" rel="noopener">Leer documento en vatican.va</a>
+              </li>
+            </ul>
+          </section>
+
+          <!-- ============================================================ -->
+          <section id="archivo" aria-labelledby="t-archivo" style="margin-bottom:2rem">
+            <h2 id="t-archivo">Archivo anterior</h2>
+            <p>El portal anterior se conserva completo y sin cambios en la carpeta <code>archivo/</code>, para consultar cualquier cancionero o herramienta que se quiera recuperar.</p>
+            <ul>
+              <li><a href="archivo/index.html">Portada del portal anterior</a></li>
+              <li><a href="archivo/cancioneros/index.html">Todos los cancioneros originales</a> (misas dominicales, celebraciones especiales, Hora Santa y cancioneros generales)</li>
+              <li><a href="archivo/herramientas/index.html">Herramientas originales</a>, incluida la presentación <a href="archivo/herramientas/somos.html">Quiénes somos</a></li>
+            </ul>
+            <div class="notice notice--info">
+              <span id="g-archivo-icono" aria-hidden="true"></span>
+              <div>Los esquemas del historial enlazan en su ficha con el documento original del archivo y con su cancionero normalizado, para que se pueda comparar uno y otro cuando haga falta.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    CM.montarPagina('guia');
+    var $ = function (id) { return document.getElementById(id); };
+
+    $('g-info-icono').innerHTML = CM.icono('info', 'icon--lg');
+    $('g-archivo-icono').innerHTML = CM.icono('archivo', 'icon--lg');
+    $('g-cta-editor').innerHTML = CM.icono('pluma') + 'Crear un esquema nuevo';
+    $('g-cta-biblio').innerHTML = CM.icono('buscar') + 'Buscar un canto';
+
+    // Tabla de colores litúrgicos
+    $('tabla-colores').innerHTML = ['blanco', 'morado', 'verde', 'rojo', 'rosa'].map(function (id) {
+      var c = CM.colorInfo(id);
+      return '<tr><td><span class="badge badge--color" data-color="' + c.id + '" style="text-transform:none;letter-spacing:.02em">' + CM.esc(c.nombre) + '</span></td><td>' + CM.esc(c.descripcion) + '</td></tr>';
+    }).join('');
+
+    // Tabla de momentos
+    $('tabla-momentos').innerHTML = CM.MOMENTOS.map(function (m) {
+      return '<tr><td><strong>' + CM.esc(m.nombre) + '</strong></td><td>' + CM.esc(m.descripcion || '') +
+        (m.id === 'gloria' ? ' <span class="small" style="color:var(--warn)">Omitible en Cuaresma.</span>' : '') + '</td><td>' + (m.multiple ? 'Sí' : 'Uno') + '</td></tr>';
+    }).join('');
+
+    $('g-version-dato').textContent = CM.plural(CM.MOMENTOS.length, 'momento', 'momentos') + ' · ' +
+      CM.plural(CM.catalogoTodos().length, 'canto', 'cantos') + ' en la biblioteca · ' +
+      CM.plural(CM.esquemasTodos().length, 'esquema integrado', 'esquemas integrados');
+  })();
+  </script>
+</body>
+</html>

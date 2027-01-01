@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Biblioteca de cantos litúrgicos del Coro Magníficat: letra completa, búsqueda por título, momento o texto, y cantos propios.">
+  <title>Biblioteca de cantos · Coro Magníficat</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <style>
+    .lib-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .lib-head .page-head { margin-bottom: 0; }
+    .lib-list__head { padding: .7rem 1rem; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--ink-soft); font-weight: 600; letter-spacing: .02em; }
+    .mom-scroll { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+    .lib-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+    .lib-tools .searchbox { flex: 1 1 280px; }
+    .lib-checks { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; font-size: .86rem; color: var(--ink-soft); margin-bottom: .8rem; }
+    .lib-checks label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
+    .lib-detail__top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+    .lib-detail__top .lib-back { margin-bottom: .4rem; }
+    .lib-detail__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+    .lib-detail__fuentes { font-size: .8rem; color: var(--ink-faint); margin-top: .9rem; }
+    .lib-detail__fuentes strong { color: var(--ink-soft); font-weight: 600; }
+    .lib-kicker { font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 .25rem; }
+    .lib-item__title mark, .lib-detail h2 mark { background: var(--gold-soft); color: inherit; border-radius: 3px; padding: 0 .08em; }
+    .result-count { margin-bottom: .6rem; }
+    @media (max-width: 920px) {
+      .lib-layout.detalle-abierto .lib-detail { display: block; }
+    }
+  </style>
+</head>
+<body data-page="biblioteca">
+  <main id="contenido" class="page">
+    <div class="container">
+      <div class="lib-head">
+        <div class="page-head">
+          <p class="kicker">Biblioteca</p>
+          <h1>Cantos del coro</h1>
+          <p class="lead">Todos los cantos del cancionero con su letra completa. Busca por título, autor, tema o momento litúrgico; añade tus propios cantos si falta alguno.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--gold" id="btn-nuevo-canto"></button>
+        </div>
+      </div>
+
+      <div class="lib-tools" role="search">
+        <div class="searchbox">
+          <span id="lib-icono-buscar" aria-hidden="true"></span>
+          <input type="search" id="lib-q" placeholder="Buscar por título, autor o tema…" aria-label="Buscar cantos" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="sr-only" for="lib-seccion">Filtrar por sección del cancionero</label>
+        <select class="select" id="lib-seccion"></select>
+      </div>
+      <div class="mom-scroll" id="lib-momentos" role="group" aria-label="Filtrar por momento litúrgico"></div>
+      <div class="lib-checks">
+        <label><input type="checkbox" id="lib-en-letra"> Buscar también dentro de la letra</label>
+        <label><input type="checkbox" id="lib-propios"> Ver solo mis cantos propios</label>
+        <button type="button" class="btn btn--sm btn--quiet hidden" id="lib-limpiar">Quitar filtros</button>
+      </div>
+      <p class="result-count" id="lib-count" aria-live="polite"></p>
+
+      <div class="lib-layout" id="lib-layout">
+        <div class="lib-list">
+          <div class="lib-list__head" id="lib-list-head">Cantos</div>
+          <div class="lib-list__scroll" id="lib-lista" role="listbox" aria-label="Resultados de la búsqueda"></div>
+        </div>
+        <div class="lib-detail" id="lib-detalle" aria-live="polite"></div>
+      </div>
+
+      <noscript>
+        <div class="noscript">
+          <strong>La biblioteca necesita JavaScript.</strong>
+          <p>Los cantos están en <code>datos/catalogo.js</code> y también en los cancioneros originales del <a href="archivo/index.html">archivo</a>.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <!-- Modal: añadir o editar canto propio -->
+  <div class="modal" id="modal-canto-propio" aria-hidden="true">
+    <div class="modal__backdrop" data-cerrar="modal-canto-propio"></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="mcp-titulo">
+      <div class="modal__head">
+        <div>
+          <h2 id="mcp-titulo">Añadir un canto propio</h2>
+          <p id="mcp-sub">Se guarda solo en este navegador. Quedará disponible en la biblioteca y en el editor.</p>
+        </div>
+        <button type="button" class="btn-icon" data-cerrar="modal-canto-propio" aria-label="Cerrar">&#x2715;</button>
+      </div>
+      <form id="form-canto-propio" novalidate>
+        <div class="modal__body">
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="cp-titulo">Título del canto *</label>
+              <input id="cp-titulo" type="text" maxlength="100" required autocomplete="off" placeholder="Ej.: Canto de la comunidad">
+            </div>
+            <div class="field">
+              <label for="cp-tono">Tono</label>
+              <select id="cp-tono"></select>
+            </div>
+            <div class="field">
+              <label for="cp-momento">Momento sugerido</label>
+              <select id="cp-momento"></select>
+              <span class="hint">Se usa para sugerirlo en el editor y filtrar por momento.</span>
+            </div>
+            <div class="field">
+              <label for="cp-autor">Autor o fuente</label>
+              <input id="cp-autor" type="text" maxlength="100" autocomplete="off" placeholder="Opcional">
+            </div>
+            <div class="field">
+              <label for="cp-tema">Tema</label>
+              <input id="cp-tema" type="text" maxlength="100" autocomplete="off" placeholder="Ej.: Navidad, alabanza, Virgen María">
+            </div>
+            <div class="field field--full">
+              <label for="cp-letra">Letra completa *</label>
+              <textarea id="cp-letra" rows="10" required spellcheck="false" placeholder="Escribe la letra tal como se canta. Separa las estrofas con saltos de línea."></textarea>
+              <span class="hint">Se mostrará tal cual, respetando los saltos de línea.</span>
+            </div>
+          </div>
+          <div class="notice notice--info mt-2" id="cp-ayuda-momentos" hidden></div>
+        </div>
+        <div class="modal__foot">
+          <span class="small muted">Los cantos propios no se comparten con otros dispositivos.</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm btn--quiet" data-cerrar="modal-canto-propio">Cancelar</button>
+            <button type="submit" class="btn btn--sm btn--gold" id="cp-guardar">Guardar canto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="datos/momentos.js"></script>
+  <script src="datos/catalogo.js"></script>
+  <script src="datos/esquemas.js"></script>
+  <script src="js/portal.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    CM.montarPagina('biblioteca');
+
+    var $ = function (id) { return document.getElementById(id); };
+    var layout = $('lib-layout');
+    var listaEl = $('lib-lista');
+    var detalleEl = $('lib-detalle');
+    var qEl = $('lib-q');
+    var seccionEl = $('lib-seccion');
+    var momentosEl = $('lib-momentos');
+    var enLetraEl = $('lib-en-letra');
+    var propiosEl = $('lib-propios');
+    var limpiarEl = $('lib-limpiar');
+    var countEl = $('lib-count');
+    var listHeadEl = $('lib-list-head');
+    var modal = $('modal-canto-propio');
+    var form = $('form-canto-propio');
+
+    $('lib-icono-buscar').innerHTML = CM.icono('buscar');
+    $('btn-nuevo-canto').innerHTML = CM.icono('mas') + 'Añadir canto propio';
+
+    var estado = {
+      q: '',
+      momento: 'todos',
+      seccion: 'todas',
+      enLetra: false,
+      soloPropios: false,
+      seleccionId: null,
+      resultados: [],
+      editandoId: null,
+      focoPrevio: null
+    };
+
+    /* ---------------------------------------------------------------------
+       Filtros estáticos
+       --------------------------------------------------------------------- */
+    function pintarOpciones() {
+      var secciones = CM.seccionesCatalogo();
+      seccionEl.innerHTML = '<option value="todas">Todas las secciones (' + CM.catalogoTodos().length + ')</option>' +
+        secciones.map(function (s) {
+          return '<option value="' + CM.esc(s.nombre) + '">' + CM.esc(s.nombre) + ' (' + s.total + ')</option>';
+        }).join('');
+
+      var moms = [{ id: 'todos', corto: 'Todos' }].concat(CM.MOMENTOS.map(function (m) { return { id: m.id, corto: m.corto }; }));
+      momentosEl.innerHTML = moms.map(function (m) {
+        return '<button type="button" class="filter-chip" data-momento="' + CM.esc(m.id) + '" aria-pressed="' + (estado.momento === m.id ? 'true' : 'false') + '">' + CM.esc(m.corto) + '</button>';
+      }).join('');
+    }
+
+    /* ---------------------------------------------------------------------
+       Búsqueda y filtrado
+       --------------------------------------------------------------------- */
+    function filtrar() {
+      var filtros = {};
+      if (estado.seccion !== 'todas') filtros.seccion = estado.seccion;
+      if (estado.soloPropios) filtros.propios = true;
+      var base = CM.buscarCantos('', filtros);
+      if (estado.momento !== 'todos') {
+        base = base.filter(function (c) { return (c.momentos || []).indexOf(estado.momento) >= 0; });
+      }
+      var consulta = CM.normalizarTexto(estado.q.trim());
+      var palabras = consulta ? consulta.split(/\s+/) : [];
+      if (palabras.length) {
+        base = base.filter(function (c) {
+          var texto = CM.normalizarTexto([c.titulo, c.autor || '', c.tema || '', c.seccion || ''].join(' '));
+          if (estado.enLetra) texto += ' ' + CM.normalizarTexto(c.letra || '');
+          for (var i = 0; i < palabras.length; i++) if (texto.indexOf(palabras[i]) < 0) return false;
+          return true;
+        });
+      }
+      base.sort(function (a, b) {
+        if (!!a.propio !== !!b.propio) return a.propio ? -1 : 1;
+        return String(a.titulo).localeCompare(String(b.titulo), 'es', { sensitivity: 'base', numeric: true });
+      });
+      estado.resultados = base;
+    }
+
+    function resaltar(texto, consulta) {
+      var safe = CM.esc(texto);
+      var palabras = CM.normalizarTexto(consulta || '').trim().split(/\s+/).filter(Boolean);
+      if (!palabras.length) return safe;
+      // Resaltado simple sin acentos: busca cada palabra en la versión normalizada y envuelve el tramo original.
+      var norm = CM.normalizarTexto(texto);
+      var marcas = new Array(texto.length).fill(false);
+      palabras.forEach(function (p) {
+        var desde = 0, i;
+        while ((i = norm.indexOf(p, desde)) >= 0) {
+          for (var k = i; k < i + p.length; k++) marcas[k] = true;
+          desde = i + p.length;
+        }
+      });
+      var out = '', abierto = false;
+      for (var i = 0; i < texto.length; i++) {
+        if (marcas[i] && !abierto) { out += '<mark>'; abierto = true; }
+        if (!marcas[i] && abierto) { out += '</mark>'; abierto = false; }
+        var ch = texto[i];
+        out += ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : ch === "'" ? '&#39;' : ch;
+      }
+      if (abierto) out += '</mark>';
+      return out;
+    }
+
+    function hayFiltros() {
+      return !!(estado.q.trim() || estado.momento !== 'todos' || estado.seccion !== 'todas' || estado.enLetra || estado.soloPropios);
+    }
+
+    function textoResultados() {
+      var n = estado.resultados.length;
+      var total = CM.catalogoTodos().length;
+      if (!n) return 'Ningún canto coincide con la búsqueda.';
+      if (hayFiltros()) return CM.plural(n, 'canto encontrado', 'cantos encontrados') + ' de ' + total + '.';
+      return CM.plural(total, 'canto', 'cantos') + ' en la biblioteca, ordenados por título.';
+    }
+
+    /* ---------------------------------------------------------------------
+       Lista
+       --------------------------------------------------------------------- */
+    function pintarLista() {
+      var n = estado.resultados.length;
+      countEl.textContent = textoResultados();
+      listHeadEl.textContent = n === 1 ? '1 canto' : n + ' cantos';
+      limpiarEl.classList.toggle('hidden', !hayFiltros());
+      if (!n) {
+        listaEl.innerHTML = '<div class="lib-empty">' + CM.icono('buscar', 'icon--lg') +
+          '<p style="margin-top:.4rem"><strong>No encontramos ese canto.</strong></p>' +
+          '<p class="small">Prueba con otras palabras, cambia los filtros o añádelo como canto propio.</p>' +
+          '<button type="button" class="btn btn--sm btn--ghost" id="btn-vacio-propio">' + CM.icono('mas') + 'Añadir canto propio</button></div>';
+        var b = $('btn-vacio-propio');
+        if (b) b.addEventListener('click', function () { abrirModal(null); });
+        return;
+      }
+      listaEl.innerHTML = estado.resultados.map(function (c) {
+        var activo = c.id === estado.seleccionId;
+        var moms = (c.momentos || []).slice(0, 3).map(function (m) { return CM.momentoInfo(m).corto; }).join(' · ');
+        var etiqueta = c.titulo + (c.tono ? ', tono ' + c.tono : '') + (c.seccion ? ', ' + c.seccion : '');
+        return '<button type="button" class="lib-item" role="option" aria-selected="' + (activo ? 'true' : 'false') + '"' + (activo ? ' aria-current="true"' : '') + ' data-canto="' + CM.esc(c.id) + '" aria-label="' + CM.esc(etiqueta) + '">' +
+          '<span class="lib-item__title">' + resaltar(c.titulo, estado.q) + '</span>' +
+          '<span class="lib-item__meta">' +
+            (c.propio ? '<span class="badge badge--local">Propio</span>' : '') +
+            (c.seccion ? '<span>' + CM.esc(c.seccion) + '</span>' : '') +
+            (c.tono ? '<span class="chip chip--tono">' + CM.esc(c.tono) + '</span>' : '') +
+            (moms ? '<span>' + CM.esc(moms) + ((c.momentos || []).length > 3 ? '…' : '') + '</span>' : '') +
+            (!c.letra ? '<span>Sin letra</span>' : '') +
+          '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    /* ---------------------------------------------------------------------
+       Detalle
+       --------------------------------------------------------------------- */
+    function pintarDetalle() {
+      var c = estado.seleccionId ? CM.cantoPorId(estado.seleccionId) : null;
+      if (!c) {
+        detalleEl.innerHTML = '<div class="lib-empty">' + CM.icono('libro', 'icon--lg') +
+          '<h2 style="font-size:1.35rem;margin:.5rem 0 .25rem">Elige un canto</h2>' +
+          '<p>Selecciona un título de la lista para leer su letra completa, ver sus momentos sugeridos y copiarla.</p></div>';
+        return;
+      }
+      var moms = (c.momentos || []).map(function (m) { return CM.momentoInfo(m).corto; });
+      var fuentes = (c.fuentes || []).filter(Boolean);
+      detalleEl.innerHTML =
+        '<div class="lib-detail__top">' +
+          '<div class="grow">' +
+            '<button type="button" class="btn btn--sm btn--quiet lib-back" id="lib-volver">' + CM.icono('flecha_izquierda') + 'Volver a la lista</button>' +
+            '<p class="lib-kicker">' + (c.propio ? 'Canto propio' : CM.esc(c.seccion || 'Canto litúrgico')) + '</p>' +
+            '<h2>' + resaltar(c.titulo, estado.q) + '</h2>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lib-detail__meta">' +
+          (c.propio ? '<span class="badge badge--local">Propio</span>' : '') +
+          (c.tono ? '<span class="chip chip--tono">Tono ' + CM.esc(c.tono) + '</span>' : '') +
+          (c.seccion ? '<span class="chip">' + CM.esc(c.seccion) + '</span>' : '') +
+          (c.autor ? '<span class="small muted">' + CM.esc(c.autor) + '</span>' : '') +
+          (c.tema ? '<span class="small muted">· ' + CM.esc(c.tema) + '</span>' : '') +
+        '</div>' +
+        (moms.length ? '<p class="small muted" style="margin-bottom:.8rem"><strong style="color:var(--ink)">Momentos sugeridos:</strong> ' + CM.esc(moms.join(' · ')) + '</p>' : '') +
+        (c.letra
+          ? '<pre class="lib-lyrics" aria-label="Letra de ' + CM.esc(c.titulo) + '">' + CM.esc(c.letra.replace(/\r\n/g, '\n').trim()) + '</pre>'
+          : '<div class="empty-state" style="padding:1.6rem 1rem">' + CM.icono('documento', 'icon--lg') +
+              '<h3>Letra no disponible</h3><p>Esta letra no está incorporada a la biblioteca. Puedes consultar el cancionero original en el <a href="archivo/index.html">archivo</a> o añadirla como canto propio.</p></div>') +
+        '<div class="lib-detail__actions">' +
+          (c.letra ? '<button type="button" class="btn btn--sm btn--ghost" data-detalle="copiar">' + CM.icono('copiar') + 'Copiar letra</button>' : '') +
+          (!c.propio && c.letra ? '<button type="button" class="btn btn--sm btn--quiet" data-detalle="duplicar">' + CM.icono('pluma') + 'Guardar una copia propia editable</button>' : '') +
+          (c.propio ? '<button type="button" class="btn btn--sm btn--ghost" data-detalle="editar">' + CM.icono('pluma') + 'Editar canto</button>' : '') +
+          (c.propio ? '<button type="button" class="btn btn--sm btn--danger" data-detalle="eliminar">' + CM.icono('basura') + 'Eliminar canto propio</button>' : '') +
+        '</div>' +
+        (fuentes.length ? '<p class="lib-detail__fuentes"><strong>Fuentes:</strong> ' + CM.esc(fuentes.join(' · ')) + '</p>' : '');
+      var volver = $('lib-volver');
+      if (volver) volver.addEventListener('click', cerrarDetalle);
+    }
+
+    function actualizarUrl() {
+      try {
+        var url = 'biblioteca.html' + (estado.seleccionId ? '?canto=' + encodeURIComponent(estado.seleccionId) : '');
+        window.history.replaceState(null, '', url);
+      } catch (e) { /* algunos navegadores bloquean replaceState en file:// */ }
+    }
+
+    function seleccionar(id, abrirDetalle) {
+      var c = CM.cantoPorId(id);
+      if (!c) return;
+      estado.seleccionId = c.id;
+      pintarLista();
+      pintarDetalle();
+      if (abrirDetalle) layout.classList.add('detalle-abierto');
+      actualizarUrl();
+      // En escritorio, el detalle queda a la vista; en móvil se muestra la ficha.
+      if (abrirDetalle && window.matchMedia && window.matchMedia('(max-width: 920px)').matches) {
+        detalleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (abrirDetalle) {
+        detalleEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function cerrarDetalle() {
+      layout.classList.remove('detalle-abierto');
+      estado.seleccionId = null;
+      pintarLista();
+      pintarDetalle();
+      actualizarUrl();
+      listaEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    /* ---------------------------------------------------------------------
+       Render tras cambios en filtros
+       --------------------------------------------------------------------- */
+    function refrescar(conservarSeleccion) {
+      var previa = estado.seleccionId;
+      filtrar();
+      if (!conservarSeleccion || !estado.resultados.some(function (c) { return c.id === previa; })) {
+        // Si el canto seleccionado sigue existiendo en el catálogo, se mantiene; si no, se elige el primero.
+        if (!previa || !CM.cantoPorId(previa)) {
+          estado.seleccionId = estado.resultados.length ? estado.resultados[0].id : null;
+        }
+      }
+      pintarLista();
+      pintarDetalle();
+    }
+
+    /* ---------------------------------------------------------------------
+       Eventos de filtros
+       --------------------------------------------------------------------- */
+    var temporizador = null;
+    qEl.addEventListener('input', function () {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(function () {
+        estado.q = qEl.value;
+        layout.classList.remove('detalle-abierto');
+        refrescar(false);
+      }, 110);
+    });
+    seccionEl.addEventListener('change', function () {
+      estado.seccion = seccionEl.value;
+      layout.classList.remove('detalle-abierto');
+      refrescar(false);
+    });
+    momentosEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-momento]');
+      if (!b) return;
+      estado.momento = b.getAttribute('data-momento');
+      Array.prototype.forEach.call(momentosEl.querySelectorAll('[data-momento]'), function (x) {
+        x.setAttribute('aria-pressed', x.getAttribute('data-momento') === estado.momento ? 'true' : 'false');
+      });
+      layout.classList.remove('detalle-abierto');
+      refrescar(false);
+    });
+    enLetraEl.addEventListener('change', function () {
+      estado.enLetra = enLetraEl.checked;
+      refrescar(true);
+    });
+    propiosEl.addEventListener('change', function () {
+      estado.soloPropios = propiosEl.checked;
+      layout.classList.remove('detalle-abierto');
+      refrescar(false);
+    });
+    limpiarEl.addEventListener('click', function () {
+      estado.q = ''; estado.momento = 'todos'; estado.seccion = 'todas'; estado.enLetra = false; estado.soloPropios = false;
+      qEl.value = ''; seccionEl.value = 'todas'; enLetraEl.checked = false; propiosEl.checked = false;
+      Array.prototype.forEach.call(momentosEl.querySelectorAll('[data-momento]'), function (x) {
+        x.setAttribute('aria-pressed', x.getAttribute('data-momento') === 'todos' ? 'true' : 'false');
+      });
+      layout.classList.remove('detalle-abierto');
+      refrescar(false);
+    });
+
+    listaEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-canto]');
+      if (!b) return;
+      seleccionar(b.getAttribute('data-canto'), true);
+    });
+
+    detalleEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-detalle]');
+      if (!b) return;
+      var accion = b.getAttribute('data-detalle');
+      var c = estado.seleccionId ? CM.cantoPorId(estado.seleccionId) : null;
+      if (!c) return;
+      if (accion === 'copiar') {
+        CM.copiarTexto(c.titulo + '\n\n' + (c.letra || '').trim() + '\n').then(function (ok) {
+          CM.toast(ok ? 'Letra copiada al portapapeles.' : 'No se pudo copiar automáticamente.', ok ? 'ok' : 'info');
+        });
+      } else if (accion === 'editar') {
+        abrirModal(c);
+      } else if (accion === 'duplicar') {
+        abrirModal({ titulo: c.titulo, tono: c.tono || '', autor: c.autor || '', tema: c.tema || '', letra: c.letra || '', seccionRef: c.seccion, momentos: c.momentos || [], duplicar: true });
+      } else if (accion === 'eliminar') {
+        if (!confirm('¿Eliminar el canto propio «' + c.titulo + '» de este navegador? Los esquemas que lo usan dejarán de mostrar su letra.')) return;
+        CM.eliminarCantoPropio(c.id);
+        CM.invalidarCatalogo();
+        CM.toast('Canto propio eliminado.', 'ok');
+        estado.seleccionId = null;
+        cerrarDetalle();
+        pintarOpciones();
+        refrescar(false);
+      }
+    });
+
+    /* ---------------------------------------------------------------------
+       Modal para cantos propios
+       --------------------------------------------------------------------- */
+    function llenarSelects() {
+      $('cp-tono').innerHTML = CM.TONOS.map(function (t) {
+        return '<option value="' + CM.esc(t) + '">' + (t ? CM.esc(t) : 'Sin tono definido') + '</option>';
+      }).join('');
+      $('cp-momento').innerHTML = CM.MOMENTOS.map(function (m) {
+        return '<option value="' + CM.esc(m.id) + '">' + CM.esc(m.nombre) + '</option>';
+      }).join('');
+    }
+
+    function abrirModal(canto) {
+      estado.focoPrevio = document.activeElement;
+      estado.editandoId = canto && canto.propio ? canto.id : null;
+      $('mcp-titulo').textContent = estado.editandoId ? 'Editar canto propio' : (canto && canto.duplicar ? 'Guardar una copia propia' : 'Añadir un canto propio');
+      $('mcp-sub').textContent = estado.editandoId
+        ? 'Los cambios se guardan en este navegador y se aplican a los cancioneros que usan este canto.'
+        : 'Se guarda solo en este navegador. Quedará disponible en la biblioteca y en el editor.';
+      $('cp-titulo').value = canto ? (canto.duplicar ? canto.titulo + ' (copia)' : canto.titulo) : '';
+      $('cp-tono').value = canto && canto.tono ? canto.tono : '';
+      if (canto && canto.tono && CM.TONOS.indexOf(canto.tono) < 0) {
+        var op = document.createElement('option'); op.value = canto.tono; op.textContent = canto.tono; $('cp-tono').appendChild(op);
+        $('cp-tono').value = canto.tono;
+      }
+      var momentoInicial = estado.momento !== 'todos' ? estado.momento : (canto && canto.momentos && canto.momentos[0] ? canto.momentos[0] : 'comunion');
+      if (!$('cp-momento').querySelector('option[value="' + momentoInicial + '"]')) momentoInicial = 'comunion';
+      $('cp-momento').value = momentoInicial;
+      $('cp-autor').value = canto ? (canto.autor || '') : '';
+      $('cp-tema').value = canto ? (canto.tema || '') : '';
+      $('cp-letra').value = canto ? (canto.letra || '') : '';
+      $('cp-guardar').textContent = estado.editandoId ? 'Guardar cambios' : 'Guardar canto';
+      Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (x) { x.removeAttribute('aria-invalid'); });
+      modal.classList.add('abierto');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () { $('cp-titulo').focus(); }, 30);
+    }
+
+    function cerrarModal() {
+      modal.classList.remove('abierto');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      estado.editandoId = null;
+      if (estado.focoPrevio && typeof estado.focoPrevio.focus === 'function') { try { estado.focoPrevio.focus(); } catch (e) {} }
+    }
+
+    modal.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-cerrar="modal-canto-propio"]')) cerrarModal();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (!modal.classList.contains('abierto')) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); cerrarModal(); return; }
+      if (ev.key === 'Tab') {
+        var foc = Array.prototype.slice.call(modal.querySelectorAll('button, [href], input, select, textarea')).filter(function (el) {
+          return !el.disabled && el.offsetParent !== null;
+        });
+        if (!foc.length) return;
+        var primero = foc[0], ultimo = foc[foc.length - 1];
+        if (ev.shiftKey && document.activeElement === primero) { ev.preventDefault(); ultimo.focus(); }
+        else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primero.focus(); }
+      }
+    });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var titulo = $('cp-titulo').value.trim();
+      var letra = $('cp-letra').value.trim();
+      var tono = $('cp-tono').value;
+      var momento = $('cp-momento').value;
+      var autor = $('cp-autor').value.trim();
+      var tema = $('cp-tema').value.trim();
+      if (!titulo) { $('cp-titulo').setAttribute('aria-invalid', 'true'); CM.toast('Escribe el título del canto.', 'error'); $('cp-titulo').focus(); return; }
+      if (!letra) { $('cp-letra').setAttribute('aria-invalid', 'true'); CM.toast('Escribe la letra del canto.', 'error'); $('cp-letra').focus(); return; }
+      if (!CM.storageDisponible()) { CM.toast('Este navegador no permite guardar cantos propios. Prueba en otro navegador o dispositivo.', 'error'); return; }
+
+      // Evitar duplicados exactos de título con otros cantos propios
+      var existente = CM.cantosPropios().filter(function (c) {
+        return c.id !== estado.editandoId && CM.normalizarTexto(c.titulo) === CM.normalizarTexto(titulo);
+      })[0];
+      if (existente && !confirm('Ya tienes un canto propio con el título «' + titulo + '». ¿Guardarlo igualmente como otro canto distinto?')) { $('cp-titulo').focus(); return; }
+
+      var canto;
+      if (estado.editandoId) {
+        canto = CM.cantosPropios().filter(function (c) { return c.id === estado.editandoId; })[0];
+        if (!canto) { CM.toast('El canto ya no existe en este navegador.', 'error'); cerrarModal(); refrescar(false); return; }
+        canto.titulo = titulo; canto.letra = letra; canto.tono = tono; canto.autor = autor; canto.tema = tema;
+        canto.momentos = [momento];
+      } else {
+        canto = { titulo: titulo, seccion: 'Propios', momentos: [momento], letra: letra, tono: tono, autor: autor, tema: tema };
+      }
+      var eraEdicion = !!estado.editandoId;
+      var guardado = CM.guardarCantoPropio(canto);
+      CM.invalidarCatalogo();
+      cerrarModal();
+      CM.toast(eraEdicion ? 'Canto actualizado.' : 'Canto propio guardado en este navegador.', 'ok');
+      pintarOpciones();
+      // Limpiar filtros que impedirían ver el canto recién guardado
+      if (estado.soloPropios === false && estado.seccion !== 'todas') {
+        // Si el filtro de sección excluye 'Propios', lo reiniciamos para que el canto sea visible.
+        seccionEl.value = 'todas'; estado.seccion = 'todas';
+      }
+      filtrar();
+      if (estado.resultados.some(function (c) { return c.id === guardado.id; })) {
+        seleccionar(guardado.id, true);
+        layout.classList.add('detalle-abierto');
+      } else {
+        estado.seleccionId = guardado.id;
+        pintarLista();
+        pintarDetalle();
+        layout.classList.add('detalle-abierto');
+      }
+    });
+
+    /* ---------------------------------------------------------------------
+       Arranque
+       --------------------------------------------------------------------- */
+    pintarOpciones();
+    llenarSelects();
+
+    var params = new URLSearchParams(window.location.search);
+    var cantoParam = params.get('canto');
+    var momentoParam = params.get('momento');
+    if (momentoParam && (momentoParam === 'todos' || CM.MOMENTOS.some(function (m) { return m.id === momentoParam; }))) {
+      estado.momento = momentoParam;
+      Array.prototype.forEach.call(momentosEl.querySelectorAll('[data-momento]'), function (x) {
+        x.setAttribute('aria-pressed', x.getAttribute('data-momento') === estado.momento ? 'true' : 'false');
+      });
+    }
+    filtrar();
+    if (cantoParam) {
+      var inicial = CM.cantoPorId(cantoParam);
+      if (inicial) {
+        estado.seleccionId = inicial.id;
+        // Si un filtro por momento impide verlo en la lista, mostramos igualmente su ficha.
+        pintarLista();
+        pintarDetalle();
+        layout.classList.add('detalle-abierto');
+      } else {
+        estado.seleccionId = estado.resultados.length ? estado.resultados[0].id : null;
+        pintarLista();
+        pintarDetalle();
+        layout.classList.add('detalle-abierto');
+        CM.toast('No encontramos ese canto en la biblioteca; puede que se haya eliminado o que el enlace sea incorrecto.', 'info');
+      }
+    } else {
+      estado.seleccionId = estado.resultados.length ? estado.resultados[0].id : null;
+      pintarLista();
+      pintarDetalle();
+    }
+  })();
+  </script>
+</body>
+</html>
