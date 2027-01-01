@@ -1,6 +1,6 @@
 {
-  "site_root": "/tmp/_deZ",
-  "generated_at": "2026-12-01T13:58:28",
+  "site_root": "/tmp/_deZ/coromagnificat",
+  "generated_at": "2027-01-01T10:46:21",
   "files": [
     {
       "filename": "cancionero_lit_rgico_2019.html",
@@ -205,6 +205,18 @@
       "title": "Novena de Nuestra Señora de Guadalupe",
       "description": "",
       "category": "cancioneros/celebraciones-especiales"
+    },
+    {
+      "filename": "Cantos_esquemaFinDeAño.html",
+      "title": "Misa de fin de año",
+      "description": "",
+      "category": "cancioneros/celebraciones-especiales"
+    },
+    {
+      "filename": "Esquema20261227.html",
+      "title": "Fiesta de la Sagrada Familia",
+      "description": "",
+      "category": "cancioneros/misas-dominicales"
     }
   ]
 }

@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600">
+  <defs>
+    <style>
+      .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .cond { font-family: "Impact", "Arial Narrow", "Helvetica Condensed", sans-serif; }
+      .header-eyebrow { font-size: 20px; font-weight: 700; fill: #1e293b; letter-spacing: 1px; }
+      .header-title { font-size: 86px; font-weight: 900; fill: #111827; letter-spacing: -1px; }
+      .header-sub { font-size: 22px; font-weight: 500; fill: #334155; }
+      .legend-text { font-size: 17px; font-weight: 600; fill: #f8fafc; }
+      .month-name { font-size: 38px; font-weight: 800; fill: #ffffff; letter-spacing: 0.5px; }
+      .month-num { font-size: 46px; font-weight: 900; fill: #ffffff; }
+      .day-num { font-size: 17px; font-weight: 800; fill: #111827; text-anchor: middle; dominant-baseline: central; }
+      .event-text { font-size: 20px; font-weight: 600; fill: #0f172a; dominant-baseline: central; }
+      .july-text { font-size: 28px; font-weight: 800; fill: #111827; text-anchor: middle; dominant-baseline: central; }
+      .footer-text { font-size: 18px; font-weight: 600; fill: #ffffff; dominant-baseline: central; }
+    </style>
+    <linearGradient id="bg-header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="bg-footer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e27d5f"/>
+      <stop offset="50%" stop-color="#d8926a"/>
+      <stop offset="100%" stop-color="#c9a27e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="1600" fill="#0f1c2e"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1200" height="205" fill="url(#bg-header)"/>
+  <text x="50" y="48" class="sans header-eyebrow">IGLESIA CATÓLICA · VENEZUELA</text>
+  <text x="50" y="138" class="cond header-title">CALENDARIO LITÚRGICO 2027</text>
+  <text x="50" y="178" class="sans header-sub">Fiestas, solemnidades y tiempos litúrgicos · Año litúrgico 2027</text>
+
+  <!-- Legend Bar -->
+  <rect x="0" y="205" width="1200" height="55" fill="#1b2d47"/>
+  <g transform="translate(50, 233)">
+    <circle cx="0" cy="0" r="8" fill="#f4c542"/>
+    <text x="16" y="6" class="sans legend-text">Solemnidad</text>
+
+    <circle cx="145" cy="0" r="8" fill="#6aa9d5"/>
+    <text x="161" y="6" class="sans legend-text">Fiesta</text>
+
+    <circle cx="245" cy="0" r="8" fill="#d96b96"/>
+    <text x="261" y="6" class="sans legend-text">Fiesta venezolana</text>
+
+    <circle cx="445" cy="0" r="8" fill="#7ebc59"/>
+    <text x="461" y="6" class="sans legend-text">Tiempo litúrgico</text>
+
+    <circle cx="628" cy="0" r="8" fill="#9d75cb"/>
+    <text x="644" y="6" class="sans legend-text">Conmemoración</text>
+
+    <circle cx="810" cy="0" r="8" fill="#e67e6e"/>
+    <text x="826" y="6" class="sans legend-text">Piedad popular</text>
+
+    <circle cx="980" cy="0" r="8" fill="#7ea0b7"/>
+    <text x="996" y="6" class="sans legend-text">Actividad</text>
+  </g>
+  <!-- ENERO -->
+  <rect x="0" y="268" width="394" height="340" fill="#ffffff"/>
+  <rect x="0" y="268" width="394" height="72" fill="#2c6bb0"/>
+  <polygon points="244,268 394,268 394,340 204,340" fill="#1b2d47"/>
+  <text x="22" y="318" class="cond month-name">ENERO</text>
+  <text x="372" y="320" class="cond month-num" text-anchor="end">01</text>
+  <rect x="22" y="354" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="41" y="368" class="sans day-num">1</text>
+  <text x="74" y="368" class="sans event-text">Santa María Madre de Dios</text>
+  <line x1="22" y1="389.0" x2="372" y2="389.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="396" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="41" y="410" class="sans day-num">3</text>
+  <text x="74" y="410" class="sans event-text">Epifanía del Señor</text>
+  <line x1="22" y1="431.0" x2="372" y2="431.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="438" width="38" height="28" rx="4" fill="#d96b96"/>
+  <text x="41" y="452" class="sans day-num">14</text>
+  <text x="74" y="452" class="sans event-text">Divina Pastora</text>
+  <!-- ABRIL -->
+  <rect x="0" y="616" width="394" height="405" fill="#ffffff"/>
+  <rect x="0" y="616" width="394" height="72" fill="#8dc66b"/>
+  <polygon points="244,616 394,616 394,688 204,688" fill="#1b2d47"/>
+  <text x="22" y="666" class="cond month-name">ABRIL</text>
+  <text x="372" y="668" class="cond month-num" text-anchor="end">04</text>
+  <rect x="22" y="702" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="41" y="716" class="sans day-num">1</text>
+  <text x="74" y="716" class="sans event-text">Octava de Pascua</text>
+  <line x1="22" y1="737.0" x2="372" y2="737.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="744" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="41" y="758" class="sans day-num">2</text>
+  <text x="74" y="758" class="sans event-text">Octava de Pascua</text>
+  <line x1="22" y1="779.0" x2="372" y2="779.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="786" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="41" y="800" class="sans day-num">3</text>
+  <text x="74" y="800" class="sans event-text">Octava de Pascua</text>
+  <line x1="22" y1="821.0" x2="372" y2="821.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="828" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="41" y="842" class="sans day-num">4</text>
+  <text x="74" y="842" class="sans event-text">Divina Misericordia</text>
+  <line x1="22" y1="863.0" x2="372" y2="863.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="22" y="870" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="41" y="884" class="sans day-num">5</text>
+  <text x="74" y="884" class="sans event-text">Anunciación del Señor</text>
+  <!-- JULIO -->
+  <rect x="0" y="1029" width="394" height="220" fill="#ffffff"/>
+  <rect x="0" y="1029" width="394" height="220" fill="#f2c94c"/>
+  <polygon points="0,1029 200,1029 70,1249 0,1249" fill="#1b2d47"/>
+  <polygon points="254,1029 394,1029 394,1249 194,1249" fill="#1b2d47"/>
+  <text x="197.0" y="1139.0" class="sans july-text">JULIO - Sin celebraciones</text>
+  <!-- OCTUBRE -->
+  <rect x="0" y="1257" width="394" height="282" fill="#ffffff"/>
+  <rect x="0" y="1257" width="394" height="72" fill="#5dade2"/>
+  <polygon points="244,1257 394,1257 394,1329 204,1329" fill="#1b2d47"/>
+  <text x="22" y="1307" class="cond month-name">OCTUBRE</text>
+  <text x="372" y="1309" class="cond month-num" text-anchor="end">10</text>
+  <rect x="22" y="1343" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="41" y="1357" class="sans day-num">12</text>
+  <text x="74" y="1357" class="sans event-text">Nuestra Señora del Pilar</text>
+  <!-- FEBRERO -->
+  <rect x="402" y="268" width="394" height="340" fill="#ffffff"/>
+  <rect x="402" y="268" width="394" height="72" fill="#5aa9e6"/>
+  <polygon points="646,268 796,268 796,340 606,340" fill="#1b2d47"/>
+  <text x="424" y="318" class="cond month-name">FEBRERO</text>
+  <text x="774" y="320" class="cond month-num" text-anchor="end">02</text>
+  <rect x="424" y="354" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="443" y="368" class="sans day-num">2</text>
+  <text x="476" y="368" class="sans event-text">Presentación del Señor</text>
+  <line x1="424" y1="389.0" x2="774" y2="389.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="396" width="38" height="28" rx="4" fill="#d96b96"/>
+  <text x="443" y="410" class="sans day-num">2</text>
+  <text x="476" y="410" class="sans event-text">Paradura del Niño</text>
+  <line x1="424" y1="431.0" x2="774" y2="431.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="438" width="38" height="28" rx="4" fill="#7ea0b7"/>
+  <text x="443" y="452" class="sans day-num">8</text>
+  <text x="476" y="452" class="sans event-text">Carnaval (lunes)</text>
+  <line x1="424" y1="473.0" x2="774" y2="473.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="480" width="38" height="28" rx="4" fill="#7ea0b7"/>
+  <text x="443" y="494" class="sans day-num">9</text>
+  <text x="476" y="494" class="sans event-text">Carnaval (martes)</text>
+  <line x1="424" y1="515.0" x2="774" y2="515.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="522" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="443" y="536" class="sans day-num">10</text>
+  <text x="476" y="536" class="sans event-text">Miércoles de Ceniza</text>
+  <!-- MAYO -->
+  <rect x="402" y="616" width="394" height="405" fill="#ffffff"/>
+  <rect x="402" y="616" width="394" height="72" fill="#d96b96"/>
+  <polygon points="646,616 796,616 796,688 606,688" fill="#1b2d47"/>
+  <text x="424" y="666" class="cond month-name">MAYO</text>
+  <text x="774" y="668" class="cond month-num" text-anchor="end">05</text>
+  <rect x="424" y="702" width="38" height="28" rx="4" fill="#d96b96"/>
+  <text x="443" y="716" class="sans day-num">3</text>
+  <text x="476" y="716" class="sans event-text">Santo Cristo de La Grita</text>
+  <line x1="424" y1="737.0" x2="774" y2="737.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="744" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="758" class="sans day-num">6</text>
+  <text x="476" y="758" class="sans event-text">Ascensión del Señor</text>
+  <line x1="424" y1="779.0" x2="774" y2="779.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="786" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="800" class="sans day-num">9</text>
+  <text x="476" y="800" class="sans event-text">Ascensión (trasladada)</text>
+  <line x1="424" y1="821.0" x2="774" y2="821.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="828" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="443" y="842" class="sans day-num">16</text>
+  <text x="476" y="842" class="sans event-text">Pentecostés</text>
+  <line x1="424" y1="863.0" x2="774" y2="863.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="870" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="884" class="sans day-num">23</text>
+  <text x="476" y="884" class="sans event-text">Santísima Trinidad</text>
+  <line x1="424" y1="905.0" x2="774" y2="905.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="912" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="926" class="sans day-num">27</text>
+  <text x="476" y="926" class="sans event-text">Corpus Christi</text>
+  <line x1="424" y1="947.0" x2="774" y2="947.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="954" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="968" class="sans day-num">30</text>
+  <text x="476" y="968" class="sans event-text">Corpus Christi (trasladada)</text>
+  <!-- AGOSTO -->
+  <rect x="402" y="1029" width="394" height="220" fill="#ffffff"/>
+  <rect x="402" y="1029" width="394" height="72" fill="#f2c94c"/>
+  <polygon points="646,1029 796,1029 796,1101 606,1101" fill="#1b2d47"/>
+  <text x="424" y="1079" class="cond month-name">AGOSTO</text>
+  <text x="774" y="1081" class="cond month-num" text-anchor="end">08</text>
+  <rect x="424" y="1115" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="1129" class="sans day-num">6</text>
+  <text x="476" y="1129" class="sans event-text">Transfiguración del Señor</text>
+  <line x1="424" y1="1150.0" x2="774" y2="1150.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="1157" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="1171" class="sans day-num">6</text>
+  <text x="476" y="1171" class="sans event-text">Santo Cristo de La Grita</text>
+  <line x1="424" y1="1192.0" x2="774" y2="1192.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="1199" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="1213" class="sans day-num">15</text>
+  <text x="476" y="1213" class="sans event-text">Asunción de la Virgen</text>
+  <!-- NOVIEMBRE -->
+  <rect x="402" y="1257" width="394" height="282" fill="#ffffff"/>
+  <rect x="402" y="1257" width="394" height="72" fill="#8860b3"/>
+  <polygon points="646,1257 796,1257 796,1329 606,1329" fill="#1b2d47"/>
+  <text x="424" y="1307" class="cond month-name">NOVIEMBRE</text>
+  <text x="774" y="1309" class="cond month-num" text-anchor="end">11</text>
+  <rect x="424" y="1343" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="1357" class="sans day-num">1</text>
+  <text x="476" y="1357" class="sans event-text">Todos los Santos</text>
+  <line x1="424" y1="1378.0" x2="774" y2="1378.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="1385" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="443" y="1399" class="sans day-num">2</text>
+  <text x="476" y="1399" class="sans event-text">Fieles Difuntos</text>
+  <line x1="424" y1="1420.0" x2="774" y2="1420.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="1427" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="443" y="1441" class="sans day-num">21</text>
+  <text x="476" y="1441" class="sans event-text">Cristo Rey del Universo</text>
+  <line x1="424" y1="1462.0" x2="774" y2="1462.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="424" y="1469" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="443" y="1483" class="sans day-num">28</text>
+  <text x="476" y="1483" class="sans event-text">Domingo I de Adviento</text>
+  <!-- MARZO -->
+  <rect x="804" y="268" width="396" height="465" fill="#ffffff"/>
+  <rect x="804" y="268" width="396" height="72" fill="#7ebc59"/>
+  <polygon points="1050,268 1200,268 1200,340 1010,340" fill="#1b2d47"/>
+  <text x="826" y="318" class="cond month-name">MARZO</text>
+  <text x="1178" y="320" class="cond month-num" text-anchor="end">03</text>
+  <rect x="826" y="354" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="368" class="sans day-num">19</text>
+  <text x="878" y="368" class="sans event-text">San José</text>
+  <line x1="826" y1="387.5" x2="1178" y2="387.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="393" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="407" class="sans day-num">21</text>
+  <text x="878" y="407" class="sans event-text">Domingo de Ramos</text>
+  <line x1="826" y1="426.5" x2="1178" y2="426.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="432" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="446" class="sans day-num">25</text>
+  <text x="878" y="446" class="sans event-text">Jueves Santo</text>
+  <line x1="826" y1="465.5" x2="1178" y2="465.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="471" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="485" class="sans day-num">26</text>
+  <text x="878" y="485" class="sans event-text">Viernes Santo</text>
+  <line x1="826" y1="504.5" x2="1178" y2="504.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="510" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="524" class="sans day-num">27</text>
+  <text x="878" y="524" class="sans event-text">Sábado Santo</text>
+  <line x1="826" y1="543.5" x2="1178" y2="543.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="549" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="563" class="sans day-num">28</text>
+  <text x="878" y="563" class="sans event-text">Domingo de Pascua</text>
+  <line x1="826" y1="582.5" x2="1178" y2="582.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="588" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="602" class="sans day-num">29</text>
+  <text x="878" y="602" class="sans event-text">Octava de Pascua</text>
+  <line x1="826" y1="621.5" x2="1178" y2="621.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="627" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="641" class="sans day-num">30</text>
+  <text x="878" y="641" class="sans event-text">Octava de Pascua</text>
+  <line x1="826" y1="660.5" x2="1178" y2="660.5" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="666" width="38" height="28" rx="4" fill="#7ebc59"/>
+  <text x="845" y="680" class="sans day-num">31</text>
+  <text x="878" y="680" class="sans event-text">Octava de Pascua</text>
+  <!-- JUNIO -->
+  <rect x="804" y="741" width="396" height="232" fill="#ffffff"/>
+  <rect x="804" y="741" width="396" height="72" fill="#e5b93c"/>
+  <polygon points="1050,741 1200,741 1200,813 1010,813" fill="#1b2d47"/>
+  <text x="826" y="791" class="cond month-name">JUNIO</text>
+  <text x="1178" y="793" class="cond month-num" text-anchor="end">06</text>
+  <rect x="826" y="827" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="841" class="sans day-num">4</text>
+  <text x="878" y="841" class="sans event-text">Sagrado Corazón de Jesús</text>
+  <line x1="826" y1="862.0" x2="1178" y2="862.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="869" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="883" class="sans day-num">24</text>
+  <text x="878" y="883" class="sans event-text">San Juan Bautista</text>
+  <line x1="826" y1="904.0" x2="1178" y2="904.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="911" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="925" class="sans day-num">29</text>
+  <text x="878" y="925" class="sans event-text">Santos Pedro y Pablo</text>
+  <!-- SEPTIEMBRE -->
+  <rect x="804" y="981" width="396" height="232" fill="#ffffff"/>
+  <rect x="804" y="981" width="396" height="72" fill="#4a90c2"/>
+  <polygon points="1050,981 1200,981 1200,1053 1010,1053" fill="#1b2d47"/>
+  <text x="826" y="1031" class="cond month-name">SEPTIEMBRE</text>
+  <text x="1178" y="1033" class="cond month-num" text-anchor="end">09</text>
+  <rect x="826" y="1067" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1081" class="sans day-num">8</text>
+  <text x="878" y="1081" class="sans event-text">Natividad de la Virgen</text>
+  <line x1="826" y1="1102.0" x2="1178" y2="1102.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1109" width="38" height="28" rx="4" fill="#d96b96"/>
+  <text x="845" y="1123" class="sans day-num">11</text>
+  <text x="878" y="1123" class="sans event-text">Nuestra Señora de Coromoto</text>
+  <line x1="826" y1="1144.0" x2="1178" y2="1144.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1151" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1165" class="sans day-num">14</text>
+  <text x="878" y="1165" class="sans event-text">Exaltación de la Santa Cruz</text>
+  <!-- DICIEMBRE -->
+  <rect x="804" y="1221" width="396" height="318" fill="#ffffff"/>
+  <rect x="804" y="1221" width="396" height="72" fill="#e66c3e"/>
+  <polygon points="1050,1221 1200,1221 1200,1293 1010,1293" fill="#1b2d47"/>
+  <text x="826" y="1271" class="cond month-name">DICIEMBRE</text>
+  <text x="1178" y="1273" class="cond month-num" text-anchor="end">12</text>
+  <rect x="826" y="1307" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="1321" class="sans day-num">8</text>
+  <text x="878" y="1321" class="sans event-text">Inmaculada Concepción</text>
+  <line x1="826" y1="1342.0" x2="1178" y2="1342.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1349" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1363" class="sans day-num">12</text>
+  <text x="878" y="1363" class="sans event-text">Nuestra Señora de Guadalupe</text>
+  <line x1="826" y1="1384.0" x2="1178" y2="1384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1391" width="38" height="28" rx="4" fill="#d96b96"/>
+  <text x="845" y="1405" class="sans day-num">16</text>
+  <text x="878" y="1405" class="sans event-text">Novena de Aguinaldos</text>
+  <line x1="826" y1="1426.0" x2="1178" y2="1426.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1433" width="38" height="28" rx="4" fill="#f4c542"/>
+  <text x="845" y="1447" class="sans day-num">25</text>
+  <text x="878" y="1447" class="sans event-text">Natividad del Señor</text>
+  <line x1="826" y1="1468.0" x2="1178" y2="1468.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1475" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1489" class="sans day-num">26</text>
+  <text x="878" y="1489" class="sans event-text">San Esteban</text>
+  <line x1="826" y1="1510.0" x2="1178" y2="1510.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1517" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1531" class="sans day-num">27</text>
+  <text x="878" y="1531" class="sans event-text">San Juan Evangelista</text>
+  <line x1="826" y1="1552.0" x2="1178" y2="1552.0" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="826" y="1559" width="38" height="28" rx="4" fill="#6aa9d5"/>
+  <text x="845" y="1573" class="sans day-num">28</text>
+  <text x="878" y="1573" class="sans event-text">Santos Inocentes</text>
+  <!-- Footer -->
+  <rect x="0" y="1548" width="1200" height="52" fill="url(#bg-footer)"/>
+  <text x="40" y="1574" class="sans footer-text">Días de precepto: 1 ene · 11 sep · 8 dic · 25 dic  |  Inicio: Adviento 29 nov 2026</text>
+  <text x="1160" y="1574" class="sans footer-text" text-anchor="end">EcoGPT · calendario litúrgico 2027</text>
+</svg>
