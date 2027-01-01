@@ -649,6 +649,9 @@
       picker.momento = momento;
       picker.indice = (typeof indice === 'number') ? indice : null;
       picker.vista = 'buscar';
+      picker.q = '';
+      picker.solo = momento !== 'especial';
+      picker.cantoLectura = null;
       renderModalCanto();
       abrirModal(app.modalCanto);
       var q = $('#picker-q');
@@ -672,10 +675,10 @@
         app.modalCantoSub.textContent = (info.descripcion || '') + ' · ' + (picker.indice !== null ? 'Se sustituirá el canto actual.' : 'Se añadirá al final de este momento.');
         app.modalCantoBody.innerHTML =
           '<div class="searchbox">' + CM.icono('buscar') +
-            '<input id="picker-q" type="search" placeholder="Buscar por título, autor o tema…" autocomplete="off" spellcheck="false" aria-label="Buscar canto">' +
+            '<input id="picker-q" type="search" value="' + CM.esc(picker.q || '') + '" placeholder="Buscar por título, autor o tema…" autocomplete="off" spellcheck="false" aria-label="Buscar canto">' +
           '</div>' +
           '<label class="row small mt-1" style="gap:.45rem;cursor:pointer">' +
-            '<input type="checkbox" id="picker-solo"' + (picker.momento !== 'especial' ? ' checked' : '') + '> ' +
+            '<input type="checkbox" id="picker-solo"' + ((picker.solo !== undefined ? picker.solo : picker.momento !== 'especial') ? ' checked' : '') + '> ' +
             'Mostrar solo cantos sugeridos para ' + CM.esc(info.nombre) +
           '</label>' +
           '<p class="result-count mt-2" id="picker-count"></p>' +
@@ -709,6 +712,21 @@
           '</form>';
         app.modalCantoFoot.innerHTML = '<span class="small muted">Los cantos propios se guardan solo en este navegador. Para publicarlos en el portal, compártelos con el administrador.</span>';
         var pt = $('#prop-titulo'); if (pt) hacerFoco(pt);
+      } else if (picker.vista === 'leer') {
+        var canto = picker.cantoLectura;
+        var metaLectura = [];
+        if (canto && canto.seccion) metaLectura.push(canto.seccion);
+        if (canto && canto.tono) metaLectura.push('Tono: ' + canto.tono);
+        if (canto && canto.autor) metaLectura.push(canto.autor);
+        app.modalCantoTitulo.textContent = canto ? canto.titulo : 'Letra del canto';
+        app.modalCantoSub.textContent = metaLectura.join(' · ');
+        app.modalCantoBody.innerHTML =
+          '<div style="max-height:58vh;overflow-y:auto;padding:1rem;background:var(--surface-2, #fbf7ee);border:1px solid var(--line, #e2d9c8);border-radius:10px">' +
+            '<pre style="white-space:pre-wrap;font-family:var(--serif, Georgia, serif);font-size:1.05rem;line-height:1.7;margin:0">' + CM.esc(canto && canto.letra ? canto.letra : 'Letra no disponible.') + '</pre>' +
+          '</div>';
+        app.modalCantoFoot.innerHTML =
+          '<button type="button" class="btn btn--sm btn--ghost" data-picker-vista="buscar">' + CM.icono('flecha_izquierda') + 'Volver a la búsqueda</button>' +
+          '<button type="button" class="btn btn--sm btn--gold" data-elegir="' + CM.esc(canto ? canto.id : '') + '">' + CM.icono('mas') + 'Elegir este canto</button>';
       } else {
         app.modalCantoTitulo.textContent = 'Añadir un canto libre';
         app.modalCantoSub.textContent = 'Para cantos nuevos o pouco conocidos: se añade solo con título y tono. El cancionero mostrará «Letra no disponible».';
@@ -751,7 +769,7 @@
       }
       cont.innerHTML = res.map(function (c) {
         var moms = (c.momentos || []).map(function (m) { return CM.momentoInfo(m).corto; }).join(' · ');
-        return '<li><button type="button" class="result" data-elegir="' + CM.esc(c.id) + '">' +
+        return '<li><div class="result" style="cursor:default">' +
           '<span class="result__main"><span class="result__title">' + CM.esc(c.titulo) + '</span>' +
             '<span class="result__meta">' +
               '<span class="chip">' + CM.esc(c.seccion || 'Sin sección') + '</span>' +
@@ -760,8 +778,11 @@
               (!c.letra ? '<span>Sin letra</span>' : '') +
               (c.propio ? '<span class="badge badge--local">Propio</span>' : '') +
             '</span></span>' +
-          '<span class="result__pick">Elegir ' + CM.icono('chevron_derecha') + '</span>' +
-        '</button></li>';
+          '<span class="btn-row">' +
+            (c.letra ? '<button type="button" class="btn btn--sm btn--ghost" data-leer="' + CM.esc(c.id) + '">' + CM.icono('libro') + 'Leer letra</button>' : '') +
+            '<button type="button" class="btn btn--sm btn--gold" data-elegir="' + CM.esc(c.id) + '">' + CM.icono('mas') + 'Elegir</button>' +
+          '</span>' +
+        '</div></li>';
       }).join('');
     }
 
@@ -840,8 +861,9 @@
         var idUrl = encodeURIComponent(e.id);
         html += '<div class="notice notice--ok mb-2 no-print">' + CM.icono('check') +
           '<div class="grow"><span class="notice__title">Publicado en este navegador</span>' +
-          'El cancionero ya está disponible en este dispositivo. Para que cualquier integrante lo vea desde el portal, descarga el JSON y entrégalo al administrador del sitio.</div>' +
-          '<div class="btn-row"><a class="btn btn--sm btn--gold" href="cancionero.html?id=' + idUrl + '">' + CM.icono('libro') + 'Abrir cancionero</a>' +
+          'Tu cancionero ya está guardado en este dispositivo y aparece en <a href="cancioneros.html">Cancioneros → Mis esquemas locales</a> (ruta directa: <code>cancionero.html?id=' + CM.esc(idUrl) + '</code>). ' +
+          'Para compartirlo sin conexión con otras personas ahora mismo, descárgalo como archivo HTML autónomo.</div>' +
+          '<div class="btn-row"><a class="btn btn--sm btn--gold" href="cancionero.html?id=' + idUrl + '" target="_blank" rel="noopener">' + CM.icono('libro') + 'Abrir cancionero</a>' +
           '<a class="btn btn--sm btn--ghost" href="esquema.html?id=' + idUrl + '">' + CM.icono('documento') + 'Ver ficha</a></div></div>';
       }
 
@@ -870,15 +892,16 @@
       // Bloque de publicación y exportación (se oculta al imprimir)
       html += '<div class="card-grid card-grid--2 mt-3 no-print">' +
         '<div class="card card--flat">' +
-          '<div class="panel__head"><div><h3>Guardar en este navegador</h3><p>Tu esquema queda en la lista de «Mis esquemas locales» de este dispositivo.</p></div></div>' +
+          '<div class="panel__head"><div><h3>Guardar en este navegador</h3><p>Se guarda localmente en <a href="cancioneros.html">Cancioneros → Mis esquemas locales</a>.</p></div></div>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn btn--ghost" data-paso3="guardar">' + CM.icono('guardar') + 'Guardar borrador</button>' +
             '<button type="button" class="btn btn--gold" data-paso3="publicar"' + (errores.length ? ' disabled' : '') + '>' + CM.icono('check') + (publicado ? 'Actualizar publicación' : 'Publicar en este navegador') + '</button>' +
+            (publicado ? '<a class="btn btn--ghost" href="cancionero.html?id=' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener">' + CM.icono('libro') + 'Abrir cancionero</a>' : '') +
           '</div>' +
-          '<p class="hint small muted mt-1" style="margin-bottom:0">Publicar aquí no cambia el portal para otras personas; sirve para probar y usar el cancionero en este dispositivo.</p>' +
+          '<p class="hint small muted mt-1" style="margin-bottom:0">Solo es visible en este navegador y dispositivo; ideal para ensayar o revisar antes de compartir.</p>' +
         '</div>' +
         '<div class="card card--flat">' +
-          '<div class="panel__head"><div><h3>Compartir y publicar de forma permanente</h3><p>El HTML funciona sin conexión; el JSON permite integrar el esquema en el portal.</p></div></div>' +
+          '<div class="panel__head"><div><h3>Compartir sin conexión y publicar en el portal</h3><p>El archivo HTML es 100% autónomo (funciona sin internet al enviarlo por Telegram, WhatsApp, correo o USB).</p></div></div>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn" data-paso3="html">' + CM.icono('descargar') + 'Descargar cancionero (HTML)</button>' +
             '<button type="button" class="btn btn--ghost" data-paso3="json">' + CM.icono('documento') + 'Descargar JSON</button>' +
@@ -1156,27 +1179,29 @@
       if (cerrar) { cerrarModal(); return; }
       var vista = ev.target.closest('[data-picker-vista]');
       if (vista) { picker.vista = vista.getAttribute('data-picker-vista'); renderModalCanto(); return; }
-      var el = ev.target.closest('[data-elegir]');
-      if (el) { 
-        var cantoId = el.getAttribute('data-elegir');
-        // NUEVA FUNCIONALIDAD: Si el usuario está en el editor, permitimos ver la letra sin elegir el canto.
-        if (estado.modo !== 'nuevo' && estado.modo !== 'copia' && estado.modo !== 'recuperado') {
-            var c = CM.cantoPorId(cantoId);
-            if (c && c.letra) {
-                // Abrir un modal de lectura rápida
-                mostrarLecturaRapida(c);
-                return;
-            }
-        }
-        elegirDelCatalogo(cantoId); 
-        return; 
-      }
+       var leer = ev.target.closest('[data-leer]');
+       if (leer) {
+         var cid = leer.getAttribute('data-leer');
+         var c = CM.cantoPorId(cid, CM.catalogoTodos());
+         if (c) {
+           picker.vista = 'leer';
+           picker.cantoLectura = c;
+           renderModalCanto();
+         }
+         return;
+       }
+       var el = ev.target.closest('[data-elegir]');
+       if (el) { 
+         var cantoId = el.getAttribute('data-elegir');
+         elegirDelCatalogo(cantoId); 
+         return; 
+       }
     });
     app.modalCanto.addEventListener('input', function (ev) {
-      if (ev.target && ev.target.id === 'picker-q') pintarResultadosPicker();
+      if (ev.target && ev.target.id === 'picker-q') { picker.q = ev.target.value; pintarResultadosPicker(); }
     });
     app.modalCanto.addEventListener('change', function (ev) {
-      if (ev.target && ev.target.id === 'picker-solo') pintarResultadosPicker();
+      if (ev.target && ev.target.id === 'picker-solo') { picker.solo = ev.target.checked; pintarResultadosPicker(); }
     });
     app.modalCanto.addEventListener('submit', function (ev) {
       ev.preventDefault();

@@ -69,10 +69,10 @@
           'El esquema solicitado no está integrado en el portal ni guardado en este navegador. Si lo creaste en otro dispositivo, impórtalo desde <a href="cancioneros.html">Cancioneros</a> o vuelve a abrir el enlace con el identificador correcto.');
         return;
       }
-      var html = CM.construirCancioneroHTML(esquema);
-      document.open();
-      document.write(html);
-      document.close();
+      if (!window.CMPlantilla || typeof window.CMPlantilla.montar !== 'function') {
+        throw new Error('La plantilla del cancionero no está disponible.');
+      }
+      window.CMPlantilla.montar(esquema, CM.catalogoTodos());
     } catch (err) {
       if (window.console && console.error) console.error(err);
       mostrarError('No se pudo abrir el cancionero',

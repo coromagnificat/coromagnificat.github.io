@@ -49,7 +49,7 @@ body.cm-visor {
     var(--cm-paper);
   color: var(--cm-ink); font-family: var(--cm-sans); font-size: 16px; line-height: 1.5;
 }
-body.cm-visor button { font: inherit; color: inherit; cursor: pointer; }
+body.cm-visor button { font: inherit; cursor: pointer; }
 body.cm-visor :focus-visible { outline: 2px solid var(--cm-gold); outline-offset: 2px; border-radius: 6px; }
 body.cm-visor [hidden] { display: none !important; }
 .cm-icono { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -80,7 +80,7 @@ body.cm-visor [hidden] { display: none !important; }
 }
 .cm-tool:hover { background: var(--cm-surface); border-color: var(--cm-line); color: var(--cm-navy); }
 .cm-tool[aria-pressed="true"] { background: var(--cm-navy); color: #fff; border-color: var(--cm-navy); }
-.cm-tool--texto { font-family: var(--cm-serif); font-size: 1rem; font-weight: 600; }
+.cm-tool--texto { font-family: var(--cm-sans); font-size: 1.2rem; font-weight: 700; line-height: 1; }
 .cm-tool__etiqueta { display: none; }
 @media (min-width: 640px) { .cm-tool__etiqueta { display: inline; font-family: var(--cm-sans); font-size: .82rem; font-weight: 600; margin-left: .35rem; } .cm-tool { display: inline-flex; align-items: center; padding: 0 .7rem; } }
 
@@ -282,6 +282,7 @@ body.cm-visor [hidden] { display: none !important; }
     lugar: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
     pantalla: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
     salir: '<path d="M8 3h11v18H8"/><path d="M3 12h12"/><path d="m11 8-4 4 4 4"/>',
+    descargar: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/>',
     doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/>'
   };
 
@@ -424,6 +425,27 @@ body.cm-visor [hidden] { display: none !important; }
   /* -----------------------------------------------------------------------
      Visor interactivo (solo navegador)
      ----------------------------------------------------------------------- */
+  var _origenMontado = null;
+
+  function slugNombre(s) {
+    return normalizar(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'esquema';
+  }
+
+  function descargarHTMLActual() {
+    if (!_origenMontado || !window.CM_PLANTILLA_HTML) return;
+    var e = _origenMontado.esquema || {};
+    var html = construir(e, _origenMontado.catalogo);
+    var base = e.fecha ? e.fecha + '-' + slugNombre(e.titulo) : slugNombre(e.titulo || 'cancionero');
+    var nombre = 'cancionero-' + base + '.html';
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = nombre; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+    if (window.CM && window.CM.toast) window.CM.toast('Cancionero descargado: ' + nombre, 'ok');
+  }
+
   function iniciarVisor() {
     var datos = window.CM_CANCIONERO;
     if (!datos) return;
@@ -509,8 +531,9 @@ body.cm-visor [hidden] { display: none !important; }
         '</div>' +
         '<div class="cm-top__tools">' +
           '<button type="button" class="cm-tool" data-accion="indice" aria-label="Ver índice de cantos" aria-pressed="false">' + icono('lista') + '<span class="cm-tool__etiqueta">Índice</span></button>' +
-          '<button type="button" class="cm-tool cm-tool--texto" data-accion="menos" aria-label="Reducir el tamaño de la letra" title="Reducir letra">A−</button>' +
-          '<button type="button" class="cm-tool cm-tool--texto" data-accion="mas" aria-label="Aumentar el tamaño de la letra" title="Aumentar letra">A+</button>' +
+          '<button type="button" class="cm-tool cm-tool--texto" data-accion="menos" aria-label="Reducir el tamaño de la letra" title="Reducir letra">−</button>' +
+          '<button type="button" class="cm-tool cm-tool--texto" data-accion="mas" aria-label="Aumentar el tamaño de la letra" title="Aumentar letra">+</button>' +
+          (_origenMontado && window.CM_PLANTILLA_HTML ? '<button type="button" class="cm-tool" data-accion="descargar" aria-label="Descargar HTML sin conexión" title="Descargar HTML único sin conexión (para Telegram, WhatsApp…)">' + icono('descargar') + '<span class="cm-tool__etiqueta">Descargar HTML</span></button>' : '') +
           '<button type="button" class="cm-tool" data-accion="pantalla" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">' + icono('pantalla') + '<span class="cm-tool__etiqueta">Pantalla completa</span></button>' +
         '</div>' +
       '</header>' +
@@ -648,27 +671,50 @@ body.cm-visor [hidden] { display: none !important; }
       else if (accion === 'siguiente') siguiente();
       else if (accion === 'mas') { nivelFuente = Math.min(TAMANOS.length - 1, nivelFuente + 1); aplicarFuente(); }
       else if (accion === 'menos') { nivelFuente = Math.max(0, nivelFuente - 1); aplicarFuente(); }
+      else if (accion === 'descargar') descargarHTMLActual();
       else if (accion === 'pantalla') alternarPantalla();
       else if (b.hasAttribute('data-ir')) { var n = parseInt(b.getAttribute('data-ir'), 10); if (!isNaN(n) && cantos[n]) { pintarCanto(n); mostrar('canto'); } }
     });
 
     // Pantalla completa
-    function alternarPantalla() {
+    function obtenerElPantalla() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+    }
+    function pedirPantalla(el) {
+      var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      return fn ? fn.call(el) : null;
+    }
+    function salirPantalla() {
+      var fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      return fn ? fn.call(document) : null;
+    }
+    function soportaPantalla() {
       var el = document.documentElement;
-      if (!el.requestFullscreen) { window.CM.toast && window.CM.toast('Este navegador no permite pantalla completa.', 'info'); return; }
-      if (document.fullscreenElement) { document.exitFullscreen(); }
-      else { el.requestFullscreen().catch(function () {}); }
+      return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+    }
+    function alternarPantalla() {
+      if (!soportaPantalla()) { window.CM && window.CM.toast && window.CM.toast('Este navegador no permite pantalla completa.', 'info'); return; }
+      try {
+        if (obtenerElPantalla()) {
+          var s = salirPantalla();
+          if (s && typeof s.catch === 'function') s.catch(function () {});
+        } else {
+          var r = pedirPantalla(document.documentElement);
+          if (r && typeof r.catch === 'function') r.catch(function () {});
+        }
+      } catch (e) { /* bloqueado por el navegador */ }
     }
     function actualizarPantalla() {
-      var activa = !!document.fullscreenElement;
+      var activa = !!obtenerElPantalla();
       btnPantalla.setAttribute('aria-pressed', activa ? 'true' : 'false');
       btnPantalla.setAttribute('aria-label', activa ? 'Salir de pantalla completa' : 'Pantalla completa');
       btnPantalla.innerHTML = (activa ? icono('salir') : icono('pantalla')) + '<span class="cm-tool__etiqueta">' + (activa ? 'Salir' : 'Pantalla completa') + '</span>';
     }
-    if (!document.documentElement.requestFullscreen) { btnPantalla.hidden = true; }
+    if (!soportaPantalla()) { btnPantalla.hidden = true; }
     else {
       document.addEventListener('fullscreenchange', actualizarPantalla);
-      btnPantalla.addEventListener('click', function (e) { e.stopPropagation(); });
+      document.addEventListener('webkitfullscreenchange', actualizarPantalla);
+      document.addEventListener('mozfullscreenchange', actualizarPantalla);
     }
 
     // Teclado
@@ -708,12 +754,38 @@ body.cm-visor [hidden] { display: none !important; }
   }
 
   /* -----------------------------------------------------------------------
+     Montar el visor directamente en el documento actual (sin document.write)
+     ----------------------------------------------------------------------- */
+  function montar(esquema, catalogo) {
+    if (typeof document === 'undefined') return;
+    _origenMontado = { esquema: esquema, catalogo: catalogo };
+    var datos = prepararDatos(esquema, catalogo);
+    window.CM_CANCIONERO = datos;
+    document.title = datos.titulo + ' · Cancionero | Coro Magníficat';
+    var links = document.querySelectorAll('link[rel="stylesheet"]');
+    for (var i = 0; i < links.length; i++) links[i].disabled = true;
+    var estilosPrevios = document.querySelectorAll('head style');
+    for (var j = 0; j < estilosPrevios.length; j++) estilosPrevios[j].remove();
+    var css = (typeof window !== 'undefined' && window.CM_PLANTILLA_CSS) || '';
+    if (css) {
+      var style = document.createElement('style');
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+    document.body.className = 'cm-visor';
+    document.body.setAttribute('data-color', datos.color || 'blanco');
+    document.body.innerHTML = '<div id="cm-app" class="cm-app"></div>';
+    iniciarVisor();
+  }
+
+  /* -----------------------------------------------------------------------
      Registro público
      ----------------------------------------------------------------------- */
   if (typeof window !== 'undefined') {
     window.CMPlantilla = window.CMPlantilla || {};
     window.CMPlantilla.prepararDatos = prepararDatos;
     window.CMPlantilla.construir = construir;
+    window.CMPlantilla.montar = montar;
     window.CMPlantilla.version = '1.0';
     if (window.CM_CANCIONERO && typeof document !== 'undefined') {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarVisor);
