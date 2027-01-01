@@ -2605,7 +2605,22 @@ window.CM_CATALOGO = [
    "entrada"
   ],
   "tono": "Re",
-  "letra": "Cantando la alegría de vivir\nLlegamos a la casa del Señor\nMarchando Todos Juntos como hermanos\nAndemos los Caminos hacia Dios\n\nVenid entremos Todos dando gracias\nVenid cantemos Todos al Señor\nGritemos a la roca que nos salva\nCantemos la alabanza a nuestro Dios\n\nLa paz del Señor sea con vosotros\nLa paz que llena solo el corazón\nLa paz de estar unidos como hermanos\nLa paz que nos promete nuestro Dios\n\nEntremos por las puertas dando gracias\nPidamos al Señor también perdón\nPerdón por nuestro pobre corazón\n\nSabed que Dios nos hizo y somos suyos\nSabed que el Señor es nuestro Dios\nNosotros somos pueblo y las ovejas\nOvejas del rebaño",
+  "letra": "Juntos como hermanos,\n
+  miembros de una Iglesia,\n
+  vamos caminando\n
+  al encuentro del Señor.\n
+  Es largo el caminar\n
+  por el desierto bajo el sol:\n
+  no podremos avanzar,\n
+  sin la ayuda del Señor.\n
+  Unidos al orar,\n
+  unidos en una canción,\n
+  viviremos nuestra fe\n
+  con la ayuda del Señor.\n
+  La Iglesia en marcha está:\n
+  a un mundo nuevo vamos ya\n
+  donde reinará el amor,\n
+  donde reinará la paz.",
   "fuentes": [
    "Cancionero 2019",
    "Repertorio Adelita",
@@ -4326,7 +4341,9 @@ window.CM_CATALOGO = [
    "penitencial"
   ],
   "tono": "",
-  "letra": "Señor.\nCristo ten piedad, Cristo ten piedad,\nCristo ten piedad, Cristo ten piedad.\nSeñor ten piedad, Señor ten piedad,\nSeñor.\n\n* Salmo 143 -",
+  "letra": "Señor ten piedad.\nSeñor ten piedad, \nSeñor ten piedad de nosotros.\n
+  Cristo ten piedad,\nCristo ten piedad, Cristo ten piedad.\nde nosotros.\n
+  Señor ten piedad.\nSeñor ten piedad, \nSeñor ten piedad de nosotros.",
   "fuentes": [
    "Cancionero v4"
   ],
