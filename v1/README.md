@@ -43,7 +43,7 @@ Para que un esquema sea visible para todo el coro desde el portal principal, deb
 3. **Regenerar el portal:**
    Desde la raíz del proyecto, ejecuta en la terminal:
    ```bash
-   node scripts/generar.mjs 
+   node scripts/generar.mjs
    ```
    Esto actualizará la plantilla del cancionero (`js/plantilla-cancionero.js`) y generará nuevas páginas estáticas en la carpeta `cancioneros/`.
 4. **Subir los cambios:** Sube a tu servidor los archivos actualizados de `datos/`, `js/` y la carpeta `cancioneros/`.

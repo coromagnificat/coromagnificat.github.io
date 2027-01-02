@@ -383,7 +383,6 @@ ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
 .lib-results-mobile { display: none; }
 @media (max-width: 920px) {
   .lib-results-mobile { display: block; }
-  .lib-layout .lib-list { display: none; }
   .lib-layout.detalle-abierto .lib-list { display: none; }
   .lib-detail { padding: 1.25rem; }
   .lib-layout:not(.detalle-abierto) .lib-detail { display: none; }

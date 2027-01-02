@@ -222,7 +222,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "",
-  "letra": "https://youtu.be/ADzLyvhNFAk\n\nAlabado sea el Santísimo\nSacramento del altar\n\ny la Virgen concebida\nsin pecado original\ny la Virgen concebida\nsin pecado original\n\nEl manjar regalado\nde este suelo terrenal\nEs Jesús sacramentado,\nDios eterno e inmortal.\n\nAlabado sea el Santísimo\nSacramento del altar\n\nCelebremos con fe viva\neste pan angelical\ny la Virgen concebida\nsin pecado original\n\nAlabado sea el Santísimo\nSacramento del altar\n\nEs el Dios que da la vida\ny nació en un portal\nde la Virgen concebida\nsin pecado original",
+  "letra": "Alabado sea el Santísimo\nSacramento del altar\n\ny la Virgen concebida\nsin pecado original\ny la Virgen concebida\nsin pecado original\n\nEl manjar regalado\nde este suelo terrenal\nEs Jesús sacramentado,\nDios eterno e inmortal.\n\nAlabado sea el Santísimo\nSacramento del altar\n\nCelebremos con fe viva\neste pan angelical\ny la Virgen concebida\nsin pecado original\n\nAlabado sea el Santísimo\nSacramento del altar\n\nEs el Dios que da la vida\ny nació en un portal\nde la Virgen concebida\nsin pecado original\n\nhttps://youtu.be/ADzLyvhNFAk",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4"
@@ -278,22 +278,6 @@ window.CM_CATALOGO = [
   "tema": "Agradecimiento matutino por la luz resucitada y la creación renovada."
  },
  {
-  "id": "alelu",
-  "titulo": "Alelu",
-  "seccion": "Palabra / Aclamación",
-  "momentos": [
-   "aclamacion"
-  ],
-  "tono": "Re",
-  "letra": "Alelu, alelu, alelu, aleluya, gracias Señor.\nAlelu, alelu, alelu, aleluya, gracias Señor.\nGracias Señor, aleluya, gracias Señor, aleluya,\nGracias Señor, aleluya, gracias Señor.\n\nAlelu, alelu, alelu, aleluya, gracias Señor.\nAlelu, alelu, alelu, aleluya, gracias Señor.\nGracias Señor, aleluya, gracias Señor, aleluya,\nGracias Señor, aleluya, gracias Señor.",
-  "fuentes": [
-   "Esquema 2026-10-18",
-   "Esquema 2026-10-11"
-  ],
-  "autor": "",
-  "tema": ""
- },
- {
   "id": "alelu-alelu-gracias",
   "titulo": "Alelu, alelu (Gracias)",
   "seccion": "Palabra / Aclamación",
@@ -310,7 +294,7 @@ window.CM_CATALOGO = [
  },
  {
   "id": "aleluya",
-  "titulo": "Aleluya",
+  "titulo": "Aleluya (Tu palabra)",
   "seccion": "Palabra / Aclamación",
   "momentos": [
    "aclamacion"
@@ -330,21 +314,6 @@ window.CM_CATALOGO = [
   "tema": "Aclamación a la Palabra creadora de la tierra y del Amor."
  },
  {
-  "id": "aleluya-alelu-aleluya",
-  "titulo": "Aleluya (Alelu Aleluya)",
-  "seccion": "Palabra / Aclamación",
-  "momentos": [
-   "aclamacion"
-  ],
-  "tono": "",
-  "letra": "Alelu Alelu Alelu Aleluya\nGracias Señor\nAlelu Alelu Aleluya Alelu Aleluya\nGracias Señor\nAleluya Gracias Señor\nAleluya Gracias Señor\nAleluya Gracias Señor",
-  "fuentes": [
-   "Repertorio Adelita"
-  ],
-  "autor": "",
-  "tema": ""
- },
- {
   "id": "aleluya-buen-pastor",
   "titulo": "Aleluya (Buen Pastor)",
   "seccion": "Comunión",
@@ -352,7 +321,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "",
-  "letra": "Aleluya, alelu-ya\n\nYo soy el buen pastor, dice el Señor\nYo conozco a mis ovejas y ellas me conocen\nAlelu-ya\n\nEl Señor es mi pastor\nla vida ha dado por mí\nyo su voz he de escuchar\ny suya siempre seré\n\nYo soy el Buen Pastor\ndoy la vida a mis ovejas\npor su nombre yo los llamo\ny con gran amor me oyen\n\nEste Pan y Vino Señor se transformarán en Cuerpo y Sangre\nen nuestro manjar\nGracias al sol y al labrador en el altar florecen hoy\nLas espigas, los racimos,\nte presentamos a Dios\n\nEste Pan y Vino Señor\nSe transformarán en tu cuerpo y Sangre Señor\nen nuestro manjar, te queme con su dolor\nlo que pedí en mi oración, son los frutos son ofrendas\nque presentamos a Dios",
+  "letra": "Aleluya, alelu-ya\n\nYo soy el buen pastor, \ndice el Señor\nYo conozco a mis ovejas \ny ellas me conocen\nAlelu-ya\n\nEl Señor es mi pastor\nla vida ha dado por mí\nyo su voz he de escuchar\ny suya siempre seré\n\nYo soy el Buen Pastor\ndoy la vida a mis ovejas\npor su nombre yo los llamo\ny con gran amor me oyen\n\nEste Pan y Vino Señor se transformarán en Cuerpo y Sangre\nen nuestro manjar\nGracias al sol y al labrador en el altar florecen hoy\nLas espigas, los racimos,\nte presentamos a Dios\n\nEste Pan y Vino Señor\nSe transformarán en tu cuerpo y Sangre Señor\nen nuestro manjar, te queme con su dolor\nlo que pedí en mi oración, son los frutos son ofrendas\nque presentamos a Dios",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -389,21 +358,6 @@ window.CM_CATALOGO = [
   "letra": "Aleluya, aleluya, aleluya,\naleluya, aleluya, aleluya. (Bis)",
   "fuentes": [
    "Repertorio Adelita"
-  ],
-  "autor": "",
-  "tema": ""
- },
- {
-  "id": "aleluya-tu-palabra",
-  "titulo": "Aleluya (Tu palabra)",
-  "seccion": "Palabra / Aclamación",
-  "momentos": [
-   "aclamacion"
-  ],
-  "tono": "",
-  "letra": "Tu palabra creo - la Tierra\n\n* el mar * el cielo * Y La hierba\nTu palabra creo el amor\ny lo diste a cada corazón\n\n/ AAleluya AAleluya AAleluya, Aleluya",
-  "fuentes": [
-   "Cancionero v4"
   ],
   "autor": "",
   "tema": ""
@@ -3278,10 +3232,10 @@ window.CM_CATALOGO = [
  },
  {
   "id": "ofertorio-en-este-vino-y-en-este-pan",
-  "titulo": "Ofertorio (en Este Vino y en Este Pan)",
+  "titulo": "En este vino y en este pan",
   "seccion": "Comunión",
   "momentos": [
-   "comunion"
+   "ofertorio"
   ],
   "tono": "",
   "letra": "En este vino y en este Pan\nhabrá un milagro lleno de amor.\n\nVamos Todos ya\nVamos Todos a cenar El Cuerpo\ny Sangre del Señor\nVivamos el amor.\n\nQuién Toma mi vino y coma mi pan\nyo le digo que no morirá.\n\nVamos Todo ya\nVamos Todos a cenar\nEl Cuerpo y Sangre del Señor\nVivamos el amor.\n\nCielo y Tierra pasarán mas su palabra\nno pasará.\n\nVamos Todos ya\nVamos Todos a cenar El Cuerpo y\nSangre del Señor\nVivamos el amor\nVivamos el amor\nVivamos el amor",
@@ -3330,13 +3284,13 @@ window.CM_CATALOGO = [
    "padre_nuestro"
   ],
   "tono": "Mi",
-  "letra": "Padre  nuestro que estás en el  cielo\nSantificado sea tu  nombre\nVenga a nosotros  tu reino\nY hágase  tu voluntad\n\nAsí en la tierra  como en el  cielo\nDanos hoy  nuestro pan de cada  día\nY perdona  nuestras ofensas\nComo nosotros  perdonamos  a los que nos ofenden\n\nNo nos  dejes caer en tentación\nY líbranos del  mal\nY líbranos del  mal\n\nNo nos  dejes caer en tentación\nY líbranos del  mal\nY líbranos del  mal\nPadre nuestro",
+  "letra": "Padre  nuestro que estás en el  cielo\nSantificado sea tu  nombre\nVenga a nosotros  tu reino\nY hágase  tu voluntad\n\nAsí en la tierra  como en el  cielo\nDanos hoy  nuestro pan de cada  día\nY perdona  nuestras ofensas\nComo nosotros  perdonamos  a los que nos ofenden\n\nNo nos  dejes caer en tentación\nY líbranos del  mal\nY líbranos del  mal\n\nNo nos  dejes caer en tentación\nY líbranos del  mal\nY líbranos del  mal\n\nPadre nuestro",
   "fuentes": [
    "Esquema 2026-09-20",
    "Esquema 2026-09-13",
    "Esquema 2026-08-30"
   ],
-  "autor": "",
+  "autor": "Estación cero",
   "tema": ""
  },
  {
@@ -3362,7 +3316,7 @@ window.CM_CATALOGO = [
    "padre_nuestro"
   ],
   "tono": "Do",
-  "letra": "Padre nuestro, Tú que estás en los que aman la verdad,\nhaz que el reino que por Ti se dio llegue pronto a nuestro corazón,\nque el amor que tu Hijo nos dejó, el amor, habite en nosotros.\n\nY en el pan de la unidad, Cristo danos Tú la paz,\ny olvida nuestro mal si olvidamos el de los demás,\nno nos dejes caer en la tentación, oh Padre nuestro,\nten piedad, ten piedad.",
+  "letra": "Padre nuestro, Tú que estás \nen los que aman la verdad,\nhaz que el reino que por Ti se dio \nllegue pronto a nuestro corazón,\nque el amor que tu Hijo nos dejó, \nel amor, habite en nosotros.\n\nY en el pan de la unidad, Cristo danos Tú la paz,\ny olvida nuestro mal si olvidamos el de los demás,\nno nos dejes caer en la tentación, oh Padre nuestro,\nten piedad, ten piedad.",
   "fuentes": [
    "Cancionero 2019"
   ],
@@ -3471,7 +3425,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "Do",
-  "letra": "Tu   has venido a la orilla\nno has buscado, ni a sabios ni a ricos\ntan solo quieres   que yo te siga\n\nSeñor, me has mirado a los ojos\nsonriendo   has dicho mi nombre\nen la arena, he dejado mi barca\njunto a ti   buscaré otro mar\n\nTú, sabes bien lo que tengo,\nen mi barca no hay oro ni espadas\ntan solo redes y mi trabajo\n\nTú necesitas mis manos,\nmi cansancio que a otros descanse\namor que quiera seguir amando...\n\nTú pescador de otros lagos,\nansia eterna de hombres que esperan\namigo bueno que así me llamas...",
+  "letra": "Tu has venido a la orilla\nno has buscado, ni a sabios ni a ricos\ntan solo quieres   que yo te siga\n\nSeñor, me has mirado a los ojos\nsonriendo   has dicho mi nombre\nen la arena, he dejado mi barca\njunto a ti   buscaré otro mar\n\nTú, sabes bien lo que tengo,\nen mi barca no hay oro ni espadas\ntan solo redes y mi trabajo\n\nTú necesitas mis manos,\nmi cansancio que a otros descanse\namor que quiera seguir amando...\n\nTú pescador de otros lagos,\nansia eterna de hombres que esperan\namigo bueno que así me llamas...",
   "fuentes": [
    "Esquema 2026-12-31"
   ],
@@ -3485,8 +3439,8 @@ window.CM_CATALOGO = [
   "momentos": [
    "penitencial"
   ],
-  "tono": "Lam-",
-  "letra": "Señor, ten piedad, Señor, ten piedad.\nSeñor, ten piedad de nosotros.\n\nCristo, ten piedad, Cristo, ten piedad.\nCristo, ten piedad de nosotros.\n\nSeñor, ten piedad, Señor, ten piedad.\nSeñor, ten piedad de nosotros.",
+  "tono": "La-",
+  "letra": "Señor, ten piedad, \nSeñor, ten piedad.\nSeñor, ten piedad de nosotros.\n\nCristo, ten piedad, \nCristo, ten piedad.\nCristo, ten piedad de nosotros.\n\nSeñor, ten piedad, \nSeñor, ten piedad.\nSeñor, ten piedad de nosotros.",
   "fuentes": [
    "Cancionero 2019"
   ],
@@ -3501,7 +3455,7 @@ window.CM_CATALOGO = [
    "aclamacion"
   ],
   "tono": "",
-  "letra": "del Señor de Galilea\nPon tus manos en las manos del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nPon tus manos en las manos del Señor\nSeñor que calma el mar\n\nPon tus pies en las huellas del Señor\nde Galilea\nPon tus pies en las huellas del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nPon tus pies en las huellas del Señor\nque calma el mar\n\nY en tus labios la palabra del Señor\nde Galilea\nY en tus labios la palabra del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nY en tus labios la palabra del Señor\nque calma el mar\n\nY en tus ojos la mirada del Señor\nde Galilea\nY en tus ojos la mirada del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nY en tus ojos la mirada del Señor\nque calma el mar",
+  "letra": "Pon tus manos en las manos del Señor\ndel Señor de Galilea\nPon tus manos en las manos del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nPon tus manos en las manos del Señor\nSeñor que calma el mar\n\nPon tus pies en las huellas del Señor\nde Galilea\nPon tus pies en las huellas del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nPon tus pies en las huellas del Señor\nque calma el mar\n\nY en tus labios la palabra del Señor\nde Galilea\nY en tus labios la palabra del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nY en tus labios la palabra del Señor\nque calma el mar\n\nY en tus ojos la mirada del Señor\nde Galilea\nY en tus ojos la mirada del Señor\nque calma el mar\nEs Jesús el que te va a cuidar\nnoche y día sin cesar\n\nY en tus ojos la mirada del Señor\nque calma el mar",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -3580,7 +3534,7 @@ window.CM_CATALOGO = [
    "aclamacion"
   ],
   "tono": "",
-  "letra": "Interlectura\n\nPreparad el camino al Señor\nEscuchad la palabra de Dios\n\nAleluya, Aleluya\npreparad nuestro corazón\n\nAleluya, Aleluya\npreparad nuestro corazón",
+  "letra": "Preparad el camino al Señor\nEscuchad la palabra de Dios\n\nAleluya, Aleluya\npreparad nuestro corazón\n\nAleluya, Aleluya\npreparad nuestro corazón",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4"
@@ -3643,8 +3597,8 @@ window.CM_CATALOGO = [
   "momentos": [
    "aclamacion"
   ],
-  "tono": "",
-  "letra": "Interleccional\nMi\n\nQue tu palabra Señor llegue a nuestros oídos\ny se haga vida en nosotros\ncomo alimento de tu amor (2)\n\nQue tu palabra Señor, llegue a nuestros oídos\ny se haga vida en nosotros,\ncomo alimento de tu amor.",
+  "tono": "Mi",
+  "letra": "Que tu palabra Señor llegue a nuestros oídos\ny se haga vida en nosotros\ncomo alimento de tu amor (2)\n\nQue tu palabra Señor, llegue a nuestros oídos\ny se haga vida en nosotros,\ncomo alimento de tu amor.",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -3675,7 +3629,7 @@ window.CM_CATALOGO = [
    "aclamacion"
   ],
   "tono": "Re",
-  "letra": "Queremos  escuchar tu  voz, oh Jesús\nVivir tu  amor en plenitud y cambiar\nNuestra  vida, nuestro  ser,\ndando  frutos de este  amor\nsiendo  testimonio en nuestro caminar\nNuestra  vida, nuestro  ser,\ndando  frutos de este  amor\nsiendo  testimonio en  nuestro caminar",
+  "letra": "Queremos  escuchar tu  voz, oh Jesús\nVivir tu  amor en plenitud y cambiar\n\nNuestra  vida, nuestro  ser,\ndando  frutos de este  amor\nsiendo  testimonio en nuestro caminar\n\nNuestra  vida, nuestro  ser,\ndando  frutos de este  amor\nsiendo  testimonio en  nuestro caminar",
   "fuentes": [
    "Esquema 2026-06-13",
    "Esquema 2026-08-23"
@@ -3803,7 +3757,7 @@ window.CM_CATALOGO = [
    "cordero"
   ],
   "tono": "",
-  "letra": "Recibe la paz\nque Dios te da a tí,\nserás muy feliz, recibe la paz.\nRecibe la paz\nque Dios te da a tí,\nserás libre al fin, recibe la paz",
+  "letra": "Recibe la paz\nque Dios te da a tí,\nserás muy feliz, recibe la paz.\n\nRecibe la paz\nque Dios te da a tí,\nserás libre al fin, recibe la paz",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4"
@@ -3897,7 +3851,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "",
-  "letra": "Un amigo que ha vivido entre\nlas flores.\n\nUn amigo que ha llamado\nhermano al sol.\n\nY en silencio meditaba\ny en silencio hacia su oración\nUn hermano como pocos un Amor (s)\n\nCoro\n\nEs San Francisco, es nuestro\nguía, es el que canta la vida\nHermana Creación.\n\nHAZME TÚ SEÑOR, INSTRUMENTO\nDE TU PAZ\n\nHazme un instrumento de tu paz\nDonde haya odio lleve yo tu amor\nDonde haya injuria tu perdón señor\nDonde haya duda fe en ti\nMaestro ayúdame a nunca buscar\nQuerer ser consolado sino consolar\nQuerer ser entendido sino entender\nSer amado como yo amar\nHazme un instrumento de tu paz\nEs perdonando que nos das perdón\nEs dando a todos lo que tu nos das\nMuriendo es que volvemos a nacer\nMaestro ayúdame a nunca buscar\nQuerer ser consolado sino consolar\nQuerer ser entendido sino entender\nSer amado como yo amar\nHazme un instrumento de tu paz",
+  "letra": "Un amigo que ha vivido entre\nlas flores.\n\nUn amigo que ha llamado\nhermano al sol.\n\nY en silencio meditaba\ny en silencio hacia su oración\nUn hermano como pocos un Amor (s)\n\nCoro\n\nEs San Francisco, es nuestro\nguía, es el que canta la vida\nHermana Creación.\n\nHAZME TÚ SEÑOR, INSTRUMENTO\nDE TU PAZ\n\nHazme un instrumento de tu paz\nDonde haya odio lleve yo tu amor\nDonde haya injuria tu perdón señor\nDonde haya duda fe en ti\n\nMaestro ayúdame a nunca buscar\nQuerer ser consolado sino consolar\nQuerer ser entendido sino entender\nSer amado como yo amar\n\nHazme un instrumento de tu paz\nEs perdonando que nos das perdón\nEs dando a todos lo que tu nos das\nMuriendo es que volvemos a nacer\n\nMaestro ayúdame a nunca buscar\nQuerer ser consolado sino consolar\nQuerer ser entendido sino entender\nSer amado como yo amar\n\nHazme un instrumento de tu paz",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -4068,7 +4022,7 @@ window.CM_CATALOGO = [
    "santo"
   ],
   "tono": "Re",
-  "letra": "Santo es el Señor\nDios del Universo\nSanto es el Señor\nSanto es el Señor\n\nLlenos de su gloria están\nel cielo y la tierra\nSanto es el Señor\nSanto es el Señor\n\nBendito el que viene en su nombre\nHossanna en el cielo\nSanto es el Señor (Santo es el Señor)\nSanto es el Señor (Santo es el Señor)\nSanto es el Señor",
+  "letra": "Santo,Santo es el Señor\nDios del Universo\nSanto es el Señor\nSanto es el Señor\n\nLlenos de su gloria están\nel cielo y la tierra\nSanto es el Señor\nSanto es el Señor\n\nBendito el que viene en su nombre\nHossanna en el cielo\nSanto es el Señor (Santo es el Señor)\nSanto es el Señor (Santo es el Señor)\nSanto es el Señor",
   "fuentes": [
    "Esquema 2026-07-12",
    "Esquema 2026-10-04"
@@ -4296,7 +4250,7 @@ window.CM_CATALOGO = [
    "penitencial"
   ],
   "tono": "",
-  "letra": "Señor ten Piedad de nosotros Señor\nCristo ten piedad de nosotros Señor\nCristo ten piedad de nosotros Señor\nSeñor ten piedad de nosotros Señor\nSeñor ten piedad de nosotros Señor",
+  "letra": "Señor ten Piedad de nosotros Señor\n\nCristo ten piedad de nosotros Señor\nCristo ten piedad de nosotros Señor\n\nSeñor ten piedad de nosotros Señor\nSeñor ten piedad de nosotros Señor",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -4311,7 +4265,7 @@ window.CM_CATALOGO = [
    "penitencial"
   ],
   "tono": "Do",
-  "letra": "Señor, ten piedad de nosotros\nSeñor ten piedad\nSeñor, ten piedad de nosotros\nSeñor ten piedad\n\nCristo, Cristo, Cristo ten piedad\nCristo, Cristo, Cristo ten piedad\n\nSeñor, ten piedad de nosotros\nSeñor ten piedad",
+  "letra": "Señor, ten piedad de nosotros\nSeñor ten piedad\n\nCristo, Cristo, Cristo ten piedad\nCristo, Cristo, Cristo ten piedad\n\nSeñor, ten piedad de nosotros\nSeñor ten piedad",
   "fuentes": [
    "Esquema 2026-12-11"
   ],
@@ -4341,7 +4295,7 @@ window.CM_CATALOGO = [
    "aclamacion"
   ],
   "tono": "Mim-",
-  "letra": "Señor, tu palabra me da vida, me llena de amor el corazón.\nMe enseña a caminar por el sendero lleno de amor y humanidad.\n\nDichoso el que con vida intachable camina en la ley del Señor.\nDichoso el que guardando sus preceptos lo busca de todo corazón.",
+  "letra": "Señor, tu palabra me da vida, \nme llena de amor el corazón.\nMe enseña a caminar por el sendero \nlleno de amor y humanidad.\n\nDichoso el que con vida intachable \ncamina en la ley del Señor.\nDichoso el que guardando sus preceptos \nlo busca de todo corazón.",
   "fuentes": [
    "Cancionero 2019"
   ],
@@ -4493,10 +4447,11 @@ window.CM_CATALOGO = [
   "titulo": "Sobre Tu Altar (después de Preparar)",
   "seccion": "Comunión",
   "momentos": [
+   "ofertorio",
    "comunion"
   ],
   "tono": "",
-  "letra": "Ofertorio:\n\nDespués de Preparar la tierra y de Sembrar\nSe ha recogido el trigo bajo el sol otoñal\nha sido necesario blanca harina hacer\nes trabajo del hombre que ha hecho este pan.\n\nEste es el pan q' presentamos hoy\nel pan de Nuestra vida\nel pan de Nuestro amor\nel pan de Nuestra Tierra\ndel gozo y del dolor\nNuestro esfuerzo es hacer\nNuestro mundo mejor\n\nFaltando el Vino en las bodas de Cana\nTu madre se acerca y Te lo hace saber\nlos jarros me llenen de agua y háganlo probar\nnecesario es el vino para celebrar.\n\nEn este vino que presentamos hoy\nel vino de amistad y de Fraternidad\nEl vino q' será la Sangre del Señor\nNuestro esfuerzo es hacer\nNuestro mundo mejor.\n\nEste es el pan q' presentamos hoy el pan.",
+  "letra": "Después de Preparar la tierra y de Sembrar\nSe ha recogido el trigo bajo el sol otoñal\nha sido necesario blanca harina hacer\nes trabajo del hombre que ha hecho este pan.\n\nEste es el pan q' presentamos hoy\nel pan de Nuestra vida\nel pan de Nuestro amor\nel pan de Nuestra Tierra\ndel gozo y del dolor\nNuestro esfuerzo es hacer\nNuestro mundo mejor\n\nFaltando el Vino en las bodas de Cana\nTu madre se acerca y Te lo hace saber\nlos jarros me llenen de agua y háganlo probar\nnecesario es el vino para celebrar.\n\nEn este vino que presentamos hoy\nel vino de amistad y de Fraternidad\nEl vino q' será la Sangre del Señor\nNuestro esfuerzo es hacer\nNuestro mundo mejor.\n\nEste es el pan q' presentamos hoy el pan.",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -4559,7 +4514,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "Do",
-  "letra": "Tan cerca de mí\nTan cerca de mí, tan cerca de mí\nque hasta lo puedo tocar\nJesús está aquí.\n\nNo busques a Xto en lo alto\nni lo busques en la oscuridad\nmuy cerca de ti, en tu ♡\npuedes adorar a tu Señor.\n\nTan cerca de mí...\n\nLe hablaré sin miedo al oído\nle contaré las cosas que hay en mí\ny que solo a él, le interesarán\nél es más que un mito para mí.\n\nMíralo a tu lado caminando\npaseando entre la multitud\nmuchos ciegos van, sin quererlo ver\nllenos de ceguera espiritual.",
+  "letra": "Tan cerca de mí, tan cerca de mí\nque hasta lo puedo tocar\nJesús está aquí.\n\nNo busques a Xto en lo alto\nni lo busques en la oscuridad\nmuy cerca de ti, en tu ♡\npuedes adorar a tu Señor.\n\nTan cerca de mí...\n\nLe hablaré sin miedo al oído\nle contaré las cosas que hay en mí\ny que solo a él, le interesarán\nél es más que un mito para mí.\n\nMíralo a tu lado caminando\npaseando entre la multitud\nmuchos ciegos van, sin quererlo ver\nllenos de ceguera espiritual.",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4",
@@ -4577,7 +4532,7 @@ window.CM_CATALOGO = [
    "comunion"
   ],
   "tono": "",
-  "letra": "* Tantum ergo Sacramentum\nVeneremur cernui:\nEt antiquum documentum\nNovo cedat ritui:\n* Praestet fides supplementum\nSensuum defectui.\n* Genitori Genitoque\nLaus et Iubilatio:\nSalus, honor, virtus quoque\nSit et benedictio\n* Procedenti ab utroque\nCompar sit Laudatio.\nAmén\n* A tan alto Sacramento\ndemos pues: adoración\nY el antiguo Testamento\nceda el lugar al nuevo rito\n* La Fé supla a la flaqueza\nde nuestros sentidos.\n* Al Padre y al Hijo, Alabanza, alegría\nSalud Honor, fuerza y bendición.\n* Y al que procede de ambos\n* el Espíritu Santo -\nVaya una alabanza igual.\nAmén",
+  "letra": "* Tantum ergo Sacramentum\nVeneremur cernui:\nEt antiquum documentum\nNovo cedat ritui\n\n* Praestet fides supplementum\nSensuum defectui.\n\n* Genitori Genitoque\nLaus et Iubilatio:\nSalus, honor, virtus quoque\nSit et benedictio\n\n* Procedenti ab utroque\nCompar sit Laudatio.\nAmén\n\n====\n* A tan alto Sacramento\ndemos pues: adoración\nY el antiguo Testamento\nceda el lugar al nuevo rito\n\n* La Fé supla a la flaqueza\nde nuestros sentidos.\n\n* Al Padre y al Hijo, Alabanza, alegría\nSalud Honor, fuerza y bendición.\n\n* Y al que procede de ambos\n* el Espíritu Santo -\nVaya una alabanza igual.\nAmén",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4"
@@ -4735,23 +4690,6 @@ window.CM_CATALOGO = [
   "tema": ""
  },
  {
-  "id": "transfiguracion-vamos-cantad",
-  "titulo": "Transfiguración (Vamos cantad)",
-  "seccion": "Animación",
-  "momentos": [
-   "entrada",
-   "salida",
-   "ofertorio"
-  ],
-  "tono": "",
-  "letra": "Vamos cantad\nCantemos en la paz de mi Señor Jesús\ny que el amor de Dios se torne en nuestras\nvidas Luz (Bis)\n\nEs tan bueno estar aquí\nJuntos cantando al Señor\nSoltando nuestra voz así\nexaltar a un Dios de amor",
-  "fuentes": [
-   "Repertorio Adelita"
-  ],
-  "autor": "",
-  "tema": ""
- },
- {
   "id": "trono-de-gracia",
   "titulo": "Trono de Gracia",
   "seccion": "Alabanza",
@@ -4800,13 +4738,13 @@ window.CM_CATALOGO = [
  },
  {
   "id": "tu-palabra",
-  "titulo": "Tu Palabra",
+  "titulo": "Tu Palabra me da vida",
   "seccion": "Palabra / Aclamación",
   "momentos": [
    "aclamacion"
   ],
-  "tono": "",
-  "letra": "Interlectura\nDo\n\nTU PALABRA ME DA VIDA\nCONFÍO EN TI SEÑOR\nTU PALABRA ES ETERNA\nEN ELLA ESPERARÉ\n\nI\nDichoso el que con vida intachable\ncamina en la ley del señor\ndichoso el que guardando sus preceptos\nlo busca de todo corazon\n\nII\nPostrada en el polvo esta mi alma\ndevuelveme la vida tu palabra\nmi alma esta llena de tristeza\nconsuelame, señor, con tus promesas.\n\nIII\nEscogi el camino verdadero\ny he tenido presente tus decretos\ncorrere por el camino del señor\ncuando me hayas ensanchado el corazon.\n\nIV\nEste es mi consuelo en mi tristeza\nsentir que tu palabra me da vida\npor las noches me acuerdo de tu nombre\nrecorriendo tu camino dame vida.\n\nV\nRepleta esta la tierra de tu gracia\nenseñame, señor, tus decretos\nmi herencia son tus mandatos,\nalegria de nuestro corazon.",
+  "tono": "Do",
+  "letra": "TU PALABRA ME DA VIDA\nCONFÍO EN TI SEÑOR\nTU PALABRA ES ETERNA\nEN ELLA ESPERARÉ\n\nI\nDichoso el que con vida intachable\ncamina en la ley del señor\ndichoso el que guardando sus preceptos\nlo busca de todo corazon\n\nII\nPostrada en el polvo esta mi alma\ndevuelveme la vida tu palabra\nmi alma esta llena de tristeza\nconsuelame, señor, con tus promesas.\n\nIII\nEscogi el camino verdadero\ny he tenido presente tus decretos\ncorrere por el camino del señor\ncuando me hayas ensanchado el corazon.\n\nIV\nEste es mi consuelo en mi tristeza\nsentir que tu palabra me da vida\npor las noches me acuerdo de tu nombre\nrecorriendo tu camino dame vida.\n\nV\nRepleta esta la tierra de tu gracia\nenseñame, señor, tus decretos\nmi herencia son tus mandatos,\nalegria de nuestro corazon.",
   "fuentes": [
    "Cancionero v4"
   ],
@@ -4953,7 +4891,7 @@ window.CM_CATALOGO = [
    "ofertorio"
   ],
   "tono": "Sol",
-  "letra": "Una espiga dorada por el sol, el racimo que corta el viñador,\nse convierten ahora en pan y vino de amor,\nen el cuerpo y la sangre del Señor.\n\nCompartimos la misma comunión, somos trigo del mismo sembrador.\nUn molino, la vida, nos tritura con dolor,\nDios nos hace un solo pan de amor.\n\nComo granos que forman un solo pan, como gotas que integran el mar,\nlos cristianos un solo cuerpo formarán,\nen la mesa del Reino celestial.",
+  "letra": "Una espiga dorada por el sol, \nel racimo que corta el viñador,\nse convierten ahora en pan y vino de amor,\nen el cuerpo y la sangre del Señor.\n\nCompartimos la misma comunión, \nsomos trigo del mismo sembrador.\nUn molino, la vida, nos tritura con dolor,\nDios nos hace un solo pan de amor.\n\nComo granos que forman un solo pan, \ncomo gotas que integran el mar,\nlos cristianos un solo cuerpo formarán,\nen la mesa del Reino celestial.",
   "fuentes": [
    "Cancionero 2019"
   ],
@@ -5081,11 +5019,11 @@ window.CM_CATALOGO = [
   "seccion": "Animación",
   "momentos": [
    "entrada",
-   "salida",
-   "ofertorio"
+   "ofertorio",
+   "salida"
   ],
   "tono": "",
-  "letra": "/Vive Jesús el Señor/4\n\nÉl vive, vive, Él vive, vive, vive Jesús el Señor.\n\n/Reina Jesús el Señor/4\n\nÉl reina, reina, Él reina, reina, reina Jesús el Señor",
+  "letra": "/Vive Jesús el Señor/4\n\nÉl vive, vive, Él vive, vive, vive Jesús el Señor.\n\n/Reina Jesús el Señor/4\n\nÉl reina, reina, Él reina, reina, reina Jesús el Señor\n\nAma ...\nSana ...",
   "fuentes": [
    "Repertorio Adelita",
    "Cancionero v4"
@@ -5135,7 +5073,7 @@ window.CM_CATALOGO = [
    "salida"
   ],
   "tono": "",
-  "letra": "TONO:\nSOLISTA:\n\nYo siento Señor que tu me amas\nYo siento Señor que te puedo amar\nHáblame Señor, que tu siervo escucha\nHáblame, que quieres de mí\nSeñor tu has sido grande para mí\nEn el desierto de mi vida, háblame\nYo quiero esta dispuesto a todo\nToma mi ser, mi corazón es para ti\nPor eso canto tus maravillas\nPor eso canto tu amor\nPor eso canto tus maravillas\nPor eso canto tu amor\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai\nla, la, la\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai\nla, la, la\nTe alabo Jesús por tu grandeza\nMil gracias te doy por tu gran amor\nHeme aquí Señor para acompañarte\nHeme aquí que quieres de mí\nSeñor tu has sido grande para mí\nEn el desierto de mi vida, háblame\nYo quiero esta dispuesto a todo\nToma mi ser, mi corazón es para ti\nPor eso canto tus maravillas\nPor eso canto tu amor\nPor eso canto tus maravillas\nPor eso canto tu amor\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai,\nla, la, la\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai,\nla, la, la",
+  "letra": "Yo siento Señor que tu me amas\nYo siento Señor que te puedo amar\n\nHáblame Señor, que tu siervo escucha\nHáblame, que quieres de mí\n\nSeñor tu has sido grande para mí\nEn el desierto de mi vida, háblame\nYo quiero esta dispuesto a todo\nToma mi ser, mi corazón es para ti\n\nPor eso canto tus maravillas\nPor eso canto tu amor\nPor eso canto tus maravillas\nPor eso canto tu amor\n\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai\nla, la, la\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai\nla, la, la\n\nTe alabo Jesús por tu grandeza\nMil gracias te doy por tu gran amor\n\nHeme aquí Señor para acompañarte\nHeme aquí que quieres de mí\n\nSeñor tu has sido grande para mí\nEn el desierto de mi vida, háblame\nYo quiero esta dispuesto a todo\nToma mi ser, mi corazón es para ti\n\nPor eso canto tus maravillas\nPor eso canto tu amor\nPor eso canto tus maravillas\nPor eso canto tu amor\n\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai,\nla, la, la\nLa, ra, la, lai, lai, la, ra, lai, lai, la, ra, la, lai,\nla, la, la",
   "fuentes": [
    "Cancionero v4"
   ],
