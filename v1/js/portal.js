@@ -351,14 +351,41 @@
     return null;
   }
 
+  function parseHoraMinutos(hora) {
+    if (!hora) return 23 * 60 + 59; // Sin hora definida: se mantiene visible todo el día
+    var s = normalizarTexto(String(hora)).replace(/\./g, '').trim();
+    var m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+    if (!m) return 23 * 60 + 59;
+    var h = parseInt(m[1], 10);
+    var min = parseInt(m[2] || '0', 10);
+    var suf = m[3] || '';
+    if (suf === 'pm' && h < 12) h += 12;
+    if (suf === 'am' && h === 12) h = 0;
+    return h * 60 + min;
+  }
+  
   function proximaMisa() {
-    var hoy = hoyISO();
+    var ahora = new Date();
+    var hoy = aISO(ahora);
+    var minAhora = ahora.getHours() * 60 + ahora.getMinutes();
     var todos = esquemasTodos();
-    var futuros = todos.filter(function (e) { return e.fecha >= hoy; }).sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+    
+    var futuros = todos.filter(function (e) {
+      if (e.fecha > hoy) return true;
+      if (e.fecha === hoy) return parseHoraMinutos(e.hora) >= minAhora;
+      return false;
+    }).sort(function (a, b) {
+      if (a.fecha === b.fecha) return parseHoraMinutos(a.hora) - parseHoraMinutos(b.hora);
+      return String(a.fecha).localeCompare(String(b.fecha));
+    });
+    
     var publicado = futuros.filter(function (e) { return e.estado === 'publicado'; })[0];
     if (publicado) return { esquema: publicado, esSugerencia: false };
     if (futuros.length) return { esquema: futuros[0], esSugerencia: true };
-    var pasados = todos.slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
+    var pasados = todos.slice().sort(function (a, b) {
+      if (a.fecha === b.fecha) return parseHoraMinutos(b.hora) - parseHoraMinutos(a.hora);
+      return String(b.fecha).localeCompare(String(a.fecha));
+    });
     if (pasados.length) return { esquema: pasados[0], esSugerencia: false, pasada: true };
     return null;
   }

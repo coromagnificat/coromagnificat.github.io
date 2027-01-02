@@ -458,6 +458,7 @@ class ActualizadorPortalApp:
             esqs_final, e_add, e_upd, e_skip = fusionar_lista(
                 esqs_act, esqs_nuevos, self.var_reemplazar.get(), insertar_al_inicio=True
             )
+            esqs_final.sort(key=lambda x: str(x.get("fecha", "")), reverse=True)
             cants_final, c_add, c_upd, c_skip = fusionar_lista(
                 cants_act, cants_nuevos, self.var_reemplazar.get(), insertar_al_inicio=False
             )
