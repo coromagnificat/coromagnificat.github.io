@@ -1,0 +1,16 @@
+
+================================================
+ EJECUCIÓN: vie 01 ene 2027 19:54:16 -04
+================================================
+/home/lopez/miniconda3/envs/map/bin/python: can't find '__main__' module in '/home/lopez/Documentos/github/cubarroc-coro/coromagnificat/v1'
+
+--- Proceso finalizado el vie 01 ene 2027 19:54:16 -04 ---
+
+
+================================================
+ EJECUCIÓN: vie 01 ene 2027 19:56:06 -04
+================================================
+/home/lopez/miniconda3/envs/map/bin/python: can't find '__main__' module in '/home/lopez/Documentos/github/cubarroc-coro/coromagnificat/v1'
+
+--- Proceso finalizado el vie 01 ene 2027 19:56:06 -04 ---
+

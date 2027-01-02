@@ -1,0 +1,11 @@
+
+================================================
+ EJECUCIÓN: vie 01 ene 2027 19:57:15 -04
+================================================
+  File "/home/lopez/Documentos/github/cubarroc-coro/coromagnificat/v1/actualizar_portal.py", line 63
+    salida = f"{encabezado}
+             ^
+SyntaxError: unterminated string literal (detected at line 63)
+
+--- Proceso finalizado el vie 01 ene 2027 19:57:15 -04 ---
+

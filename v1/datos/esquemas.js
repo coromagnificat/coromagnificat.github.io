@@ -1,5 +1,96 @@
-/* Generado por scripts/preparar-datos (no editar a mano). */
+/* Actualizado por actualizar_portal.py (Coro Magníficat). */
 window.CM_ESQUEMAS = [
+ {
+  "id": "local-2027-01-01-maria-madre-de-dios",
+  "titulo": "María, Madre de Dios",
+  "tipo": "Solemnidad",
+  "fecha": "2027-01-01",
+  "hora": "17:00",
+  "lugar": "Parroquia Nuestra Señora de Guadalupe, Campo Claro",
+  "tiempo": "Navidad",
+  "color": "blanco",
+  "estado": "publicado",
+  "notas": "",
+  "momentos": {
+   "entrada": [
+    {
+     "cantoId": "juntos-como-hermanos",
+     "titulo": "Juntos como Hermanos",
+     "tono": "Re"
+    }
+   ],
+   "penitencial": [
+    {
+     "cantoId": "senor-ten-piedad-senor-ten-piedad",
+     "titulo": "Señor Ten Piedad, Señor Ten Piedad,",
+     "tono": ""
+    }
+   ],
+   "gloria": [
+    {
+     "cantoId": "gloria-florian",
+     "titulo": "Gloria (Florián)",
+     "tono": "Re"
+    },
+    {
+     "cantoId": "gloria-galindo",
+     "titulo": "Gloria Galindo",
+     "tono": "Do"
+    }
+   ],
+   "aclamacion": [
+    {
+     "cantoId": "jesus-es",
+     "titulo": "Jesús es",
+     "tono": "La"
+    }
+   ],
+   "ofertorio": [
+    {
+     "cantoId": "como-lo-hizo-maria",
+     "titulo": "Como Lo Hizo María",
+     "tono": ""
+    }
+   ],
+   "santo": [
+    {
+     "cantoId": "santo-handel",
+     "titulo": "Santo Händel",
+     "tono": "La"
+    }
+   ],
+   "cordero": [
+    {
+     "cantoId": "cordero-de-dios-que-quitas",
+     "titulo": "Cordero de Dios que quitas",
+     "tono": "Mi-"
+    }
+   ],
+   "comunion": [
+    {
+     "cantoId": "dijiste-si",
+     "titulo": "Dijiste Sí",
+     "tono": ""
+    },
+    {
+     "cantoId": "maria-latinoamericana",
+     "titulo": "María latinoamericana",
+     "tono": "Do"
+    }
+   ],
+   "salida": [
+    {
+     "cantoId": "mientras-recorres-la-vida",
+     "titulo": "Mientras recorres la vida",
+     "tono": "Do"
+    }
+   ]
+  },
+  "origen": "local",
+  "slug": "2027-01-01-maria-madre-de-dios",
+  "fechaActualizacion": "2027-01-01T16:02:14.589Z",
+  "esLocal": true
+ },
  {
   "id": "2027-01-03-epifania",
   "slug": "epifania-2027-01-03",
@@ -173,7 +264,8 @@ window.CM_ESQUEMAS = [
    ]
   },
   "origen": "archivo",
-  "archivoOriginal": "cancioneros/celebraciones-especiales/Cantos_esquemaFinDeAño.html"
+  "archivoOriginal": "cancioneros/celebraciones-especiales/Cantos_esquemaFinDeAño.html",
+  "esLocal": false
  },
  {
   "id": "sagrada-familia-2026-12-27",
